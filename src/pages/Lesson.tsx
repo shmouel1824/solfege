@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { lessonById } from '../cours/content';
 import { makeSerie } from '../cours/generators';
 import { stars } from '../cours/scoring';
@@ -16,11 +16,14 @@ export function Lesson() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const lesson = lessonById(id);
+  const [search] = useSearchParams();
+  const directSerie = search.get('serie') === '1';
   const [phase, setPhase] = useState<Phase | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     if (!lesson) return;
+    if (directSerie) { setPhase({ kind: 'serie', attempt: 1 }); return; }
     getLessonProgress().then((p) => {
       const last = p.get(lesson.id)?.dernierEcran ?? 0;
       setPhase({ kind: 'ecrans', index: last < lesson.ecrans.length ? last : 0 });

@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Piano, type KeyMark } from '../../components/Piano/Piano';
 import { playNote, releaseNote, unlockAudio } from '../../audio/piano';
 import { useNoteInput } from '../../input/useNoteInput';
-import { createDefiChecker, type DefiVerdict } from '../defi';
+import { createDefiChecker, CHORD_WINDOW_MS, type DefiVerdict } from '../defi';
 import type { DefiMode } from '../types';
 
 export interface PianoAnswerProps {
@@ -26,26 +26,42 @@ export function PianoAnswer({ attendu, mode, octaveExacte, de, a, maxTries, onRe
   const tries = useRef(0);
   const played = useRef<number[]>([]);
 
+  const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (settleTimer.current) clearTimeout(settleTimer.current); }, []);
+  const doneRef = useRef(false);
+
+  const succeed = useCallback(() => {
+    setMarks(new Map(played.current.map((m) => [m, 'ok' as KeyMark])));
+    played.current = [];
+    setMessage('Bravo !');
+    doneRef.current = true;
+    setDone(true);
+    onResult({ juste: true, tries: tries.current + 1 });
+  }, [onResult]);
+
   const noteOn = useCallback((midi: number, velocity = 90) => {
     unlockAudio();
     playNote(midi, velocity / 127);
-    if (done || disabled) return;
+    if (doneRef.current || disabled) return;
     const v: DefiVerdict = checker.press(midi, performance.now());
     played.current.push(midi);
     if (v === 'attente') {
       setMarks((m) => new Map(m).set(midi, 'pressed'));
       setMessage(null);
+      if (mode === 'ensemble') {
+        if (settleTimer.current) clearTimeout(settleTimer.current);
+        settleTimer.current = setTimeout(() => {
+          if (!doneRef.current && checker.settle(performance.now()) === 'juste') succeed();
+        }, CHORD_WINDOW_MS + 10);
+      }
     } else if (v === 'ensemble-requis') {
       played.current = [midi];
       setMarks(new Map([[midi, 'pressed']]));
       setMessage('Joue les notes ensemble, en même temps.');
     } else if (v === 'juste') {
-      setMarks(new Map(played.current.map((m) => [m, 'ok' as KeyMark])));
-      played.current = [];
-      setMessage('Bravo !');
-      setDone(true);
-      onResult({ juste: true, tries: tries.current + 1 });
+      succeed();
     } else {
+      if (settleTimer.current) clearTimeout(settleTimer.current);
       tries.current++;
       played.current = [];
       if (tries.current >= maxTries) {
@@ -53,6 +69,7 @@ export function PianoAnswer({ attendu, mode, octaveExacte, de, a, maxTries, onRe
         m.set(midi, 'err');
         setMarks(m);
         setMessage(maxTries > 1 ? 'Voici la solution.' : 'Ce n’était pas la bonne touche.');
+        doneRef.current = true;
         setDone(true);
         onResult({ juste: false, tries: tries.current });
       } else {
@@ -60,7 +77,7 @@ export function PianoAnswer({ attendu, mode, octaveExacte, de, a, maxTries, onRe
         setMessage(`Pas tout à fait. Essai ${tries.current} sur ${maxTries}.`);
       }
     }
-  }, [checker, done, disabled, attendu, maxTries, onResult]);
+  }, [checker, disabled, attendu, maxTries, onResult, mode, succeed]);
   const noteOff = useCallback((midi: number) => releaseNote(midi), []);
   const followOctave = Math.ceil(de / 12) - 2;
   const { baseOctave } = useNoteInput({ onNoteOn: noteOn, onNoteOff: noteOff, enabled: !disabled, followOctave });

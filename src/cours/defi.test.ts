@@ -23,7 +23,8 @@ describe('ensemble', () => {
   it('accord joué ensemble', () => {
     const c = createDefiChecker([60, 64, 67], 'ensemble', true);
     c.press(60, 0); c.press(64, 40);
-    expect(c.press(67, 90)).toBe('juste');
+    expect(c.press(67, 90)).toBe('attente');
+    expect(c.settle(151)).toBe('juste');
   });
   it('arpège lent : jouer ensemble', () => {
     const c = createDefiChecker([60, 64, 67], 'ensemble', true);
@@ -39,5 +40,25 @@ describe('ensemble', () => {
     const c = createDefiChecker([60, 64], 'ensemble', true);
     c.press(60, 0); c.reset();
     expect(c.press(64, 50)).toBe('attente');
+  });
+});
+
+describe('ensemble : la fenêtre reste ouverte 150 ms', () => {
+  it('une note étrangère jouée en dernier rend l’accord faux', () => {
+    const c = createDefiChecker([60, 64, 67], 'ensemble', true);
+    c.press(60, 0); c.press(64, 30);
+    expect(c.press(67, 60)).toBe('attente');
+    expect(c.press(69, 90)).toBe('faux');
+  });
+  it('l’accord complet est validé à la fin de la fenêtre', () => {
+    const c = createDefiChecker([60, 64, 67], 'ensemble', true);
+    c.press(60, 0); c.press(64, 30); c.press(67, 60);
+    expect(c.settle(100)).toBeNull();
+    expect(c.settle(151)).toBe('juste');
+  });
+  it('settle sans accord complet ne valide rien', () => {
+    const c = createDefiChecker([60, 64, 67], 'ensemble', true);
+    c.press(60, 0);
+    expect(c.settle(200)).toBeNull();
   });
 });

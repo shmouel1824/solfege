@@ -28,7 +28,8 @@ export function createDefiChecker(attendu: number[], mode: DefiMode, octaveExact
         progress = same(attendu[0], midi) ? 1 : 0;
         return 'faux';
       }
-      // ensemble
+      // ensemble : la réponse n'est jugée qu'à la fin de la fenêtre (voir settle),
+      // pour qu'une note étrangère jouée en dernier rende l'accord faux.
       if (!attendu.some((a) => same(a, midi))) { chord = null; return 'faux'; }
       if (!chord || t - chord.start > CHORD_WINDOW_MS) {
         const late = chord !== null;
@@ -37,9 +38,15 @@ export function createDefiChecker(attendu: number[], mode: DefiMode, octaveExact
       } else if (!chord.notes.some((m) => same(m, midi))) {
         chord.notes.push(midi);
       }
-      const complete = attendu.every((a) => chord!.notes.some((m) => same(a, m)));
-      if (complete) { chord = null; return 'juste'; }
       return 'attente';
+    },
+    /** Mode ensemble : à appeler après la fenêtre ; 'juste' si l'accord est complet et sans note étrangère. */
+    settle(t: number): DefiVerdict | null {
+      if (mode !== 'ensemble' || !chord || t - chord.start < CHORD_WINDOW_MS) return null;
+      const complete = attendu.every((a) => chord!.notes.some((m) => same(a, m)));
+      if (!complete) return null;
+      chord = null;
+      return 'juste';
     },
     reset() { progress = 0; chord = null; },
   };

@@ -74,11 +74,12 @@ const figureDuree: Generator = (rng, params) => {
   };
 };
 
-const comparerDurees: Generator = (rng) => {
+const comparerDurees: Generator = (rng, params) => {
+  const pointees = Boolean((params as { pointees?: boolean } | undefined)?.pointees);
   const pool: Duree[] = [
     ...FIGURES.map((figure) => ({ figure })),
     ...FIGURES.map((figure) => ({ figure, silence: true })),
-    { figure: 'blanche', pointee: true }, { figure: 'noire', pointee: true },
+    ...(pointees ? [{ figure: 'blanche', pointee: true }, { figure: 'noire', pointee: true }] as Duree[] : []),
   ];
   const a = pick(rng, pool);
   let b = pick(rng, pool);
@@ -97,7 +98,9 @@ const comparerDurees: Generator = (rng) => {
 const FILL: Duree[] = [{ figure: 'blanche' }, { figure: 'noire' }, { figure: 'croche' }];
 const MISSING: Duree[] = [{ figure: 'ronde' }, { figure: 'blanche', pointee: true }, { figure: 'blanche' }, { figure: 'noire' }, { figure: 'croche' }, { figure: 'noire', pointee: true }];
 
-const mesureTemps: Generator = (rng) => {
+const mesureTemps: Generator = (rng, params) => {
+  const pointees = Boolean((params as { pointees?: boolean } | undefined)?.pointees);
+  const missingPool = MISSING.filter((m) => pointees || !m.pointee);
   const chiffrage = pick(rng, ['2/4', '3/4', '4/4'] as Chiffrage[]);
   const total = measureBeats(chiffrage);
   if (rng() < 0.25) {
@@ -109,7 +112,7 @@ const mesureTemps: Generator = (rng) => {
       explication: `Le chiffre du haut donne le nombre de temps : ${total} temps, d’une noire chacun.`,
     };
   }
-  const missing = pick(rng, MISSING.filter((m) => beats(m) < total));
+  const missing = pick(rng, missingPool.filter((m) => beats(m) < total));
   let remaining = total - beats(missing);
   const shown: Duree[] = [];
   while (remaining > 0) {
@@ -118,7 +121,7 @@ const mesureTemps: Generator = (rng) => {
     shown.push(f);
     remaining -= beats(f);
   }
-  const others = MISSING.concat([{ figure: 'double-croche' }])
+  const others = missingPool.concat([{ figure: 'double-croche' }])
     .filter((m) => beats(m) !== beats(missing))
     .sort(() => rng() - 0.5).slice(0, 3).map(dureeName);
   return {

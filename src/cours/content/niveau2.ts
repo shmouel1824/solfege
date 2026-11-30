@@ -53,13 +53,13 @@ export const NIVEAU_2: Lesson[] = [
         titre: 'Valable toute la mesure',
         texte: 'Une altération vaut pour **toute la mesure**, pour la même note à la même hauteur. Après la barre de mesure, elle disparaît.',
         portee: {
-          layout: 'sol', chiffrage: '4/4', barres: [2],
+          layout: 'sol', chiffrage: '4/4', barres: [3],
           notes: [
             { note: 'Fa♯3', duree: 'noire', etiquette: 'Fa♯' }, { note: 'Fa3', duree: 'noire', etiquette: 'encore Fa♯', enAvant: true },
-            { note: 'Sol3', duree: 'blanche' }, { note: 'Fa3', duree: 'ronde', etiquette: 'Fa' },
+            { note: 'Sol3', duree: 'noire' }, { note: 'La3', duree: 'noire' }, { note: 'Fa3', duree: 'noire', etiquette: 'Fa' },
           ],
         },
-        ecoute: { notes: ['Fa♯3', 'Fa♯3', 'Sol3', 'Fa3'] },
+        ecoute: { notes: ['Fa♯3', 'Fa♯3', 'Sol3', 'La3', 'Fa3'] },
       },
       {
         id: 'qcm-bemol',
@@ -74,7 +74,7 @@ export const NIVEAU_2: Lesson[] = [
     serie: {
       generateurs: [
         { id: 'jouer-alteration', params: { layout: 'sol', de: 'Do3', a: 'Si4' }, poids: 2 },
-        { id: 'enharmonie', poids: 1 },
+        { id: 'jouer-alteration', params: { layout: 'fa', de: 'Do2', a: 'Si2' }, poids: 1 },
       ],
     },
     savoirPlus: [
@@ -201,8 +201,8 @@ export const NIVEAU_2: Lesson[] = [
         id: 'trois-temps',
         titre: 'À 3 temps',
         texte: 'En **3/4**, trois temps par mesure : c’est la mesure de la **valse**. Écoute le balancement : UN-deux-trois.',
-        portee: { layout: 'sol', chiffrage: '3/4', barres: [2, 3], notes: [{ note: 'Do3', duree: 'noire' }, { note: 'Mi3', duree: 'noire' }, { note: 'Sol3', duree: 'noire' }, { note: 'Do4', duree: 'blanche.' }] },
-        ecoute: { rythme: ['noire', 'noire', 'noire', 'blanche.'] },
+        portee: { layout: 'sol', chiffrage: '3/4', barres: [2, 4], notes: [{ note: 'Do3', duree: 'noire' }, { note: 'Mi3', duree: 'noire' }, { note: 'Sol3', duree: 'noire' }, { note: 'Do4', duree: 'blanche' }, { note: 'Sol3', duree: 'noire' }] },
+        ecoute: { rythme: ['noire', 'noire', 'noire', 'blanche', 'noire'] },
       },
       {
         id: 'quatre-temps',
@@ -320,6 +320,7 @@ export const NIVEAU_2: Lesson[] = [
       generateurs: [
         { id: 'point-liaison', poids: 2 },
         { id: 'figure-duree', params: { pointees: true }, poids: 1 },
+        { id: 'mesure-temps', params: { pointees: true }, poids: 1 },
       ],
     },
     savoirPlus: [

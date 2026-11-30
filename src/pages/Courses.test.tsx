@@ -25,3 +25,10 @@ it('affiche les niveaux, les étoiles et les états, sans rien verrouiller', asy
   expect(screen.getAllByRole('link', { name: /en savoir plus/i }).length).toBe(3);
   expect(screen.getByRole('link', { name: /passer le test/i })).toHaveAttribute('href', '/cours/test-niveau-1');
 });
+
+it('« Rejouer la série » sur une leçon terminée ou acquise', async () => {
+  store.progress = new Map([['1.2', { id: '1.2', etat: 'terminee', etoiles: 2, meilleurScore: 0.8, dernierEcran: 6, misAJour: 1 }], ['2.1', { id: '2.1', etat: 'acquise', etoiles: 0, meilleurScore: 0, dernierEcran: 0, misAJour: 1 }]]);
+  render(<MemoryRouter><Courses /></MemoryRouter>);
+  const links = await screen.findAllByRole('link', { name: /rejouer la série/i });
+  expect(links.map((l) => l.getAttribute('href')).sort()).toEqual(['/cours/1.2?serie=1', '/cours/2.1?serie=1']);
+});

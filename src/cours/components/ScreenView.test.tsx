@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { ScreenView, ecranHasPiano } from './ScreenView';
+import { ScreenView, ecranHasPiano, RichText } from './ScreenView';
 import type { Ecran } from '../types';
 
 const audio = vi.hoisted(() => ({ playNote: vi.fn(), releaseNote: vi.fn(), unlockAudio: vi.fn(() => Promise.resolve()), loadPiano: vi.fn(() => Promise.resolve()), isPianoReady: () => true }));
@@ -80,4 +80,58 @@ it('ecranHasPiano', () => {
   expect(ecranHasPiano(defi)).toBe(true);
   expect(ecranHasPiano({ id: 'p', piano: { de: 'Do3', a: 'Si4' } })).toBe(true);
   expect(ecranHasPiano(qcm)).toBe(false);
+});
+
+it('défi « ensemble » : validé après la fenêtre, refusé si une note étrangère arrive', () => {
+  vi.useFakeTimers();
+  const now = vi.spyOn(performance, 'now');
+  const ecran: Ecran = { id: 'acc', defi: { consigne: 'Joue Do et Mi ensemble.', mode: 'ensemble', attendu: ['Do3', 'Mi3'] } };
+  const ok = render(<ScreenView ecran={ecran} onReady={() => {}} />);
+  now.mockReturnValue(0); fireEvent.pointerDown(key(ok.container, 60), { pointerId: 1 });
+  now.mockReturnValue(30); fireEvent.pointerDown(key(ok.container, 64), { pointerId: 2 });
+  expect(screen.queryByText(/Bravo/)).toBeNull();
+  now.mockReturnValue(200); act(() => { vi.advanceTimersByTime(200); });
+  expect(screen.getByText(/Bravo/)).toBeInTheDocument();
+  ok.unmount();
+  const ko = render(<ScreenView ecran={ecran} onReady={() => {}} />);
+  now.mockReturnValue(1000); fireEvent.pointerDown(key(ko.container, 60), { pointerId: 1 });
+  now.mockReturnValue(1030); fireEvent.pointerDown(key(ko.container, 64), { pointerId: 2 });
+  now.mockReturnValue(1060); fireEvent.pointerDown(key(ko.container, 65), { pointerId: 3 });
+  now.mockReturnValue(1300); act(() => { vi.advanceTimersByTime(300); });
+  expect(screen.queryByText(/Bravo/)).toBeNull();
+  expect(key(ko.container, 65).getAttribute('class')).toContain('key--err');
+  now.mockRestore(); vi.useRealTimers();
+});
+
+it('RichText : *italique* et **gras**, sans astérisque visible', () => {
+  const { container } = render(<p><RichText text={'L’hymne *Ut queant laxis* et **Guido**.'} /></p>);
+  expect(container.querySelector('em')!.textContent).toBe('Ut queant laxis');
+  expect(container.querySelector('strong')!.textContent).toBe('Guido');
+  expect(container.textContent).not.toContain('*');
+});
+
+it('écoute : la note mise en avant suit le son, en sautant la note liée', () => {
+  let onStep: (i: number) => void = () => {};
+  rhythm.playSequence.mockImplementationOnce((_items: unknown, cb: (i: number) => void) => { onStep = cb; return { stop: rhythm.stop, done: new Promise(() => {}) }; });
+  const { container } = render(<ScreenView onReady={() => {}} ecran={{
+    id: 't', ecoute: { rythme: ['blanche.', 'noire'] },
+    portee: { layout: 'sol', notes: [{ note: 'Sol3', duree: 'blanche' }, { note: 'Sol3', duree: 'noire' }, { note: 'Si3', duree: 'noire' }], liaisons: [[0, 1]] },
+  }} />);
+  fireEvent.click(screen.getByRole('button', { name: /Écouter/ }));
+  act(() => onStep(1));
+  const notes = container.querySelectorAll('.staff .note');
+  expect(notes[2].getAttribute('class')).toContain('note--highlight');
+  expect(notes[1].getAttribute('class')).not.toContain('note--highlight');
+});
+
+it('écoute : une liaison d’expression (hauteurs différentes) ne saute pas de note', () => {
+  let onStep: (i: number) => void = () => {};
+  rhythm.playSequence.mockImplementationOnce((_items: unknown, cb: (i: number) => void) => { onStep = cb; return { stop: rhythm.stop, done: new Promise(() => {}) }; });
+  const { container } = render(<ScreenView onReady={() => {}} ecran={{
+    id: 'l', ecoute: { notes: ['Mi3', 'Sol3'] },
+    portee: { layout: 'sol', notes: [{ note: 'Mi3', duree: 'noire' }, { note: 'Sol3', duree: 'noire' }], liaisons: [[0, 1]] },
+  }} />);
+  fireEvent.click(screen.getByRole('button', { name: /Écouter/ }));
+  act(() => onStep(1));
+  expect(container.querySelectorAll('.staff .note')[1].getAttribute('class')).toContain('note--highlight');
 });

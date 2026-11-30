@@ -43,7 +43,10 @@ export function Courses() {
                       <span className={`badge badge--${etat}`}>{ETAT_LABEL[etat]}</span>
                     </span>
                   </Link>
-                  <Link to={`/cours/${l.id}/en-savoir-plus`} className="savoir-link">En savoir plus</Link>
+                  <div className="card-links">
+                    {(etat === 'terminee' || etat === 'acquise') && <Link to={`/cours/${l.id}?serie=1`} className="savoir-link">↻ Rejouer la série</Link>}
+                    <Link to={`/cours/${l.id}/en-savoir-plus`} className="savoir-link">En savoir plus</Link>
+                  </div>
                 </div>
               );
             })}

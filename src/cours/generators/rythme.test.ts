@@ -63,3 +63,27 @@ it('les explications ne contiennent pas « demie noire » et commencent par une 
     expect(q.explication[0]).toBe(q.explication[0].toUpperCase());
   }
 });
+
+describe('notes pointées seulement quand elles ont été apprises', () => {
+  it.each(['mesure-temps', 'comparer-durees'] as const)('%s : pas de pointée par défaut', (id) => {
+    for (let s = 1; s <= 500; s++) {
+      const q = RHYTHM_GENERATORS[id](seededRng(s));
+      const shown = (q.portee?.notes ?? []).map((n) => n.duree ?? '');
+      expect(shown.join(' ')).not.toMatch(/\.|pointé/);
+      if (q.reponse.type === 'choix') expect(q.reponse.choix.join(' ')).not.toMatch(/pointé/);
+    }
+  });
+  it.each(['mesure-temps', 'comparer-durees'] as const)('%s : pointées possibles avec { pointees: true }', (id) => {
+    let seen = false;
+    for (let s = 1; s <= 500 && !seen; s++) {
+      const q = RHYTHM_GENERATORS[id](seededRng(s), { pointees: true });
+      const text = [...(q.portee?.notes ?? []).map((n) => n.duree ?? ''), ...(q.reponse.type === 'choix' ? q.reponse.choix : [])].join(' ');
+      seen = /\.|pointé/.test(text);
+    }
+    expect(seen).toBe(true);
+  });
+  it('invariants avec pointées', () => {
+    checkInvariants(RHYTHM_GENERATORS['mesure-temps'], { pointees: true });
+    checkInvariants(RHYTHM_GENERATORS['comparer-durees'], { pointees: true });
+  });
+});

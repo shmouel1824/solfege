@@ -102,3 +102,8 @@ it('résultat : accord au singulier et nombre réel de questions', async () => {
   fireEvent.click(screen.getByRole('button', { name: /voir le résultat/i }));
   expect(await screen.findByText(/1 bonne réponse sur 2/)).toBeInTheDocument();
 });
+
+it('?serie=1 ouvre directement la série d’exercices', async () => {
+  render(<MemoryRouter initialEntries={['/cours/9.9?serie=1']}><Routes><Route path="/cours/:id" element={<Lesson />} /></Routes></MemoryRouter>);
+  expect(await screen.findByText('Question 1 / 2')).toBeInTheDocument();
+});

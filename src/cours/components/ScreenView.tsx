@@ -17,10 +17,13 @@ export function ecranHasPiano(e: Ecran): boolean {
   return Boolean(e.piano || e.defi);
 }
 
-/** Texte avec **gras** (seule mise en forme prise en charge). */
+/** Texte avec **gras** et *italique* (seules mises en forme prises en charge). */
 export function RichText({ text }: { text: string }) {
-  const parts: ReactNode[] = text.split(/(\*\*[^*]+\*\*)/g).map((p, i) =>
-    p.startsWith('**') && p.endsWith('**') ? <strong key={i}>{p.slice(2, -2)}</strong> : p);
+  const parts: ReactNode[] = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g).map((p, i) => {
+    if (p.startsWith('**') && p.endsWith('**') && p.length > 4) return <strong key={i}>{p.slice(2, -2)}</strong>;
+    if (p.startsWith('*') && p.endsWith('*') && p.length > 2) return <em key={i}>{p.slice(1, -1)}</em>;
+    return p;
+  });
   return <>{parts}</>;
 }
 
@@ -41,8 +44,15 @@ export function ScreenView({ ecran, onReady }: { ecran: Ecran; onReady: (ready: 
   }, [ecran.id]);
 
   const staff = useMemo(() => (ecran.portee ? porteeToStaff(ecran.portee, STAFF_W) : null), [ecran]);
+  // Pendant l'écoute, l'étape i correspond à la i-ème note qui sonne : on saute les notes liées à la précédente.
+  const sounding = useMemo(() => {
+    const ns = ecran.portee?.notes ?? [];
+    const tied = new Set((ecran.portee?.liaisons ?? []).filter(([a, b]) => ns[a]?.note === ns[b]?.note).map(([, b]) => b));
+    return (ecran.portee?.notes ?? []).map((_, i) => i).filter((i) => !tied.has(i));
+  }, [ecran]);
+  const litIndex = step === null ? null : sounding[step] ?? null;
   const staffNotes = staff?.notes
-    .map((n, i) => (i < shown ? (step === i ? { ...n, highlight: true } : n) : { ...n, state: 'hidden' as const }));
+    .map((n, i) => (i < shown ? (litIndex === i ? { ...n, highlight: true } : n) : { ...n, state: 'hidden' as const }));
 
   const demo = ecran.piano;
   const demoMarks = useMemo(() => new Map<number, KeyMark>((demo?.illuminer ?? []).map((n) => [midiOf(n), 'hint'])), [demo]);

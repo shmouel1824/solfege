@@ -166,7 +166,7 @@ export const NIVEAU_1: Lesson[] = [
     savoirPlus: [
       {
         titre: 'Un hymne pour nommer les notes',
-        texte: 'Au XIe siècle, le moine **Guido d’Arezzo** cherche à aider les chanteurs à retenir les sons. Il s’appuie sur l’hymne à saint Jean-Baptiste *Ut queant laxis*, dont chaque vers commence une note plus haut que le précédent : **Ut, Ré, Mi, Fa, Sol, La**. Ces premières syllabes sont devenues le nom des notes.',
+        texte: 'Au XIe siècle, le moine **Guido d’Arezzo** cherche à aider les chanteurs à retenir les sons. Il s’appuie sur l’hymne à saint Jean-Baptiste *Ut queant laxis*, dont les phrases musicales successives commencent chacune une note plus haut : **Ut, Ré, Mi, Fa, Sol, La**. Ces premières syllabes sont devenues le nom des notes.',
         source: 'Guido d’Arezzo, Epistola de ignoto cantu (v. 1030) ; Grove Music Online, art. « Solmization ».',
       },
       {
@@ -222,7 +222,7 @@ export const NIVEAU_1: Lesson[] = [
         defi: {
           consigne: 'Maintenant, joue le **La de l’octave 4**.',
           mode: 'une', attendu: ['La4'], piano: { de: 'Do2', a: 'Si5' },
-          explication: 'L’octave 4 commence au Do4 : le La4 est juste au-dessus.',
+          explication: 'L’octave 4 commence au Do4 : le La4 est la 6e touche blanche en comptant à partir de ce Do.',
         },
       },
       {
