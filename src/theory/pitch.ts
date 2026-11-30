@@ -31,3 +31,21 @@ export function pitchName(p: Pitch, opts: { octave?: boolean } = {}): string {
 export function diatonicIndex(p: Pitch): number {
   return p.octave * 7 + p.letter;
 }
+
+const PARSE_LETTERS: [string, Letter][] = [
+  ['Sol', 4], ['Do', 0], ['Ré', 1], ['Re', 1], ['Mi', 2], ['Fa', 3], ['La', 5], ['Si', 6],
+];
+const PARSE_ALTERS: [string, Alter][] = [['𝄪', 2], ['𝄫', -2], ['##', 2], ['bb', -2], ['♯', 1], ['#', 1], ['♭', -1], ['b', -1]];
+
+/** Lit un nom de note français : « Do3 », « Fa♯3 », « Mib3 », « La-1 », « Do𝄪3 ». */
+export function parsePitch(s: string): Pitch {
+  const fail = () => { throw new Error(`Note invalide : ${s}`); };
+  const l = PARSE_LETTERS.find(([n]) => s.startsWith(n));
+  if (!l) return fail();
+  let rest = s.slice(l[0].length);
+  let alter: Alter = 0;
+  const a = PARSE_ALTERS.find(([sym]) => rest.startsWith(sym));
+  if (a) { alter = a[1]; rest = rest.slice(a[0].length); }
+  if (!/^-?\d$/.test(rest)) return fail();
+  return { letter: l[1], alter, octave: Number(rest) };
+}

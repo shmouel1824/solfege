@@ -1,4 +1,4 @@
-import { pitchToMidi, midiToPitch, pitchName, diatonicIndex, LETTER_NAMES } from './pitch';
+import { pitchToMidi, midiToPitch, pitchName, diatonicIndex, LETTER_NAMES, parsePitch } from './pitch';
 
 describe('pitchToMidi', () => {
   it('place Do3 au Do central (MIDI 60)', () => expect(pitchToMidi({ letter: 0, alter: 0, octave: 3 })).toBe(60));
@@ -28,4 +28,22 @@ describe('pitchName', () => {
 it('diatonicIndex et noms', () => {
   expect(diatonicIndex({ letter: 2, alter: 1, octave: 3 })).toBe(23);
   expect(LETTER_NAMES).toEqual(['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si']);
+});
+
+describe('parsePitch', () => {
+  it('notes naturelles et altérées', () => {
+    expect(parsePitch('Do3')).toEqual({ letter: 0, alter: 0, octave: 3 });
+    expect(parsePitch('Fa♯3')).toEqual({ letter: 3, alter: 1, octave: 3 });
+    expect(parsePitch('Mib3')).toEqual({ letter: 2, alter: -1, octave: 3 });
+    expect(parsePitch('Ré#4')).toEqual({ letter: 1, alter: 1, octave: 4 });
+    expect(parsePitch('Re4')).toEqual({ letter: 1, alter: 0, octave: 4 });
+    expect(parsePitch('Sol2')).toEqual({ letter: 4, alter: 0, octave: 2 });
+    expect(parsePitch('Si𝄫2').alter).toBe(-2);
+    expect(parsePitch('Do𝄪3').alter).toBe(2);
+  });
+  it('octave négative', () => expect(parsePitch('La-1')).toEqual({ letter: 5, alter: 0, octave: -1 }));
+  it('refuse une note invalide', () => expect(() => parsePitch('H3')).toThrow('Note invalide : H3'));
+  it('aller-retour avec pitchName', () => {
+    for (let m = 21; m <= 108; m++) expect(pitchToMidi(parsePitch(pitchName(midiToPitch(m, m % 2 ? 'flat' : 'sharp'))))).toBe(m);
+  });
 });
