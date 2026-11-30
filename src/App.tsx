@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { Layout, type Theme } from './ui/Layout';
+import { loadSettings, loadTheme, saveTheme } from './storage/settingsStore';
+import { storageAvailable } from './storage/db';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
 
@@ -9,11 +11,18 @@ function Placeholder({ title }: { title: string }) {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState<Theme>('auto');
+  const [theme, setThemeState] = useState<Theme>(() => loadTheme());
+  const [warning, setWarning] = useState(() => loadSettings().warning);
+  useEffect(() => {
+    storageAvailable().then((ok) => {
+      if (!ok) setWarning((w) => w ?? 'Stockage du navigateur indisponible : votre progression ne pourra pas être enregistrée.');
+    });
+  }, []);
+  const setTheme = (t: Theme) => { setThemeState(t); saveTheme(t); };
   useEffect(() => { document.documentElement.lang = 'fr'; }, []);
   return (
     <HashRouter>
-      <Layout theme={theme} onThemeChange={setTheme}>
+      <Layout theme={theme} onThemeChange={setTheme} warning={warning}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/lecture" element={<Placeholder title="Lecture de notes" />} />
