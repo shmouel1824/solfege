@@ -1,0 +1,23 @@
+.piano { display: flex; align-items: stretch; gap: 8px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.piano-svg { flex: 1; min-width: 0; width: 100%; height: auto; max-height: 240px; display: block; filter: drop-shadow(0 6px 14px rgba(0,0,0,.12)); }
+.piano-shift { width: 36px; border: none; border-radius: 10px; background: var(--surface-2); color: var(--text); font-size: 1.6rem; cursor: pointer; }
+.piano-shift:hover { background: var(--accent-soft); }
+.key { cursor: pointer; transition: fill .08s ease; }
+.key--white { fill: var(--key-white); stroke: var(--key-border); stroke-width: 1; }
+.key--black { fill: var(--key-black); }
+.key--white:hover { fill: color-mix(in srgb, var(--key-white) 88%, var(--accent)); }
+.key--black:hover { fill: color-mix(in srgb, var(--key-black) 80%, var(--accent)); }
+.key--pressed { fill: color-mix(in srgb, var(--key-white) 70%, var(--accent)) !important; }
+.key--black.key--pressed { fill: color-mix(in srgb, var(--key-black) 55%, var(--accent)) !important; }
+.key--ok { fill: var(--ok) !important; }
+.key--err { fill: var(--err) !important; }
+.key--hint { fill: var(--hint) !important; }
+.key-label { font-size: 13px; fill: var(--muted); font-family: var(--font); font-weight: 600; }
+.key-label--c { font-size: 11px; opacity: .7; }
+.heat--0 { fill: var(--key-white); }
+.heat--1 { fill: color-mix(in srgb, var(--key-white) 80%, var(--err)) !important; }
+.heat--2 { fill: color-mix(in srgb, var(--key-white) 62%, var(--err)) !important; }
+.heat--3 { fill: color-mix(in srgb, var(--key-white) 44%, var(--err)) !important; }
+.heat--4 { fill: color-mix(in srgb, var(--key-white) 25%, var(--err)) !important; }
+.heat--5 { fill: var(--err) !important; }
+.key--ok ~ .key-label, .key--err ~ .key-label { fill: #fff; }
