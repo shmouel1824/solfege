@@ -1,11 +1,26 @@
 import { Link } from 'react-router-dom';
+import { Staff, type StaffNote } from '../components/Staff/Staff';
+import type { Letter } from '../theory/pitch';
+
+const SCALE: StaffNote[] = [0, 1, 2, 3, 4, 5, 6, 0].map((l, i) => ({
+  id: `g${i}`,
+  pitch: { letter: l as Letter, alter: 0, octave: i === 7 ? 4 : 3 },
+  x: 110 + i * 66,
+  state: i === 7 ? 'target' : 'idle',
+}));
 
 export function Home() {
   return (
     <>
       <section className="home-hero">
-        <h1>Solfège</h1>
-        <p>Apprenez à lire toutes les notes, sur toute l’étendue du piano, et entraînez-vous chaque jour avec des exercices variés.</p>
+        <div>
+          <p className="eyebrow">Do · Ré · Mi · Fa · Sol · La · Si</p>
+          <h1>Solfège</h1>
+          <p>Apprenez à lire toutes les notes, sur toute l’étendue du piano, et entraînez-vous chaque jour avec des exercices variés.</p>
+        </div>
+        <div className="hero-staff" aria-hidden>
+          <Staff layout="sol" width={640} notes={SCALE} />
+        </div>
       </section>
       <div className="grid-cards">
         <Link to="/lecture" className="card feature-card">

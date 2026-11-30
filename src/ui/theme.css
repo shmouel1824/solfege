@@ -57,7 +57,10 @@ button { font: inherit; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
 .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
-.home-hero { margin-bottom: 32px; }
+.home-hero { margin-bottom: 32px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; }
+.home-hero .hero-staff { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 8px 20px; }
+.home-hero .eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; font-weight: 700; color: var(--accent); margin: 0 0 6px; }
+@media (max-width: 760px) { .home-hero { grid-template-columns: 1fr; } }
 .home-hero h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 0 0 8px; }
 .home-hero p { color: var(--muted); font-size: 1.1rem; margin: 0; max-width: 60ch; }
 .feature-card { text-decoration: none; display: block; transition: transform .15s ease, box-shadow .15s ease; }
@@ -68,6 +71,9 @@ button { font: inherit; }
 .feature-card.soon { opacity: .6; }
 .muted { color: var(--muted); }
 @media (max-width: 640px) {
-  .app-header { padding: 10px 16px; gap: 12px; flex-wrap: wrap; }
+  .app-header { padding: 10px 16px; gap: 8px 12px; flex-wrap: wrap; }
+  .app-nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .app-nav a { white-space: nowrap; padding: 5px 10px; }
+  .theme-toggle { margin-left: auto; padding: 4px 10px; font-size: .85rem; }
   .app-main { padding: 20px 16px 48px; }
 }

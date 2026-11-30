@@ -110,3 +110,8 @@ it('défilant : une note manquée disparaît vite pour ne pas couvrir la clé', 
   for (let i = 0; i < 40; i++) { t += 16; st = sessionReducer(st, { type: 'tick', now: t, viewWidth: 800 }); } // ~38 px plus loin
   expect(st.notes.some((n) => n.status === 'missed')).toBe(false);
 });
+
+it('la première note est centrée selon la largeur donnée au démarrage', () => {
+  const st = sessionReducer(createSession(DEFAULT_SETTINGS, seededRng(7)), { type: 'start', now: 0, viewWidth: 440 });
+  expect(st.notes[0].x).toBe(220);
+});

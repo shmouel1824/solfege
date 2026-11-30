@@ -13,8 +13,8 @@ import { saveSession } from '../storage/db';
 import { MIDI_MAX, MIDI_MIN, pitchToMidi } from '../theory/pitch';
 import './reading.css';
 
-/** Largeur logique de la portée (le SVG s'adapte ensuite à l'écran). */
-const VIEW_W = 800;
+/** Largeur logique de la portée (le SVG s'adapte ensuite à l'écran) ; plus courte sur téléphone pour garder des notes lisibles. */
+const VIEW_W = typeof window !== 'undefined' && window.innerWidth < 600 ? 440 : 800;
 
 export function formatClock(ms: number): string {
   const total = Math.floor(ms / 1000);
@@ -94,7 +94,7 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
 
   const begin = () => {
     unlockAudio();
-    dispatch({ type: 'start', now: performance.now() });
+    dispatch({ type: 'start', now: performance.now(), viewWidth: VIEW_W });
   };
 
   const noteOn = useCallback((midi: number, velocity = 90) => {

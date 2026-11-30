@@ -41,7 +41,7 @@ export interface SessionState {
 }
 
 export type SessionAction =
-  | { type: 'start'; now: number }
+  | { type: 'start'; now: number; viewWidth?: number }
   | { type: 'answer'; midi: number; now: number }
   | { type: 'tick'; now: number; viewWidth: number }
   | { type: 'pause'; now: number }
@@ -128,7 +128,7 @@ export function sessionReducer(st: SessionState, a: SessionAction): SessionState
   switch (a.type) {
     case 'start': {
       if (st.started) return st;
-      return retarget(spawn({ ...st, started: true, lastTickAt: a.now }));
+      return retarget(spawn({ ...st, started: true, lastTickAt: a.now, viewWidth: a.viewWidth ?? st.viewWidth }));
     }
     case 'pause':
       if (!st.started || st.paused || st.finished) return st;

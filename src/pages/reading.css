@@ -63,3 +63,9 @@
 .sessions th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 6px 8px; }
 .sessions td { padding: 10px 8px; border-top: 1px solid var(--surface-2); }
 @media (max-width: 640px) { .sessions th:nth-child(2), .sessions td:nth-child(2) { display: none; } }
+@media (max-width: 640px) {
+  .exercise-bar { gap: 14px 20px; }
+  .stat-value { font-size: 1.2rem; }
+  .staff-card { padding: 4px 8px; }
+  .piano-shift { width: 28px; }
+}
