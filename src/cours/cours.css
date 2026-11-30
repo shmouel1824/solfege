@@ -1,0 +1,27 @@
+.screen { display: flex; flex-direction: column; gap: 16px; }
+.screen-title { font-size: clamp(1.4rem, 2.6vw, 1.9rem); margin: 0; }
+.screen-text { font-size: 1.15rem; line-height: 1.6; margin: 0; max-width: 62ch; }
+.screen-text strong { color: var(--accent); }
+.screen-staff { padding: 4px 16px; }
+.screen-staff .staff { max-height: 260px; }
+.ecoute-btn { align-self: flex-start; background: var(--accent-soft); color: var(--accent); }
+.defi { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; border-left: 4px solid var(--accent); }
+.defi-consigne { margin: 0; font-size: 1.1rem; font-weight: 600; }
+.defi-badge { display: inline-block; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; vertical-align: 2px; }
+.defi-message { margin: 0; min-height: 1.4em; font-weight: 600; color: var(--muted); }
+.defi-message.ok { color: var(--ok); }
+.defi-message.err { color: var(--err); }
+.kb-hint { margin: 0; }
+.piano-answer .piano-svg { max-height: 190px; }
+.qcm { display: flex; flex-direction: column; gap: 12px; }
+.qcm-question { font-size: 1.15rem; font-weight: 600; margin: 0; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.choice { display: flex; align-items: center; gap: 10px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--surface-2); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 600; transition: border-color .12s, transform .12s; }
+.choice:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+.choice-key { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--surface-2); font-size: .8rem; color: var(--muted); }
+.choice--correct { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.choice--wrong { border-color: var(--err); background: color-mix(in srgb, var(--err) 12%, var(--surface)); }
+.choice--dim { opacity: .5; }
+.feedback { margin: 0; padding: 10px 14px; border-radius: 12px; }
+.feedback.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.feedback.err { background: color-mix(in srgb, var(--hint) 16%, transparent); }
