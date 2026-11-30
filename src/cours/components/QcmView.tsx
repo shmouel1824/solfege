@@ -19,7 +19,7 @@ export function QcmView({ question, choix, correct, explication, onAnswered }: {
   });
   return (
     <div className="qcm">
-      <p className="qcm-question">{question}</p>
+      {question && <p className="qcm-question">{question}</p>}
       <div className="choices">
         {choix.map((c, i) => {
           const cls = picked === null ? '' : i === correct ? 'choice--correct' : i === picked ? 'choice--wrong' : 'choice--dim';

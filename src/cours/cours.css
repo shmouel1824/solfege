@@ -25,3 +25,22 @@
 .feedback { margin: 0; padding: 10px 14px; border-radius: 12px; }
 .feedback.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); }
 .feedback.err { background: color-mix(in srgb, var(--hint) 16%, transparent); }
+.lesson { display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin: 0 auto; }
+.lesson h1 { margin: 0; font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
+.lesson .eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; font-weight: 700; color: var(--accent); margin: 0 0 4px; }
+.lesson-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.lesson-steps { display: flex; gap: 6px; align-items: center; }
+.dot { width: 22px; height: 6px; border-radius: 999px; background: var(--surface-2); }
+.dot--done { background: color-mix(in srgb, var(--accent) 55%, var(--surface-2)); }
+.dot--current { background: var(--accent); width: 36px; }
+.dot--serie { background: transparent; border: 2px dashed var(--key-border); height: 8px; }
+.lesson-nav { display: flex; gap: 10px; justify-content: space-between; flex-wrap: wrap; }
+.lesson-nav.center { justify-content: center; }
+.serie { display: flex; flex-direction: column; gap: 16px; }
+.serie-head { display: flex; flex-direction: column; gap: 6px; }
+.question { display: flex; flex-direction: column; gap: 12px; }
+.big-stars { font-size: 3rem; color: var(--hint); letter-spacing: 6px; }
+.big-stars .star { color: var(--surface-2); }
+.anecdotes { display: grid; gap: 16px; }
+.anecdote h3 { margin: 0 0 8px; font-size: 1.25rem; }
+.anecdote p { margin: 0; line-height: 1.65; }
