@@ -33,11 +33,11 @@ export function Home() {
           <h2>Statistiques</h2>
           <p>Vos progrès, vos records et les notes à retravailler.</p>
         </Link>
-        <div className="card feature-card soon">
+        <Link to="/cours" className="card feature-card">
           <div className="icon" aria-hidden>📚</div>
           <h2>Cours de théorie</h2>
-          <p>Bientôt : la théorie du solfège, reliée au piano.</p>
-        </div>
+          <p>La théorie du solfège, leçon par leçon, toujours reliée au piano.</p>
+        </Link>
       </div>
     </>
   );

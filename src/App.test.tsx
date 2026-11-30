@@ -26,3 +26,9 @@ it('prévient si la progression ne peut pas être enregistrée', async () => {
   render(<App />); // jsdom n'a pas IndexedDB
   expect(await screen.findByRole('status')).toHaveTextContent(/progression ne pourra pas être enregistrée/i);
 });
+
+it('menu et accueil mènent aux cours', () => {
+  render(<App />);
+  expect(screen.getByRole('link', { name: /^Cours$/ })).toHaveAttribute('href', '#/cours');
+  expect(screen.getByRole('link', { name: /Cours de théorie/ })).toHaveAttribute('href', '#/cours');
+});

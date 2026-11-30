@@ -10,6 +10,10 @@ import { ReadingSetup } from './pages/ReadingSetup';
 import { ReadingExercise } from './pages/ReadingExercise';
 import { ReadingResults } from './pages/ReadingResults';
 import { Stats } from './pages/Stats';
+import { Courses } from './pages/Courses';
+import { Lesson } from './pages/Lesson';
+import { SavoirPlus } from './pages/SavoirPlus';
+import { PlacementTest } from './pages/PlacementTest';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -31,6 +35,10 @@ export default function App() {
           <Route path="/lecture/exercice" element={<ReadingExercise />} />
           <Route path="/lecture/resultats" element={<ReadingResults />} />
           <Route path="/stats" element={<Stats />} />
+          <Route path="/cours" element={<Courses />} />
+          <Route path="/cours/test-niveau-1" element={<PlacementTest />} />
+          <Route path="/cours/:id" element={<Lesson />} />
+          <Route path="/cours/:id/en-savoir-plus" element={<SavoirPlus />} />
           <Route path="/a-propos" element={<About />} />
         </Routes>
         </ErrorBoundary>

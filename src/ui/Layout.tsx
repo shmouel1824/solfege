@@ -28,6 +28,7 @@ export function Layout({ children, theme, onThemeChange, warning }: LayoutProps)
         <nav className="app-nav" aria-label="Navigation principale">
           <NavLink to="/" end>Accueil</NavLink>
           <NavLink to="/lecture">Lecture de notes</NavLink>
+          <NavLink to="/cours">Cours</NavLink>
           <NavLink to="/stats">Statistiques</NavLink>
           <NavLink to="/a-propos">À propos</NavLink>
         </nav>
