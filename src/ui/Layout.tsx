@@ -24,7 +24,7 @@ export function Layout({ children, theme, onThemeChange, warning }: LayoutProps)
   return (
     <>
       <header className="app-header">
-        <Link to="/" className="brand" aria-label="Accueil Solfège">𝄞 Solf<span>è</span>ge</Link>
+        <Link to="/" className="brand" aria-label="Accueil Solfège"><span aria-hidden className="brand-icon">𝄞</span><span>Solf<em>è</em>ge</span></Link>
         <nav className="app-nav" aria-label="Navigation principale">
           <NavLink to="/" end>Accueil</NavLink>
           <NavLink to="/lecture">Lecture de notes</NavLink>

@@ -1,0 +1,14 @@
+@font-face {
+  font-family: 'Bravura';
+  src: url('/solfege/fonts/Bravura.woff2') format('woff2');
+  font-display: block;
+}
+.staff { display: block; overflow: visible; }
+.staff .smufl { font-family: 'Bravura'; fill: var(--staff-ink); }
+.staff .staff-line, .staff .ledger-line { stroke: var(--staff-ink); stroke-width: 1.2; }
+.staff .staff-brace { stroke: var(--staff-ink); stroke-width: 3; }
+.staff .note .smufl { transition: fill .15s ease; }
+.staff .note--target .smufl { fill: var(--accent); }
+.staff .note--ok .smufl { fill: var(--ok); }
+.staff .note--err .smufl { fill: var(--err); }
+.staff .note--target .ledger-line { stroke: var(--accent); }
