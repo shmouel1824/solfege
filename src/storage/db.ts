@@ -1,6 +1,8 @@
 import { openDB, deleteDB, type IDBPDatabase } from 'idb';
 import type { SessionSummary } from '../exercise/session';
 import { DEFAULT_SETTINGS, validateSettings, type ReadingSettings } from '../exercise/settings';
+import { mergeProgress, type LessonProgress } from '../cours/scoring';
+import type { GeneratorId } from '../cours/types';
 
 const DB_NAME = 'solfege';
 interface NoteStatRow { midi: number; ok: number; err: number; totalReactionMs: number }
@@ -8,10 +10,13 @@ interface NoteStatRow { midi: number; ok: number; err: number; totalReactionMs: 
 let dbp: Promise<IDBPDatabase> | null = null;
 function db(): Promise<IDBPDatabase> {
   if (!dbp) {
-    dbp = openDB(DB_NAME, 1, {
+    dbp = openDB(DB_NAME, 2, {
       upgrade(d) {
-        d.createObjectStore('sessions', { autoIncrement: true });
-        d.createObjectStore('noteStats', { keyPath: 'midi' });
+        // Ne crée que les magasins absents : une base version 1 garde ses séances.
+        if (!d.objectStoreNames.contains('sessions')) d.createObjectStore('sessions', { autoIncrement: true });
+        if (!d.objectStoreNames.contains('noteStats')) d.createObjectStore('noteStats', { keyPath: 'midi' });
+        if (!d.objectStoreNames.contains('lessons')) d.createObjectStore('lessons', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('notions')) d.createObjectStore('notions', { keyPath: 'generateur' });
       },
     });
     dbp.catch(() => { dbp = null; });
@@ -85,11 +90,15 @@ export async function exportData(): Promise<string> {
   const d = await db();
   let settings: unknown = null;
   try { settings = JSON.parse(localStorage.getItem('solfege.reglages') ?? 'null'); } catch { /* ignore */ }
-  return JSON.stringify({ version: 1, settings, sessions: await d.getAll('sessions'), noteStats: await d.getAll('noteStats') });
+  return JSON.stringify({
+    version: 2, settings,
+    sessions: await d.getAll('sessions'), noteStats: await d.getAll('noteStats'),
+    lessons: await d.getAll('lessons'), notions: await d.getAll('notions'),
+  });
 }
 
 export async function importData(json: string): Promise<void> {
-  let data: { version?: number; settings?: unknown; sessions?: unknown; noteStats?: unknown };
+  let data: { version?: number; settings?: unknown; sessions?: unknown; noteStats?: unknown; lessons?: unknown; notions?: unknown };
   try { data = JSON.parse(json); } catch { throw new Error('Fichier de progression invalide.'); }
   const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   const validSession = (x: unknown): x is SessionSummary => {
@@ -98,20 +107,79 @@ export async function importData(json: string): Promise<void> {
       && Array.isArray(v.perNote) && !!v.settings && validateSettings({ ...DEFAULT_SETTINGS, ...v.settings }).length === 0;
   };
   const validStat = (x: unknown) => { const v = x as NoteStatRow; return !!v && num(v.midi) && num(v.ok) && num(v.err) && num(v.totalReactionMs); };
-  if (!data || data.version !== 1 || !Array.isArray(data.sessions) || !Array.isArray(data.noteStats)
-    || !data.sessions.every(validSession) || !data.noteStats.every(validStat))
+  const validLesson = (x: unknown) => {
+    const v = x as LessonProgress;
+    return !!v && typeof v.id === 'string' && ['a-faire', 'commencee', 'terminee', 'acquise'].includes(v.etat)
+      && num(v.meilleurScore) && num(v.etoiles) && num(v.dernierEcran);
+  };
+  const validNotion = (x: unknown) => { const v = x as NotionRow; return !!v && typeof v.generateur === 'string' && num(v.ok) && num(v.err); };
+  const v2 = data?.version === 2;
+  if (!data || (data.version !== 1 && !v2) || !Array.isArray(data.sessions) || !Array.isArray(data.noteStats)
+    || !data.sessions.every(validSession) || !data.noteStats.every(validStat)
+    || (v2 && (!Array.isArray(data.lessons) || !Array.isArray(data.notions) || !data.lessons.every(validLesson) || !data.notions.every(validNotion))))
     throw new Error('Fichier de progression invalide.');
   const d = await db();
-  const tx = d.transaction(['sessions', 'noteStats'], 'readwrite');
-  await tx.objectStore('sessions').clear();
-  await tx.objectStore('noteStats').clear();
+  // Un fichier version 1 ne contient pas les cours : on conserve ceux qui existent.
+  const stores = v2 ? ['sessions', 'noteStats', 'lessons', 'notions'] : ['sessions', 'noteStats'];
+  const tx = d.transaction(stores, 'readwrite');
+  for (const st of stores) await tx.objectStore(st).clear();
   for (const s of data.sessions) await tx.objectStore('sessions').add(s);
   for (const n of data.noteStats) await tx.objectStore('noteStats').put(n);
+  if (v2) {
+    for (const l of data.lessons as unknown[]) await tx.objectStore('lessons').put(l);
+    for (const n of data.notions as unknown[]) await tx.objectStore('notions').put(n);
+  }
   await tx.done;
   if (data.settings && typeof data.settings === 'object') {
     const merged = { ...DEFAULT_SETTINGS, ...(data.settings as Partial<ReadingSettings>) };
     if (validateSettings(merged).length === 0) {
       try { localStorage.setItem('solfege.reglages', JSON.stringify(merged)); } catch { /* ignore */ }
     }
+  }
+}
+
+interface NotionRow { generateur: string; ok: number; err: number }
+
+export async function getLessonProgress(): Promise<Map<string, LessonProgress>> {
+  try {
+    const rows = (await (await db()).getAll('lessons')) as LessonProgress[];
+    return new Map(rows.map((r) => [r.id, r]));
+  } catch {
+    return new Map();
+  }
+}
+
+/** Fusionne la mise à jour avec la progression existante (le meilleur score ne baisse jamais). */
+export async function saveLessonProgress(update: Partial<LessonProgress> & { id: string }): Promise<LessonProgress> {
+  const merged = mergeProgress(undefined, update);
+  try {
+    const d = await db();
+    const tx = d.transaction('lessons', 'readwrite');
+    const prev = (await tx.store.get(update.id)) as LessonProgress | undefined;
+    const next = mergeProgress(prev, update);
+    await tx.store.put(next);
+    await tx.done;
+    return next;
+  } catch {
+    return merged;
+  }
+}
+
+export async function recordNotion(generateur: GeneratorId, correct: boolean): Promise<void> {
+  try {
+    const d = await db();
+    const tx = d.transaction('notions', 'readwrite');
+    const cur = ((await tx.store.get(generateur)) as NotionRow | undefined) ?? { generateur, ok: 0, err: 0 };
+    await tx.store.put({ generateur, ok: cur.ok + (correct ? 1 : 0), err: cur.err + (correct ? 0 : 1) });
+    await tx.done;
+  } catch { /* stockage indisponible */ }
+}
+
+export async function notionStats(): Promise<Map<string, { ok: number; err: number }>> {
+  try {
+    const rows = (await (await db()).getAll('notions')) as NotionRow[];
+    return new Map(rows.map((r) => [r.generateur, { ok: r.ok, err: r.err }]));
+  } catch {
+    return new Map();
   }
 }

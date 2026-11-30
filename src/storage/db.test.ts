@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { saveSession, listSessions, noteStats, weakNoteWeights, exportData, importData, storageAvailable, resetDb } from './db';
+import { saveSession, listSessions, noteStats, weakNoteWeights, exportData, importData, storageAvailable, resetDb, getLessonProgress, saveLessonProgress, recordNotion, notionStats } from './db';
 import type { SessionSummary } from '../exercise/session';
 import { DEFAULT_SETTINGS } from '../exercise/settings';
 
@@ -55,4 +55,55 @@ it('import : des réglages invalides ne sont pas écrits', async () => {
 });
 it('import : séances malformées refusées', async () => {
   await expect(importData(JSON.stringify({ version: 1, sessions: [{ foo: 1 }], noteStats: [] }))).rejects.toThrow('Fichier de progression invalide.');
+});
+
+describe('version 2 : cours', () => {
+  it('migre une base version 1 sans perdre de séance', async () => {
+    await resetDb();
+    const { openDB } = await import('idb');
+    const old = await openDB('solfege', 1, { upgrade(d) { d.createObjectStore('sessions', { autoIncrement: true }); d.createObjectStore('noteStats', { keyPath: 'midi' }); } });
+    await old.add('sessions', sum(0.5, [], 7));
+    old.close();
+    expect((await listSessions()).map((s) => s.date)).toEqual([7]);
+    expect((await getLessonProgress()).size).toBe(0);
+  });
+  it('enregistre la progression d’une leçon', async () => {
+    await saveLessonProgress({ id: '1.1', etat: 'commencee', dernierEcran: 3 });
+    expect((await getLessonProgress()).get('1.1')).toMatchObject({ etat: 'commencee', dernierEcran: 3 });
+    await saveLessonProgress({ id: '1.1', etat: 'terminee', meilleurScore: 0.8, etoiles: 2 });
+    await saveLessonProgress({ id: '1.1', meilleurScore: 0.5, etoiles: 1 });
+    expect((await getLessonProgress()).get('1.1')).toMatchObject({ etat: 'terminee', etoiles: 2, meilleurScore: 0.8 });
+  });
+  it('compte les réponses par notion sans toucher aux statistiques de lecture', async () => {
+    await recordNotion('demi-ton', false);
+    await recordNotion('demi-ton', false);
+    await recordNotion('demi-ton', true);
+    expect((await notionStats()).get('demi-ton')).toEqual({ ok: 1, err: 2 });
+    expect((await noteStats()).size).toBe(0);
+  });
+  it('export version 2', async () => {
+    await saveLessonProgress({ id: '2.1', etat: 'commencee' });
+    const data = JSON.parse(await exportData());
+    expect(data.version).toBe(2);
+    expect(data.lessons).toHaveLength(1);
+    expect(data.notions).toEqual([]);
+  });
+  it('import d’un ancien fichier (version 1) : la progression des cours est conservée', async () => {
+    await saveLessonProgress({ id: '1.2', etat: 'terminee', meilleurScore: 1, etoiles: 3 });
+    await saveSession(sum(0.4, [], 1));
+    await importData(JSON.stringify({ version: 1, sessions: [sum(0.9, [], 2)], noteStats: [] }));
+    expect((await listSessions()).map((s) => s.date)).toEqual([2]);
+    expect((await getLessonProgress()).get('1.2')?.etoiles).toBe(3);
+  });
+  it('import version 2 : tout est remplacé', async () => {
+    await saveLessonProgress({ id: '1.2', etat: 'terminee', meilleurScore: 1, etoiles: 3 });
+    await importData(JSON.stringify({ version: 2, sessions: [], noteStats: [], lessons: [{ id: '1.1', etat: 'commencee', meilleurScore: 0, etoiles: 0, dernierEcran: 2, misAJour: 1 }], notions: [{ generateur: 'ton', ok: 1, err: 0 }] }));
+    const lp = await getLessonProgress();
+    expect([...lp.keys()]).toEqual(['1.1']);
+    expect((await notionStats()).get('ton')).toEqual({ ok: 1, err: 0 });
+  });
+  it('import version 2 avec une leçon malformée', async () => {
+    await expect(importData(JSON.stringify({ version: 2, sessions: [], noteStats: [], lessons: [{ id: 3 }], notions: [] })))
+      .rejects.toThrow('Fichier de progression invalide.');
+  });
 });
