@@ -30,3 +30,7 @@ it('boutons d’octave', () => {
   fireEvent.click(getByRole('button', { name: /octave supérieure/i }));
   expect(shift).toHaveBeenCalledWith(1);
 });
+
+it('est mémoïsé pour ne pas être redessiné à chaque image', () => {
+  expect((Piano as unknown as { $$typeof: symbol }).$$typeof).toBe(Symbol.for('react.memo'));
+});

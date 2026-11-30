@@ -12,6 +12,8 @@ export function useNoteInput(opts: {
   onNoteOn: (midi: number, velocity: number) => void;
   onNoteOff?: (midi: number) => void;
   enabled: boolean;
+  /** Octave (française) que le clavier d'ordinateur doit suivre, par ex. celle du piano affiché. */
+  followOctave?: number;
 }): { midiStatus: MidiStatus; baseOctave: number; setBaseOctave: (o: number) => void } {
   const [midiStatus, setMidiStatus] = useState<MidiStatus>('pending');
   const [baseOctave, setBaseOctaveState] = useState(3);
@@ -20,6 +22,9 @@ export function useNoteInput(opts: {
   const octaveRef = useRef(baseOctave);
   octaveRef.current = baseOctave;
   const setBaseOctave = (o: number) => setBaseOctaveState(Math.max(-1, Math.min(6, o)));
+  useEffect(() => {
+    if (opts.followOctave !== undefined) setBaseOctave(opts.followOctave);
+  }, [opts.followOctave]);
 
   useEffect(() => {
     const held = new Map<string, number>();

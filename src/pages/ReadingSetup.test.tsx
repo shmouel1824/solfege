@@ -35,3 +35,10 @@ describe('révision ciblée', () => {
     expect(await screen.findByRole('button', { name: /révision ciblée/i })).toBeDisabled();
   });
 });
+
+it('n’enregistre pas des réglages invalides en cours de saisie', () => {
+  setup();
+  fireEvent.change(screen.getByLabelText(/nombre de notes/i), { target: { value: '30' } });
+  fireEvent.change(screen.getByLabelText(/nombre de notes/i), { target: { value: '3' } });
+  expect(JSON.parse(localStorage.getItem('solfege.reglages')!).noteCount).toBe(30);
+});

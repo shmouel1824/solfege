@@ -29,3 +29,9 @@ it('aller-retour', () => {
   saveTheme('sombre');
   expect(loadTheme()).toBe('sombre');
 });
+it('clé inconnue en mémoire : réglages par défaut', () => {
+  localStorage.setItem('solfege.reglages', JSON.stringify({ layout: 'treble' }));
+  const r = loadSettings();
+  expect(r.settings).toEqual(DEFAULT_SETTINGS);
+  expect(r.warning).toBeDefined();
+});

@@ -52,3 +52,8 @@ it('onglet caché : pause', () => {
   expect(screen.getAllByText(/en pause/i).length).toBeGreaterThan(0);
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
 });
+
+it('indique la correspondance du clavier d’ordinateur', () => {
+  setup();
+  expect(screen.getByText(/Clavier d’ordinateur : Q = Do/)).toBeInTheDocument();
+});

@@ -56,13 +56,21 @@ export const DEFAULT_SETTINGS: ReadingSettings = {
   timer: true,
 };
 
+const LAYOUTS = ['sol', 'fa', 'ut3', 'ut4', 'grand'];
+const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
+
 export function validateSettings(s: ReadingSettings): string[] {
   const errors: string[] = [];
+  if (!LAYOUTS.includes(s.layout) || !(s.mode in MODE_LABELS) || !(s.accidentals in ACCIDENTAL_LABELS)
+    || ![s.low, s.high, s.speed, s.flashMs, s.pianoOctaves].every(isInt)
+    || ![s.exactOctave, s.showKeyLabels, s.timer].every((b) => typeof b === 'boolean')) {
+    return ['Réglages invalides.'];
+  }
   if (s.low < MIDI_MIN || s.high > MIDI_MAX) errors.push('La plage doit rester entre La-1 et Do7.');
   if (s.low > s.high) errors.push('La note la plus basse doit être sous la note la plus haute.');
   else if (candidatePitches(s).length === 0)
     errors.push('Aucune note possible avec ces réglages : élargissez la plage ou activez les altérations.');
-  if (!(s.noteCount >= 5 && s.noteCount <= 200)) errors.push('Le nombre de notes doit être entre 5 et 200.');
+  if (!(isInt(s.noteCount) && s.noteCount >= 5 && s.noteCount <= 200)) errors.push('Le nombre de notes doit être entre 5 et 200.');
   if (!(s.speed >= 20 && s.speed <= 200)) errors.push('La vitesse doit être entre 20 et 200.');
   if (!(s.flashMs >= 200 && s.flashMs <= 3000)) errors.push('La durée du flash doit être entre 0,2 et 3 secondes.');
   if (!(s.pianoOctaves >= 0 && s.pianoOctaves <= 7)) errors.push('La largeur du piano doit être entre 1 et 7 octaves.');

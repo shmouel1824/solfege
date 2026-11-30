@@ -48,3 +48,16 @@ it('MIDI non pris en charge', async () => {
   await act(async () => { render(<Probe onNoteOn={() => {}} onStatus={(s) => (status = s)} />); });
   expect(status).toBe('unsupported');
 });
+
+function Follow({ onNoteOn, octave }: { onNoteOn: (m: number) => void; octave: number }) {
+  const { baseOctave } = useNoteInput({ onNoteOn, enabled: true, followOctave: octave });
+  return <div data-testid="oct">{baseOctave}</div>;
+}
+it('suit l’octave du piano affiché', () => {
+  const on = vi.fn();
+  const { rerender, getByTestId } = render(<Follow onNoteOn={on} octave={1} />);
+  fireEvent.keyDown(window, { code: 'KeyA' });
+  expect(on).toHaveBeenLastCalledWith(36, expect.any(Number)); // Do1
+  rerender(<Follow onNoteOn={on} octave={4} />);
+  expect(getByTestId('oct').textContent).toBe('4');
+});

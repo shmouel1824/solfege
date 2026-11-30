@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HashRouter, Routes, Route } from 'react-router-dom';
 import { Layout, type Theme } from './ui/Layout';
+import { ErrorBoundary } from './ui/ErrorBoundary';
 import { loadSettings, loadTheme, saveTheme } from './storage/settingsStore';
 import { storageAvailable } from './storage/db';
 import { Home } from './pages/Home';
@@ -23,6 +24,7 @@ export default function App() {
   return (
     <HashRouter>
       <Layout theme={theme} onThemeChange={setTheme} warning={warning}>
+        <ErrorBoundary>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/lecture" element={<ReadingSetup />} />
@@ -31,6 +33,7 @@ export default function App() {
           <Route path="/stats" element={<Stats />} />
           <Route path="/a-propos" element={<About />} />
         </Routes>
+        </ErrorBoundary>
       </Layout>
     </HashRouter>
   );

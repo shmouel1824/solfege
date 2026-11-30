@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { memo, useRef } from 'react';
 import { keyLayout } from './layout';
 import { midiToPitch, pitchName } from '../../theory/pitch';
 import './piano.css';
@@ -20,7 +20,7 @@ const WHITE_W = 40;
 const H_WHITE = 170;
 const H_BLACK = 106;
 
-export function Piano({ low, high, marks, showLabels, onNoteOn, onNoteOff, onShift, heatmap }: PianoProps) {
+function PianoImpl({ low, high, marks, showLabels, onNoteOn, onNoteOff, onShift, heatmap }: PianoProps) {
   const whiteCount = keyLayout(low, high, 1).filter((k) => !k.black).length;
   const W = whiteCount * WHITE_W;
   const keys = keyLayout(low, high, W);
@@ -102,3 +102,6 @@ export function Piano({ low, high, marks, showLabels, onNoteOn, onNoteOff, onShi
     </div>
   );
 }
+
+/** Mémoïsé : l'exercice se redessine à chaque image, le piano seulement quand ses props changent. */
+export const Piano = memo(PianoImpl);

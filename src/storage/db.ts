@@ -1,5 +1,6 @@
 import { openDB, deleteDB, type IDBPDatabase } from 'idb';
 import type { SessionSummary } from '../exercise/session';
+import { DEFAULT_SETTINGS, validateSettings, type ReadingSettings } from '../exercise/settings';
 
 const DB_NAME = 'solfege';
 interface NoteStatRow { midi: number; ok: number; err: number; totalReactionMs: number }
@@ -90,7 +91,15 @@ export async function exportData(): Promise<string> {
 export async function importData(json: string): Promise<void> {
   let data: { version?: number; settings?: unknown; sessions?: unknown; noteStats?: unknown };
   try { data = JSON.parse(json); } catch { throw new Error('Fichier de progression invalide.'); }
-  if (!data || data.version !== 1 || !Array.isArray(data.sessions) || !Array.isArray(data.noteStats))
+  const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+  const validSession = (x: unknown): x is SessionSummary => {
+    const v = x as SessionSummary;
+    return !!v && typeof v.settingsKey === 'string' && num(v.date) && num(v.accuracy) && num(v.avgReactionMs)
+      && Array.isArray(v.perNote) && !!v.settings && validateSettings({ ...DEFAULT_SETTINGS, ...v.settings }).length === 0;
+  };
+  const validStat = (x: unknown) => { const v = x as NoteStatRow; return !!v && num(v.midi) && num(v.ok) && num(v.err) && num(v.totalReactionMs); };
+  if (!data || data.version !== 1 || !Array.isArray(data.sessions) || !Array.isArray(data.noteStats)
+    || !data.sessions.every(validSession) || !data.noteStats.every(validStat))
     throw new Error('Fichier de progression invalide.');
   const d = await db();
   const tx = d.transaction(['sessions', 'noteStats'], 'readwrite');
@@ -99,5 +108,10 @@ export async function importData(json: string): Promise<void> {
   for (const s of data.sessions) await tx.objectStore('sessions').add(s);
   for (const n of data.noteStats) await tx.objectStore('noteStats').put(n);
   await tx.done;
-  if (data.settings) { try { localStorage.setItem('solfege.reglages', JSON.stringify(data.settings)); } catch { /* ignore */ } }
+  if (data.settings && typeof data.settings === 'object') {
+    const merged = { ...DEFAULT_SETTINGS, ...(data.settings as Partial<ReadingSettings>) };
+    if (validateSettings(merged).length === 0) {
+      try { localStorage.setItem('solfege.reglages', JSON.stringify(merged)); } catch { /* ignore */ }
+    }
+  }
 }

@@ -48,3 +48,11 @@ it('import invalide', async () => {
   await expect(importData('pas du json')).rejects.toThrow('Fichier de progression invalide.');
 });
 it('stockage disponible', async () => expect(await storageAvailable()).toBe(true));
+it('import : des réglages invalides ne sont pas écrits', async () => {
+  localStorage.clear();
+  await importData(JSON.stringify({ version: 1, settings: { layout: 'treble' }, sessions: [], noteStats: [] }));
+  expect(localStorage.getItem('solfege.reglages')).toBeNull();
+});
+it('import : séances malformées refusées', async () => {
+  await expect(importData(JSON.stringify({ version: 1, sessions: [{ foo: 1 }], noteStats: [] }))).rejects.toThrow('Fichier de progression invalide.');
+});

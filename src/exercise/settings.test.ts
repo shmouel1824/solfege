@@ -27,3 +27,12 @@ it('clé stable de configuration', () => {
   expect(settingsKey(DEFAULT_SETTINGS)).not.toBe(settingsKey({ ...DEFAULT_SETTINGS, mode: 'flash' }));
   expect(settingsKey(DEFAULT_SETTINGS)).toBe(settingsKey({ ...DEFAULT_SETTINGS, showKeyLabels: true })); // l'affichage ne change pas le record
 });
+
+describe('réglages mal typés', () => {
+  it('clé inconnue', () => expect(validateSettings({ ...DEFAULT_SETTINGS, layout: 'treble' as never }).length).toBeGreaterThan(0));
+  it('mode inconnu', () => expect(validateSettings({ ...DEFAULT_SETTINGS, mode: 'x' as never }).length).toBeGreaterThan(0));
+  it('altérations inconnues', () => expect(validateSettings({ ...DEFAULT_SETTINGS, accidentals: 'x' as never }).length).toBeGreaterThan(0));
+  it('nombre en texte', () => expect(validateSettings({ ...DEFAULT_SETTINGS, low: '60' as never }).length).toBeGreaterThan(0));
+  it('nombre de notes non entier', () => expect(validateSettings({ ...DEFAULT_SETTINGS, noteCount: 5.5 })).toContain('Le nombre de notes doit être entre 5 et 200.'));
+  it('booléen manquant', () => expect(validateSettings({ ...DEFAULT_SETTINGS, timer: 'oui' as never }).length).toBeGreaterThan(0));
+});

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Staff, type StaffNote } from '../components/Staff/Staff';
 import { Piano, type KeyMark } from '../components/Piano/Piano';
@@ -107,11 +107,16 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
     else dispatch({ type: 'answer', midi, now: performance.now() });
   }, []);
   const noteOff = useCallback((midi: number) => {
+    unlockAudio(); // pointerup/keyup comptent comme gestes sur tablette
     releaseNote(midi);
     setPressed((p) => { const n = new Set(p); n.delete(midi); return n; });
   }, []);
 
-  const { midiStatus } = useNoteInput({ onNoteOn: noteOn, onNoteOff: noteOff, enabled: true });
+  // Le clavier d'ordinateur suit le premier Do visible du piano (plein clavier : la cible).
+  const followOctave = settings.pianoOctaves > 0
+    ? Math.ceil(range[0] / 12) - 2
+    : Math.floor((targetMidi ?? Math.round((settings.low + settings.high) / 2)) / 12) - 2;
+  const { midiStatus, baseOctave } = useNoteInput({ onNoteOn: noteOn, onNoteOff: noteOff, enabled: true, followOctave });
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -136,7 +141,15 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
       state: hiddenFlash ? 'hidden' : n.id === st.targetId ? 'target' : n.status === 'ok' ? 'ok' : n.status === 'missed' ? 'err' : 'idle',
     };
   });
-  const allMarks = new Map<number, KeyMark>([...[...pressed].map((m) => [m, 'pressed'] as [number, KeyMark]), ...marks]);
+  const allMarks = useMemo(
+    () => new Map<number, KeyMark>([...[...pressed].map((m) => [m, 'pressed'] as [number, KeyMark]), ...marks]),
+    [pressed, marks],
+  );
+  const shiftPiano = useCallback((d: -1 | 1) => setRange(([lo, hi]) => {
+    const span = hi - lo;
+    const nlo = Math.max(MIDI_MIN, Math.min(MIDI_MAX - span, lo + d * 12));
+    return [nlo, nlo + span];
+  }), []);
 
   return (
     <div className="exercise">
@@ -181,13 +194,10 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
         showLabels={settings.showKeyLabels}
         onNoteOn={noteOn}
         onNoteOff={noteOff}
-        onShift={settings.pianoOctaves > 0 ? (d) => setRange(([lo, hi]) => {
-          const span = hi - lo;
-          const nlo = Math.max(MIDI_MIN, Math.min(MIDI_MAX - span, lo + d * 12));
-          return [nlo, nlo + span];
-        }) : undefined}
+        onShift={settings.pianoOctaves > 0 ? shiftPiano : undefined}
       />
       <p className="midi-status muted small">
+        ⌨️ Clavier d’ordinateur : Q = Do{baseOctave} (← → pour changer d’octave).{' '}
         {midiStatus === 'ok' && '🎹 Clavier MIDI prêt : branchez-le à tout moment.'}
         {midiStatus === 'unsupported' && 'MIDI non pris en charge par ce navigateur : utilisez la souris ou le clavier d’ordinateur.'}
         {midiStatus === 'denied' && 'Accès MIDI refusé : utilisez la souris ou le clavier d’ordinateur.'}

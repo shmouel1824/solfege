@@ -24,7 +24,7 @@ export function ReadingSetup() {
 
   const [weights, setWeights] = useState<Map<number, number>>(new Map());
   useEffect(() => { loadPiano().catch(() => {}); weakNoteWeights().then(setWeights).catch(() => {}); }, []);
-  useEffect(() => { saveSettings(s); }, [s]);
+  useEffect(() => { if (valid) saveSettings(s); }, [s, valid]);
 
   const set = <K extends keyof ReadingSettings>(k: K, v: ReadingSettings[K]) => setS((p) => ({ ...p, [k]: v }));
   const start = (targeted = false) => {

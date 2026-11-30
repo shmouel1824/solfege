@@ -16,12 +16,13 @@ export const SAMPLE_FILES: Record<string, string> = (() => {
 let sampler: Tone.Sampler | null = null;
 let ready = false;
 let loading: Promise<void> | null = null;
-let unlocking: Promise<void> | null = null;
-
-/** À appeler dans un geste de l'utilisateur : les navigateurs bloquent l'audio avant. */
+/**
+ * À appeler dans un geste de l'utilisateur : les navigateurs bloquent l'audio avant.
+ * Réessaie tant que le contexte n'est pas actif (un appel hors geste, par ex. MIDI, peut rester sans effet).
+ */
 export function unlockAudio(): Promise<void> {
-  if (!unlocking) unlocking = Tone.start().catch(() => { unlocking = null; });
-  return unlocking;
+  if (Tone.getContext().state === 'running') return Promise.resolve();
+  return Tone.start().catch(() => {});
 }
 
 export function loadPiano(): Promise<void> {

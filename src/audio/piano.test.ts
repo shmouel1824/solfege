@@ -7,8 +7,11 @@ vi.mock('tone', () => {
     constructor(opts: { onload?: () => void }) { setTimeout(() => opts.onload?.(), 0); }
     toDestination() { return this; }
   }
+  const ctx = { state: 'suspended' };
   return {
-    start: vi.fn(() => Promise.resolve()),
+    __ctx: ctx,
+    getContext: () => ctx,
+    start: vi.fn(() => { ctx.state = 'running'; return Promise.resolve(); }),
     Sampler,
     Frequency: (v: number) => ({ toFrequency: () => 440 * 2 ** ((v - 69) / 12) }),
     __spies: { triggerAttack, triggerRelease },
@@ -38,4 +41,19 @@ it('joue une fois chargé', async () => {
   playNote(60, 0.8);
   // @ts-expect-error espion du mock
   expect(Tone.__spies.triggerAttack).toHaveBeenCalledWith(expect.closeTo(261.63, 1), undefined, 0.8);
+});
+
+it('réessaie de déverrouiller si le contexte audio n’est toujours pas actif', async () => {
+  const start = Tone.start as unknown as ReturnType<typeof vi.fn>;
+  start.mockClear();
+  start.mockImplementation(() => Promise.resolve()); // hors geste : le contexte reste suspendu
+  // @ts-expect-error état simulé du mock
+  Tone.__ctx.state = 'suspended';
+  await unlockAudio();
+  await unlockAudio();
+  expect(Tone.start).toHaveBeenCalledTimes(2);
+  // @ts-expect-error état simulé du mock
+  Tone.__ctx.state = 'running';
+  await unlockAudio();
+  expect(Tone.start).toHaveBeenCalledTimes(2);
 });
