@@ -1,0 +1,104 @@
+import { createSession, sessionReducer, isCorrect, summarize, type SessionState } from './session';
+import { DEFAULT_SETTINGS, type ReadingSettings } from './settings';
+import { pitchToMidi } from '../theory/pitch';
+import { seededRng } from './testRng';
+
+const start = (s: Partial<ReadingSettings> = {}) =>
+  sessionReducer(createSession({ ...DEFAULT_SETTINGS, ...s }, seededRng(7)), { type: 'start', now: 0 });
+const target = (st: SessionState) => st.notes.find((n) => n.id === st.targetId)!;
+const targetMidi = (st: SessionState) => pitchToMidi(target(st).pitch);
+
+describe('isCorrect', () => {
+  it('octave exacte exigée', () => expect(isCorrect({ letter: 0, alter: 0, octave: 3 }, 72, true)).toBe(false));
+  it('nom seul accepté', () => expect(isCorrect({ letter: 0, alter: 0, octave: 3 }, 72, false)).toBe(true));
+  it('enharmonie : Si♯2 = touche Do3', () => expect(isCorrect({ letter: 6, alter: 1, octave: 2 }, 60, true)).toBe(true));
+});
+
+describe('mode statique', () => {
+  it('bonne réponse : compte et passe à la note suivante', () => {
+    let st = start();
+    const first = st.targetId;
+    st = sessionReducer(st, { type: 'answer', midi: targetMidi(st), now: 500 });
+    expect(st.correct).toBe(1);
+    expect(st.targetId).not.toBe(first);
+    expect(st.lastFeedback?.kind).toBe('ok');
+  });
+  it('mauvaise réponse : erreur, même cible, bonne touche indiquée', () => {
+    let st = start();
+    const first = st.targetId;
+    const expected = targetMidi(st);
+    st = sessionReducer(st, { type: 'answer', midi: expected + 1, now: 500 });
+    expect(st.wrong).toBe(1);
+    expect(st.targetId).toBe(first);
+    expect(st.lastFeedback).toMatchObject({ kind: 'err', midi: expected + 1, expected });
+  });
+  it('termine après noteCount bonnes réponses', () => {
+    let st = start({ noteCount: 5 });
+    for (let i = 0; i < 5; i++) st = sessionReducer(st, { type: 'answer', midi: targetMidi(st), now: 100 * (i + 1) });
+    expect(st.finished).toBe(true);
+    expect(st.correct).toBe(5);
+  });
+});
+
+describe('mode flash', () => {
+  it('la note se cache après flashMs mais reste la cible', () => {
+    let st = start({ mode: 'flash', flashMs: 500 });
+    const id = st.targetId;
+    st = sessionReducer(st, { type: 'tick', now: 501, viewWidth: 800 });
+    expect(target(st).shownUntil).toBeLessThan(st.elapsedMs);
+    expect(st.targetId).toBe(id);
+  });
+});
+
+describe('mode défilant', () => {
+  it('une note non jouée sortie à gauche est manquée', () => {
+    let st = start({ mode: 'defilant', speed: 60 });
+    for (let t = 16; t <= 14000; t += 16) st = sessionReducer(st, { type: 'tick', now: t, viewWidth: 800 });
+    expect(st.missed).toBeGreaterThanOrEqual(1);
+  });
+  it('les notes avancent vers la gauche', () => {
+    let st = start({ mode: 'defilant', speed: 60 });
+    st = sessionReducer(st, { type: 'tick', now: 0, viewWidth: 800 });
+    const x0 = target(st).x;
+    st = sessionReducer(st, { type: 'tick', now: 1000, viewWidth: 800 });
+    expect(target(st).x).toBeCloseTo(x0 - 60);
+  });
+  it('fait apparaître de nouvelles notes', () => {
+    let st = start({ mode: 'defilant', speed: 60 });
+    for (let t = 16; t <= 6000; t += 16) st = sessionReducer(st, { type: 'tick', now: t, viewWidth: 800 });
+    expect(st.notes.length).toBeGreaterThan(1);
+  });
+});
+
+describe('pause', () => {
+  it('rien n’est manqué et le temps ne compte pas pendant la pause', () => {
+    let st = start({ mode: 'defilant', speed: 60 });
+    st = sessionReducer(st, { type: 'tick', now: 1000, viewWidth: 800 });
+    st = sessionReducer(st, { type: 'pause', now: 1000 });
+    st = sessionReducer(st, { type: 'tick', now: 60000, viewWidth: 800 });
+    st = sessionReducer(st, { type: 'resume', now: 60000 });
+    st = sessionReducer(st, { type: 'tick', now: 60016, viewWidth: 800 });
+    expect(st.missed).toBe(0);
+    expect(st.elapsedMs).toBeCloseTo(1016);
+  });
+  it('une réponse en pause ou après la fin ne change rien', () => {
+    let st = start();
+    st = sessionReducer(st, { type: 'pause', now: 10 });
+    const after = sessionReducer(st, { type: 'answer', midi: targetMidi(st), now: 20 });
+    expect(after).toBe(st);
+  });
+});
+
+it('summarize', () => {
+  let st = start({ noteCount: 5 });
+  const firstExpected = targetMidi(st);
+  st = sessionReducer(st, { type: 'answer', midi: firstExpected + 1, now: 100 });
+  for (let i = 0; i < 5; i++) st = sessionReducer(st, { type: 'answer', midi: targetMidi(st), now: 200 * (i + 1) });
+  const sum = summarize(st, 2000);
+  expect(sum.correct).toBe(5);
+  expect(sum.wrong).toBe(1);
+  expect(sum.accuracy).toBeCloseTo(5 / 6);
+  const first = sum.perNote.find((p) => p.midi === firstExpected)!;
+  expect(first.err).toBeGreaterThanOrEqual(1);
+  expect(sum.avgReactionMs).toBeGreaterThan(0);
+});
