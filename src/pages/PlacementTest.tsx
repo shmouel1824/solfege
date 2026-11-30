@@ -58,7 +58,7 @@ export function PlacementTest() {
     <div className="lesson">
       <div className="card results-hero">
         <h1>{ok ? 'Niveau 1 validé !' : 'Presque !'}</h1>
-        <p className="muted">{Math.round(score * 12)} bonnes réponses sur 12 · {Math.round(score * 100)} %</p>
+        <p className="muted">{Math.round(score * test.length)} bonne{Math.round(score * test.length) > 1 ? 's' : ''} réponse{Math.round(score * test.length) > 1 ? 's' : ''} sur {test.length} · {Math.round(score * 100)} %</p>
         {ok
           ? <p>Les leçons du niveau 1 sont marquées « acquises ». Tu peux passer au niveau 2, ou faire les séries pour gagner des étoiles.</p>
           : <p>Il faut 80 % pour valider le niveau. Encore un petit effort sur ces points :</p>}

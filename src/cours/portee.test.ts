@@ -20,3 +20,8 @@ it('étiquettes et mise en avant', () => {
   const r = porteeToStaff({ layout: 'sol', notes: [{ note: 'Sol3', etiquette: 'Sol', enAvant: true }] }, 600);
   expect(r.notes[0]).toMatchObject({ label: 'Sol', highlight: true, state: 'idle' });
 });
+it('une barre finale reste sur la portée', () => {
+  const r = porteeToStaff({ layout: 'sol', notes: ['noire', 'noire', 'noire', 'noire', 'blanche', 'blanche'].map((d) => ({ note: 'Si3', duree: d })), chiffrage: '4/4', barres: [3, 5] }, 640);
+  expect(Math.max(...r.barlines)).toBeLessThanOrEqual(640 - 2);
+  expect(r.barlines[1]).toBeGreaterThan(r.notes[5].x + 14);
+});

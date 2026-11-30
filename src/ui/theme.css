@@ -70,6 +70,11 @@ button { font: inherit; }
 .feature-card p { color: var(--muted); margin: 0; }
 .feature-card.soon { opacity: .6; }
 .muted { color: var(--muted); }
+@media (max-width: 900px) {
+  .app-header { flex-wrap: wrap; gap: 8px 12px; }
+  .app-nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .theme-toggle { margin-left: auto; }
+}
 @media (max-width: 640px) {
   .app-header { padding: 10px 16px; gap: 8px 12px; flex-wrap: wrap; }
   .app-nav { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

@@ -18,8 +18,9 @@ export function porteeToStaff(p: PorteeSpec, width: number): { notes: StaffNote[
     label: nn.etiquette,
     highlight: nn.enAvant,
   }));
-  const gap = spacing || 60;
-  const barlines = (p.barres ?? []).map((i) => (notes[i] ? notes[i].x + (i + 1 < n ? (notes[i + 1].x - notes[i].x) / 2 + 7 : gap / 2 + 14) : 0)).filter((x) => x > 0);
+  const barlines = (p.barres ?? [])
+    .filter((i) => notes[i])
+    .map((i) => (i + 1 < n ? notes[i].x + (notes[i + 1].x - notes[i].x) / 2 + 7 : Math.min(width - 2, notes[i].x + 30)));
   const ties = (p.liaisons ?? []).map(([a, b]) => [`n${a}`, `n${b}`] as [string, string]);
   return { notes, barlines, ties };
 }

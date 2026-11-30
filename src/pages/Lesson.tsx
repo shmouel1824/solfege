@@ -10,7 +10,7 @@ import { Anecdotes } from '../cours/components/Anecdotes';
 import '../cours/cours.css';
 import './reading.css';
 
-type Phase = { kind: 'ecrans'; index: number } | { kind: 'serie'; attempt: number } | { kind: 'resultat'; score: number } | { kind: 'savoir' };
+type Phase = { kind: 'ecrans'; index: number } | { kind: 'serie'; attempt: number } | { kind: 'resultat'; score: number; total: number } | { kind: 'savoir' };
 
 export function Lesson() {
   const { id = '' } = useParams();
@@ -93,7 +93,7 @@ export function Lesson() {
           onAnswer={(q, juste) => { recordNotion(q.generateur, juste); }}
           onDone={(score) => {
             saveLessonProgress({ id: lesson.id, etat: 'terminee', meilleurScore: score, etoiles: stars(score) });
-            setPhase({ kind: 'resultat', score });
+            setPhase({ kind: 'resultat', score, total: questions.length });
           }}
         />
       )}
@@ -104,7 +104,7 @@ export function Lesson() {
             {'★'.repeat(stars(phase.score))}<span className="star">{'★'.repeat(3 - stars(phase.score))}</span>
           </div>
           <h2>{stars(phase.score) === 3 ? 'Parfait !' : stars(phase.score) === 2 ? 'Très bien !' : stars(phase.score) === 1 ? 'Bon début !' : 'On s’accroche !'}</h2>
-          <p className="muted">{Math.round(phase.score * 10)} bonnes réponses sur 10 · {Math.round(phase.score * 100)} %</p>
+          <p className="muted">{(() => { const ok = Math.round(phase.score * phase.total); return `${ok} bonne${ok > 1 ? 's' : ''} réponse${ok > 1 ? 's' : ''} sur ${phase.total}`; })()} · {Math.round(phase.score * 100)} %</p>
           <div className="lesson-nav center">
             <button className="btn" onClick={() => setPhase({ kind: 'serie', attempt: Date.now() })}>↻ Rejouer la série</button>
             <button className="btn btn-primary" onClick={() => setPhase({ kind: 'savoir' })}>En savoir plus →</button>

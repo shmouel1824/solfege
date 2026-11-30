@@ -90,3 +90,15 @@ it('page « En savoir plus » directe', async () => {
   render(<MemoryRouter initialEntries={['/cours/9.9/en-savoir-plus']}><Routes><Route path="/cours/:id/en-savoir-plus" element={<SavoirPlus />} /></Routes></MemoryRouter>);
   expect(screen.getByText('Le secret de Guido')).toBeInTheDocument();
 });
+
+it('résultat : accord au singulier et nombre réel de questions', async () => {
+  await setup();
+  fireEvent.click(screen.getByRole('button', { name: /suivant/i }));
+  fireEvent.click(screen.getByRole('button', { name: /suivant/i }));
+  fireEvent.click(screen.getByRole('button', { name: /exercices/i }));
+  fireEvent.click(screen.getByRole('button', { name: /oui/ }));
+  fireEvent.click(screen.getByRole('button', { name: /suivant/i }));
+  fireEvent.click(screen.getByRole('button', { name: /non/ }));
+  fireEvent.click(screen.getByRole('button', { name: /voir le résultat/i }));
+  expect(await screen.findByText(/1 bonne réponse sur 2/)).toBeInTheDocument();
+});
