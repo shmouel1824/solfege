@@ -48,7 +48,7 @@ export type SessionAction =
   | { type: 'resume'; now: number };
 
 /** Abscisse de sortie en mode défilant : en dessous, la note est manquée. */
-export const MISS_X = 40;
+export const MISS_X = 72;
 const DEFAULT_VIEW = 800;
 
 export function isCorrect(expected: Pitch, playedMidi: number, exactOctave: boolean): boolean {
@@ -113,7 +113,7 @@ function advance(st: SessionState, now: number): SessionState {
   for (const n of s.notes) {
     let m = { ...n, x: n.x - dx };
     if (m.status === 'pending' && m.x < MISS_X) { m = { ...m, status: 'missed' }; missed++; }
-    if (m.status !== 'pending' && m.x < -40) archived.push(m);
+    if (m.status !== 'pending' && m.x < MISS_X - 30) archived.push(m);
     else notes.push(m);
   }
   s = { ...s, notes, history: [...s.history, ...archived], missed: s.missed + missed, resolved: s.resolved + missed, distanceSinceSpawn: s.distanceSinceSpawn + dx };

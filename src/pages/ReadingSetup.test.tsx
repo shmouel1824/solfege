@@ -1,0 +1,30 @@
+import { render, screen, fireEvent } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { ReadingSetup } from './ReadingSetup';
+
+beforeEach(() => localStorage.clear());
+const setup = () => render(<MemoryRouter><ReadingSetup /></MemoryRouter>);
+
+it('un préréglage change la clé', () => {
+  setup();
+  fireEvent.click(screen.getByRole('button', { name: /clé de fa/i }));
+  expect((screen.getByLabelText('Clé') as HTMLSelectElement).value).toBe('fa');
+});
+it('plage inversée : message et bouton désactivé', () => {
+  setup();
+  fireEvent.change(screen.getByLabelText('De'), { target: { value: '80' } });
+  fireEvent.change(screen.getByLabelText('À'), { target: { value: '60' } });
+  expect(screen.getByText('La note la plus basse doit être sous la note la plus haute.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^commencer/i })).toBeDisabled();
+});
+it('les champs de vitesse n’apparaissent qu’en mode défilant', () => {
+  setup();
+  expect(screen.queryByLabelText(/vitesse/i)).toBeNull();
+  fireEvent.click(screen.getByLabelText(/défilant/i));
+  expect(screen.getByLabelText(/vitesse/i)).toBeInTheDocument();
+});
+it('mémorise les réglages', () => {
+  setup();
+  fireEvent.change(screen.getByLabelText(/nombre de notes/i), { target: { value: '30' } });
+  expect(JSON.parse(localStorage.getItem('solfege.reglages')!).noteCount).toBe(30);
+});

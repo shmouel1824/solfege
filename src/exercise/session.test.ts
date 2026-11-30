@@ -102,3 +102,11 @@ it('summarize', () => {
   expect(first.err).toBeGreaterThanOrEqual(1);
   expect(sum.avgReactionMs).toBeGreaterThan(0);
 });
+
+it('défilant : une note manquée disparaît vite pour ne pas couvrir la clé', () => {
+  let st = sessionReducer(createSession({ ...DEFAULT_SETTINGS, mode: 'defilant', speed: 60 }, seededRng(7)), { type: 'start', now: 0 });
+  let t = 0;
+  while (st.missed === 0) { t += 16; st = sessionReducer(st, { type: 'tick', now: t, viewWidth: 800 }); }
+  for (let i = 0; i < 40; i++) { t += 16; st = sessionReducer(st, { type: 'tick', now: t, viewWidth: 800 }); } // ~38 px plus loin
+  expect(st.notes.some((n) => n.status === 'missed')).toBe(false);
+});

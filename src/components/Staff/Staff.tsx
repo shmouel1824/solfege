@@ -1,6 +1,6 @@
 import { clefForPitch, staffStep, type Clef, type StaffLayout } from '../../theory/clef';
-import type { Pitch } from '../../theory/pitch';
-import { ledgerSteps, stepToY, SPACE_PX } from './geometry';
+import { midiToPitch, type Pitch } from '../../theory/pitch';
+import { ledgerSteps, stepToY, SPACE_PX, STEP_PX } from './geometry';
 import './staff.css';
 
 export interface StaffNote { id: string; pitch: Pitch; x: number; state: 'idle' | 'target' | 'ok' | 'err' | 'hidden' }
@@ -27,16 +27,34 @@ const CLEF_ANCHOR: Record<Clef, { glyph: string; step: number }> = {
   ut4: { glyph: GLYPH.ut, step: 6 },
 };
 
-export function staffHeight(layout: StaffLayout): number {
-  return layout === 'grand' ? PAD * 2 + STAFF_H * 2 + GRAND_GAP : PAD * 2 + STAFF_H;
+export interface Extent { low: number; high: number }
+
+/** Marges haute et basse (px) : au moins PAD, plus la place des lignes supplémentaires de la plage. */
+function pads(layout: StaffLayout, extent?: Extent): { top: number; bottom: number } {
+  if (!extent) return { top: PAD, bottom: PAD };
+  const topClef: Clef = layout === 'grand' ? 'sol' : layout;
+  const bottomClef: Clef = layout === 'grand' ? 'fa' : layout;
+  // la graphie bémol est la plus haute, le dièse la plus basse (marge d'un pas)
+  const hi = staffStep(midiToPitch(extent.high, 'flat'), topClef);
+  const lo = staffStep(midiToPitch(extent.low, 'sharp'), bottomClef);
+  return {
+    top: Math.max(PAD, (hi - 8 + 3) * STEP_PX),
+    bottom: Math.max(PAD, (0 - lo + 3) * STEP_PX),
+  };
 }
 
-export function Staff({ layout, notes, width }: { layout: StaffLayout; notes: StaffNote[]; width: number }) {
+export function staffHeight(layout: StaffLayout, extent?: Extent): number {
+  const { top, bottom } = pads(layout, extent);
+  return top + bottom + (layout === 'grand' ? STAFF_H * 2 + GRAND_GAP : STAFF_H);
+}
+
+export function Staff({ layout, notes, width, extent }: { layout: StaffLayout; notes: StaffNote[]; width: number; extent?: Extent }) {
+  const { top: padTop } = pads(layout, extent);
   const staves: { clef: Clef; top: number }[] =
     layout === 'grand'
-      ? [{ clef: 'sol', top: PAD }, { clef: 'fa', top: PAD + STAFF_H + GRAND_GAP }]
-      : [{ clef: layout, top: PAD }];
-  const height = staffHeight(layout);
+      ? [{ clef: 'sol', top: padTop }, { clef: 'fa', top: padTop + STAFF_H + GRAND_GAP }]
+      : [{ clef: layout, top: padTop }];
+  const height = staffHeight(layout, extent);
   const topOf = (c: Clef) => staves.find((s) => s.clef === c)!.top;
 
   return (

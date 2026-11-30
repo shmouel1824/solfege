@@ -1,5 +1,5 @@
 import { render } from '@testing-library/react';
-import { Staff } from './Staff';
+import { Staff, staffHeight } from './Staff';
 
 it('dessine deux portées en grand système', () => {
   const { container } = render(<Staff layout="grand" notes={[]} width={600} />);
@@ -14,4 +14,12 @@ it('ne dessine pas une note cachée', () => {
   const { container } = render(<Staff layout="sol" width={600}
     notes={[{ id: 'a', pitch: { letter: 1, alter: 0, octave: 3 }, x: 200, state: 'hidden' }]} />);
   expect(container.querySelectorAll('.note')).toHaveLength(0);
+});
+
+it('réserve la place des lignes supplémentaires de la plage demandée', () => {
+  const small = staffHeight('grand');
+  const big = staffHeight('grand', { low: 21, high: 108 });
+  expect(big).toBeGreaterThan(small);
+  // Do7 en clé de sol : pas 26, soit 18 pas au-dessus de la 5e ligne
+  expect(big - small).toBeGreaterThanOrEqual((26 - 8 - 13) * 6);
 });
