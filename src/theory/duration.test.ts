@@ -28,3 +28,8 @@ it('temps par mesure', () => {
   expect(measureBeats('3/4')).toBe(3);
   expect(measureBeats('4/4')).toBe(4);
 });
+it('lit aussi les noms complets « pointée / pointé »', () => {
+  expect(parseDuree('noire pointée')).toEqual({ figure: 'noire', pointee: true });
+  expect(parseDuree('demi-soupir pointé')).toEqual({ figure: 'croche', silence: true, pointee: true });
+  for (const s of ['blanche pointée', 'soupir pointé', 'pause pointée']) expect(dureeName(parseDuree(s))).toBe(s);
+});

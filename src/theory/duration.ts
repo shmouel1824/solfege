@@ -26,8 +26,9 @@ export function dureeName(d: Duree): string {
 }
 
 export function parseDuree(s: string): Duree {
-  const pointee = s.endsWith('.');
-  const name = pointee ? s.slice(0, -1) : s;
+  const m = s.match(/^(.*?)(\.| pointée| pointé)$/);
+  const pointee = m !== null;
+  const name = m ? m[1] : s;
   for (const f of FIGURES) {
     if (FIGURE_NAMES[f] === name || f === name) return pointee ? { figure: f, pointee } : { figure: f };
     if (REST_NAMES[f] === name) return pointee ? { figure: f, silence: true, pointee } : { figure: f, silence: true };
