@@ -1,14 +1,39 @@
 import { clefForPitch, staffStep, type Clef, type StaffLayout } from '../../theory/clef';
 import { midiToPitch, type Pitch } from '../../theory/pitch';
+import type { Chiffrage, Duree, Figure } from '../../theory/duration';
 import { ledgerSteps, stepToY, SPACE_PX, STEP_PX } from './geometry';
 import './staff.css';
 
-export interface StaffNote { id: string; pitch: Pitch; x: number; state: 'idle' | 'target' | 'ok' | 'err' | 'hidden' }
+export interface StaffNote {
+  id: string;
+  pitch: Pitch;
+  x: number;
+  state: 'idle' | 'target' | 'ok' | 'err' | 'hidden';
+  /** Absente : tête noire sans hampe (lecture de notes). */
+  duree?: Duree;
+  /** Texte affiché sous la portée. */
+  label?: string;
+  /** Mise en avant (couleur d'accent) sans être la cible. */
+  highlight?: boolean;
+}
 
 const GLYPH = {
   sol: '', fa: '', ut: '', head: '',
   [-2]: '', [-1]: '', 1: '', 2: '',
 } as const;
+
+const HEADS: Record<Figure, string> = { ronde: '\uE0A2', blanche: '\uE0A3', noire: '\uE0A4', croche: '\uE0A4', 'double-croche': '\uE0A4' };
+const FLAGS: Partial<Record<Figure, { up: string; down: string }>> = {
+  croche: { up: '\uE240', down: '\uE241' },
+  'double-croche': { up: '\uE242', down: '\uE243' },
+};
+const RESTS: Record<Figure, string> = { ronde: '\uE4E3', blanche: '\uE4E4', noire: '\uE4E5', croche: '\uE4E6', 'double-croche': '\uE4E7' };
+/** Pas (position verticale) où se pose chaque silence. */
+const REST_STEP: Record<Figure, number> = { ronde: 6, blanche: 4, noire: 4, croche: 4, 'double-croche': 4 };
+const DOT = '\uE1E7';
+const HEAD_W = 14; // largeur d'une tête de note noire
+const STEM_LEN = 3.5 * 12;
+const timeDigit = (d: string) => String.fromCharCode(0xe080 + Number(d));
 
 /** Décalage horizontal de chaque altération devant la tête de note. */
 const ACC_X = { [-2]: -26, [-1]: -15, 1: -16, 2: -17 } as const;
@@ -48,7 +73,17 @@ export function staffHeight(layout: StaffLayout, extent?: Extent): number {
   return top + bottom + (layout === 'grand' ? STAFF_H * 2 + GRAND_GAP : STAFF_H);
 }
 
-export function Staff({ layout, notes, width, extent }: { layout: StaffLayout; notes: StaffNote[]; width: number; extent?: Extent }) {
+export interface StaffProps {
+  layout: StaffLayout;
+  notes: StaffNote[];
+  width: number;
+  extent?: Extent;
+  chiffrage?: Chiffrage;
+  barlines?: number[];
+  ties?: [string, string][];
+}
+
+export function Staff({ layout, notes, width, extent, chiffrage, barlines, ties }: StaffProps) {
   const { top: padTop } = pads(layout, extent);
   const staves: { clef: Clef; top: number }[] =
     layout === 'grand'
@@ -70,13 +105,55 @@ export function Staff({ layout, notes, width, extent }: { layout: StaffLayout; n
           <text className="smufl" x={14} y={stepToY(CLEF_ANCHOR[clef].step, top)} fontSize={FONT_SIZE}>{CLEF_ANCHOR[clef].glyph}</text>
         </g>
       ))}
+      {chiffrage && staves.map(({ clef, top }) => {
+        const [num, den] = chiffrage.split('/');
+        return (
+          <g key={`ts-${clef}`} className="time-signature">
+            <text className="smufl" x={58} y={stepToY(6, top)} fontSize={FONT_SIZE}>{timeDigit(num)}</text>
+            <text className="smufl" x={58} y={stepToY(2, top)} fontSize={FONT_SIZE}>{timeDigit(den)}</text>
+          </g>
+        );
+      })}
+      {barlines?.map((x, i) => (
+        <line key={`bar-${i}`} className="barline" x1={x} x2={x} y1={staves[0].top} y2={staves[staves.length - 1].top + STAFF_H} />
+      ))}
+      {ties?.map(([a, b]) => {
+        const na = notes.find((n) => n.id === a);
+        const nb = notes.find((n) => n.id === b);
+        if (!na || !nb) return null;
+        const clef = clefForPitch(na.pitch, layout);
+        const y = stepToY(staffStep(na.pitch, clef), topOf(clef)) + 9;
+        const x1 = na.x + HEAD_W / 2 + 2;
+        const x2 = nb.x + HEAD_W / 2 - 2;
+        return <path key={`tie-${a}-${b}`} className="tie" d={`M ${x1} ${y} Q ${(x1 + x2) / 2} ${y + 12} ${x2} ${y}`} />;
+      })}
       {notes.filter((n) => n.state !== 'hidden').map((n) => {
         const clef = clefForPitch(n.pitch, layout);
         const top = topOf(clef);
+        const cls = `note note--${n.state}${n.highlight ? ' note--highlight' : ''}`;
+        const label = n.label && (
+          <text className="note-label" x={HEAD_W / 2} y={staves[staves.length - 1].top + STAFF_H + 9 * STEP_PX} textAnchor="middle">{n.label}</text>
+        );
+        if (n.duree?.silence) {
+          const ry = stepToY(REST_STEP[n.duree.figure], top);
+          return (
+            <g key={n.id} className={cls} transform={`translate(${n.x} 0)`}>
+              <text className="smufl" x={0} y={ry} fontSize={FONT_SIZE}>{RESTS[n.duree.figure]}</text>
+              {n.duree.pointee && <text className="smufl" x={HEAD_W + 6} y={stepToY(5, top)} fontSize={FONT_SIZE}>{DOT}</text>}
+              {label}
+            </g>
+          );
+        }
         const step = staffStep(n.pitch, clef);
         const y = stepToY(step, top);
+        const fig = n.duree?.figure;
+        const hasStem = fig !== undefined && fig !== 'ronde';
+        const up = step < 4;
+        const flag = fig ? FLAGS[fig] : undefined;
+        const stemX = up ? HEAD_W - 0.6 : 0.6;
+        const stemEnd = up ? y - STEM_LEN : y + STEM_LEN;
         return (
-          <g key={n.id} className={`note note--${n.state}`} transform={`translate(${n.x} 0)`}>
+          <g key={n.id} className={cls} transform={`translate(${n.x} 0)`}>
             {ledgerSteps(step).map((s) => (
               <line key={s} className="ledger-line" x1={-5} x2={19} y1={stepToY(s, top)} y2={stepToY(s, top)} />
             ))}
@@ -85,7 +162,11 @@ export function Staff({ layout, notes, width, extent }: { layout: StaffLayout; n
                 {GLYPH[n.pitch.alter as -2 | -1 | 1 | 2]}
               </text>
             )}
-            <text className="smufl" x={0} y={y} fontSize={FONT_SIZE}>{GLYPH.head}</text>
+            <text className="smufl note-head" x={0} y={y} fontSize={FONT_SIZE}>{fig ? HEADS[fig] : GLYPH.head}</text>
+            {hasStem && <line className="stem" x1={stemX} x2={stemX} y1={y + (up ? -1 : 1)} y2={stemEnd} />}
+            {flag && <text className="smufl" x={stemX} y={stemEnd} fontSize={FONT_SIZE}>{up ? flag.up : flag.down}</text>}
+            {n.duree?.pointee && <text className="smufl" x={HEAD_W + 5} y={step % 2 === 0 ? y - STEP_PX : y} fontSize={FONT_SIZE}>{DOT}</text>}
+            {label}
           </g>
         );
       })}

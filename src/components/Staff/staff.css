@@ -12,3 +12,10 @@
 .staff .note--ok .smufl { fill: var(--ok); }
 .staff .note--err .smufl { fill: var(--err); }
 .staff .note--target .ledger-line { stroke: var(--accent); }
+.staff .stem { stroke: var(--staff-ink); stroke-width: 1.3; }
+.staff .barline { stroke: var(--staff-ink); stroke-width: 1.4; }
+.staff .tie { fill: none; stroke: var(--staff-ink); stroke-width: 1.6; }
+.staff .note-label { font-family: var(--font); font-size: 13px; font-weight: 600; fill: var(--muted); }
+.staff .note--highlight .smufl, .staff .note--highlight .note-label { fill: var(--accent); }
+.staff .note--highlight .stem, .staff .note--highlight .ledger-line { stroke: var(--accent); }
+.staff .note--target .stem { stroke: var(--accent); }
