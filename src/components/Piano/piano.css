@@ -14,10 +14,13 @@
 .key--hint { fill: var(--hint) !important; }
 .key-label { font-size: 13px; fill: var(--muted); font-family: var(--font); font-weight: 600; }
 .key-label--c { font-size: 11px; opacity: .7; }
-.heat--0 { fill: var(--key-white); }
-.heat--1 { fill: color-mix(in srgb, var(--key-white) 80%, var(--err)) !important; }
-.heat--2 { fill: color-mix(in srgb, var(--key-white) 62%, var(--err)) !important; }
-.heat--3 { fill: color-mix(in srgb, var(--key-white) 44%, var(--err)) !important; }
-.heat--4 { fill: color-mix(in srgb, var(--key-white) 25%, var(--err)) !important; }
-.heat--5 { fill: var(--err) !important; }
 .key--ok ~ .key-label, .key--err ~ .key-label { fill: #fff; }
+.key--white.heat--1 { fill: color-mix(in srgb, var(--key-white) 80%, var(--err)); }
+.key--black.heat--1 { fill: color-mix(in srgb, var(--key-black) 80%, var(--err)); }
+.key--white.heat--2 { fill: color-mix(in srgb, var(--key-white) 62%, var(--err)); }
+.key--black.heat--2 { fill: color-mix(in srgb, var(--key-black) 62%, var(--err)); }
+.key--white.heat--3 { fill: color-mix(in srgb, var(--key-white) 44%, var(--err)); }
+.key--black.heat--3 { fill: color-mix(in srgb, var(--key-black) 44%, var(--err)); }
+.key--white.heat--4 { fill: color-mix(in srgb, var(--key-white) 25%, var(--err)); }
+.key--black.heat--4 { fill: color-mix(in srgb, var(--key-black) 25%, var(--err)); }
+.heat--5 { fill: var(--err); }

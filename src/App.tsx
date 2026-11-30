@@ -8,10 +8,7 @@ import { About } from './pages/About';
 import { ReadingSetup } from './pages/ReadingSetup';
 import { ReadingExercise } from './pages/ReadingExercise';
 import { ReadingResults } from './pages/ReadingResults';
-
-function Placeholder({ title }: { title: string }) {
-  return <div className="card"><h1>{title}</h1><p className="muted">Bientôt disponible.</p></div>;
-}
+import { Stats } from './pages/Stats';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -31,7 +28,7 @@ export default function App() {
           <Route path="/lecture" element={<ReadingSetup />} />
           <Route path="/lecture/exercice" element={<ReadingExercise />} />
           <Route path="/lecture/resultats" element={<ReadingResults />} />
-          <Route path="/stats" element={<Placeholder title="Statistiques" />} />
+          <Route path="/stats" element={<Stats />} />
           <Route path="/a-propos" element={<About />} />
         </Routes>
       </Layout>

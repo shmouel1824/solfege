@@ -8,6 +8,7 @@ import { CLEF_LABELS, type StaffLayout } from '../theory/clef';
 import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName } from '../theory/pitch';
 import { loadSettings, saveSettings } from '../storage/settingsStore';
 import { loadPiano, unlockAudio } from '../audio/piano';
+import { weakNoteWeights } from '../storage/db';
 import './reading.css';
 
 const NOTE_OPTIONS = Array.from({ length: MIDI_MAX - MIDI_MIN + 1 }, (_, i) => MIDI_MIN + i).map((m) => ({
@@ -15,20 +16,22 @@ const NOTE_OPTIONS = Array.from({ length: MIDI_MAX - MIDI_MIN + 1 }, (_, i) => M
   label: pitchName(midiToPitch(m)),
 }));
 
-export function ReadingSetup({ extraActions }: { extraActions?: (s: ReadingSettings, valid: boolean) => React.ReactNode }) {
+export function ReadingSetup() {
   const navigate = useNavigate();
   const [s, setS] = useState<ReadingSettings>(() => loadSettings().settings);
   const errors = useMemo(() => validateSettings(s), [s]);
   const valid = errors.length === 0;
 
-  useEffect(() => { loadPiano().catch(() => {}); }, []);
+  const [weights, setWeights] = useState<Map<number, number>>(new Map());
+  useEffect(() => { loadPiano().catch(() => {}); weakNoteWeights().then(setWeights).catch(() => {}); }, []);
   useEffect(() => { saveSettings(s); }, [s]);
 
   const set = <K extends keyof ReadingSettings>(k: K, v: ReadingSettings[K]) => setS((p) => ({ ...p, [k]: v }));
-  const start = () => {
+  const start = (targeted = false) => {
     unlockAudio();
-    navigate('/lecture/exercice', { state: { settings: s } });
+    navigate('/lecture/exercice', { state: { settings: s, weights: targeted ? [...weights] : undefined } });
   };
+  const hasStats = [...weights.keys()].some((m) => m >= s.low && m <= s.high);
   const activePreset = PRESETS.find((p) => Object.entries(p.settings).every(([k, v]) => s[k as keyof ReadingSettings] === v));
 
   return (
@@ -146,8 +149,10 @@ export function ReadingSetup({ extraActions }: { extraActions?: (s: ReadingSetti
         </ul>
       )}
       <div className="setup-actions">
-        <button className="btn btn-primary btn-lg" disabled={!valid} onClick={start}>Commencer ▶</button>
-        {extraActions?.(s, valid)}
+        <button className="btn btn-primary btn-lg" disabled={!valid} onClick={() => start()}>Commencer ▶</button>
+        <button className="btn btn-lg" disabled={!valid || !hasStats} onClick={() => start(true)} title="Les notes que vous ratez le plus souvent reviennent plus souvent.">
+          🎯 Révision ciblée
+        </button>
       </div>
     </div>
   );

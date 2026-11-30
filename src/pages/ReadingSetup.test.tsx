@@ -28,3 +28,10 @@ it('mémorise les réglages', () => {
   fireEvent.change(screen.getByLabelText(/nombre de notes/i), { target: { value: '30' } });
   expect(JSON.parse(localStorage.getItem('solfege.reglages')!).noteCount).toBe(30);
 });
+
+describe('révision ciblée', () => {
+  it('désactivée sans statistiques', async () => {
+    setup();
+    expect(await screen.findByRole('button', { name: /révision ciblée/i })).toBeDisabled();
+  });
+});

@@ -33,7 +33,7 @@ export function ReadingResults() {
         <h1>{stars === 3 ? 'Magnifique !' : stars === 2 ? 'Très bien !' : stars === 1 ? 'Bon travail !' : 'Continuez, ça vient !'}</h1>
         {state?.isRecord && <p className="record">🏆 Nouveau record !</p>}
         <div className="results-grid">
-          <div><span className="stat-label">Précision</span><p className="big">Précision : {pct(s.accuracy)}</p></div>
+          <div><span className="stat-label">Précision</span><p className="big" aria-label={`Précision : ${pct(s.accuracy)}`}>{pct(s.accuracy)}</p></div>
           <div><span className="stat-label">Temps de réaction moyen</span><p className="big">{secs(s.avgReactionMs)}</p></div>
           <div><span className="stat-label">Notes par minute</span><p className="big">{perMinute}</p></div>
           <div><span className="stat-label">Durée</span><p className="big">{secs(s.durationMs)}</p></div>

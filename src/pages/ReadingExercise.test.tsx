@@ -43,7 +43,7 @@ it('deux bonnes réponses : résultats à 100 %', async () => {
   fireEvent.pointerDown(key(container, targetMidi(container)), { pointerId: 1 });
   fireEvent.pointerUp(key(container, targetMidi(container)), { pointerId: 1 });
   fireEvent.pointerDown(key(container, targetMidi(container)), { pointerId: 2 });
-  expect(await screen.findByText(/Précision : 100 %/)).toBeInTheDocument();
+  expect(await screen.findByLabelText('Précision : 100 %')).toHaveTextContent('100 %');
 });
 it('onglet caché : pause', () => {
   setup();
