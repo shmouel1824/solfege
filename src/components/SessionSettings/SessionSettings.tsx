@@ -11,9 +11,13 @@ const NOTE_OPTIONS = Array.from({ length: MIDI_MAX - MIDI_MIN + 1 }, (_, i) => M
   .map((m) => ({ value: m, label: pitchName(midiToPitch(m)) }));
 
 /** Résumé d'une ligne des réglages en cours. */
-export function settingsSummary(s: ReadingSettings): string {
+export function settingsSummary(s: ReadingSettings, liveSpeed?: number): string {
   const parts = [MODE_LABELS[s.mode].label];
-  if (s.mode === 'defilant') parts.push(`vitesse ${s.speed}`);
+  if (s.mode === 'defilant') {
+    parts.push(liveSpeed !== undefined && liveSpeed !== s.speed ? `vitesse ${s.speed} → ${liveSpeed}` : `vitesse ${s.speed}`);
+    if (s.waitForNote) parts.push('attendre ma note');
+    if (s.adaptiveSpeed) parts.push('adaptative');
+  }
   if (s.mode === 'flash') parts.push(`flash ${(s.flashMs / 1000).toLocaleString('fr-FR')} s`);
   parts.push(`${s.noteCount} notes`);
   parts.push(`${pitchName(midiToPitch(s.low))}–${pitchName(midiToPitch(s.high))}`);
@@ -55,12 +59,28 @@ export function SessionSettings({ settings: s, onLive, onContent, onClose }: Ses
 
       <section>
         <h3 className="ss-group">Pendant la séance</h3>
-        <p className="muted small">S’appliquent tout de suite. Changer la vitesse, le flash ou le nombre de notes empêche le record.</p>
+        <p className="muted small">S’appliquent tout de suite. Changer la vitesse, le flash, le nombre de notes, « Attendre ma note » ou la vitesse adaptative empêche le record.</p>
         {s.mode === 'defilant' && (
           <label className="field">
             <span>Vitesse de défilement : {s.speed}</span>
             <input type="range" aria-label="Vitesse" min={20} max={200} step={5} value={s.speed} onChange={(e) => onLive({ speed: Number(e.target.value) })} />
           </label>
+        )}
+        {s.mode === 'defilant' && (
+          <>
+            <label className="check">
+              <input type="checkbox" checked={s.waitForNote} onChange={(e) => onLive({ waitForNote: e.target.checked })} />
+              <span>Attendre ma note</span>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={s.adaptiveSpeed} onChange={(e) => onLive({ adaptiveSpeed: e.target.checked })} />
+              <span>Vitesse adaptative</span>
+            </label>
+            <label className="check">
+              <input type="checkbox" checked={s.dimUpcoming} onChange={(e) => onLive({ dimUpcoming: e.target.checked })} />
+              <span>Notes à venir en gris</span>
+            </label>
+          </>
         )}
         {s.mode === 'flash' && (
           <label className="field">

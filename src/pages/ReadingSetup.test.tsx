@@ -19,9 +19,9 @@ it('plage inversée : message et bouton désactivé', () => {
 });
 it('les champs de vitesse n’apparaissent qu’en mode défilant', () => {
   setup();
-  expect(screen.queryByLabelText(/vitesse/i)).toBeNull();
+  expect(screen.queryByLabelText('Vitesse')).toBeNull();
   fireEvent.click(screen.getByLabelText(/défilant/i));
-  expect(screen.getByLabelText(/vitesse/i)).toBeInTheDocument();
+  expect(screen.getByLabelText('Vitesse')).toBeInTheDocument();
 });
 it('mémorise les réglages', () => {
   setup();
@@ -41,4 +41,17 @@ it('n’enregistre pas des réglages invalides en cours de saisie', () => {
   fireEvent.change(screen.getByLabelText(/nombre de notes/i), { target: { value: '30' } });
   fireEvent.change(screen.getByLabelText(/nombre de notes/i), { target: { value: '3' } });
   expect(JSON.parse(localStorage.getItem('solfege.reglages')!).noteCount).toBe(30);
+});
+
+it('options du défilant : visibles en mode défilant et mémorisées', () => {
+  setup();
+  expect(screen.queryByLabelText(/attendre ma note/i)).toBeNull();
+  fireEvent.click(screen.getByLabelText(/défilant/i));
+  fireEvent.click(screen.getByLabelText(/attendre ma note/i));
+  fireEvent.click(screen.getByLabelText(/vitesse adaptative/i));
+  fireEvent.click(screen.getByLabelText(/notes à venir en gris/i));
+  const saved = JSON.parse(localStorage.getItem('solfege.reglages')!);
+  expect(saved.waitForNote).toBe(true);
+  expect(saved.adaptiveSpeed).toBe(true);
+  expect(saved.dimUpcoming).toBe(false);
 });

@@ -110,6 +110,22 @@ export function ReadingSetup() {
               <input type="range" aria-label="Vitesse" min={20} max={200} step={5} value={s.speed} onChange={(e) => set('speed', Number(e.target.value))} />
             </label>
           )}
+          {s.mode === 'defilant' && (
+            <div className="scroll-options">
+              <label className="check">
+                <input type="checkbox" checked={s.waitForNote} onChange={(e) => set('waitForNote', e.target.checked)} />
+                <span>Attendre ma note <small className="muted">(le défilement s’arrête jusqu’à ce que vous jouiez)</small></span>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={s.adaptiveSpeed} onChange={(e) => set('adaptiveSpeed', e.target.checked)} />
+                <span>Vitesse adaptative <small className="muted">(ralentit si vous peinez, accélère si tout va bien)</small></span>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={s.dimUpcoming} onChange={(e) => set('dimUpcoming', e.target.checked)} />
+                <span>Notes à venir en gris</span>
+              </label>
+            </div>
+          )}
           {s.mode === 'flash' && (
             <label className="field">
               <span>Durée d’affichage : {(s.flashMs / 1000).toLocaleString('fr-FR')} s</span>

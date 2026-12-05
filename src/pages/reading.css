@@ -79,3 +79,5 @@
 .overlay-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
 .settings-backdrop { position: fixed; inset: 0; z-index: 49; background: rgba(20, 15, 10, .08); }
 .reveal-btn { position: absolute; right: 16px; bottom: 12px; z-index: 2; }
+.scroll-options { margin: 4px 0 10px; }
+.staff-card--dim .note--idle { opacity: .3; }

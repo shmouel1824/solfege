@@ -171,3 +171,23 @@ describe('« Montre-moi la note »', () => {
     expect(screen.getByText('Aides').nextSibling).toHaveTextContent('1');
   });
 });
+
+describe('options du défilant pendant la séance', () => {
+  beforeEach(() => localStorage.clear());
+  it('cases dans le panneau ; « Attendre ma note » appliquée et retenue', () => {
+    setup({ mode: 'defilant' });
+    fireEvent.click(screen.getByRole('button', { name: /⚙ réglages/i }));
+    fireEvent.click(screen.getByLabelText(/attendre ma note/i));
+    expect(JSON.parse(localStorage.getItem('solfege.reglages')!).waitForNote).toBe(true);
+    expect(screen.getByText(/attendre ma note/i, { selector: '.settings-strip span' })).toBeInTheDocument();
+  });
+  it('notes à venir en gris : classe sur la portée', () => {
+    const { container } = setup({ mode: 'defilant', dimUpcoming: true });
+    expect(container.querySelector('.staff-card--dim')).not.toBeNull();
+  });
+  it('pas de cases hors mode défilant', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: /⚙ réglages/i }));
+    expect(screen.queryByLabelText(/attendre ma note/i)).toBeNull();
+  });
+});

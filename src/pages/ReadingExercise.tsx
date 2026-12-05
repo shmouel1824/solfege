@@ -5,7 +5,7 @@ import { Piano, type KeyMark } from '../components/Piano/Piano';
 import { visibleRange } from '../components/Piano/layout';
 import { playNote, releaseNote, unlockAudio, loadPiano } from '../audio/piano';
 import { useNoteInput } from '../input/useNoteInput';
-import { createSession, sessionReducer, summarize } from '../exercise/session';
+import { createSession, effectiveSpeed, sessionReducer, summarize } from '../exercise/session';
 import type { Rng } from '../exercise/generator';
 import type { ReadingSettings } from '../exercise/settings';
 import { loadSettings, saveSettings } from '../storage/settingsStore';
@@ -237,7 +237,7 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
         </div>
       </div>
       <div className="settings-strip">
-        <span className="muted">{settingsSummary(settings)}{st.adjusted && ' · réglages modifiés : pas de record'}</span>
+        <span className="muted">{settingsSummary(settings, settings.mode === 'defilant' && settings.adaptiveSpeed ? effectiveSpeed(st) : undefined)}{st.adjusted && ' · réglages modifiés : pas de record'}</span>
         <button className="btn" onClick={() => (panelOpen ? closePanel() : openPanel())} aria-expanded={panelOpen} title="Réglages (touche C)">⚙ Réglages</button>
       </div>
       {panelOpen && (
@@ -249,7 +249,7 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
       )}
       <div className="progress"><div className="progress-fill" style={{ width: `${(st.resolved / settings.noteCount) * 100}%` }} /></div>
 
-      <div className="staff-card card" data-target-midi={targetMidi ?? undefined}>
+      <div className={`staff-card card${settings.mode === 'defilant' && settings.dimUpcoming ? ' staff-card--dim' : ''}`} data-target-midi={targetMidi ?? undefined}>
         <Staff layout={settings.layout} notes={staffNotes} width={VIEW_W} extent={{ low: settings.low, high: settings.high }} />
         {canReveal && (
           <button className="btn reveal-btn" onClick={reveal} title="Revoir la note (compte une erreur) — touche V">
