@@ -16,6 +16,12 @@ it('détecte les records par configuration', async () => {
   expect((await saveSession(sum(0.85))).isRecord).toBe(false);
   expect((await saveSession(sum(0.9, [], 1, 500))).isRecord).toBe(true); // même précision, plus rapide
 });
+it('séance ajustée : jamais un record, ni une référence, mais comptée', async () => {
+  await saveSession(sum(0.8));
+  expect((await saveSession({ ...sum(1), adjusted: true })).isRecord).toBe(false);
+  expect((await saveSession(sum(0.9))).isRecord).toBe(true);
+  expect((await listSessions()).length).toBe(3);
+});
 it('liste les séances, plus récentes d’abord', async () => {
   await saveSession(sum(0.5, [], 1));
   await saveSession(sum(0.6, [], 2));

@@ -115,3 +115,44 @@ it('la première note est centrée selon la largeur donnée au démarrage', () =
   const st = sessionReducer(createSession(DEFAULT_SETTINGS, seededRng(7)), { type: 'start', now: 0, viewWidth: 440 });
   expect(st.notes[0].x).toBe(220);
 });
+
+describe('ajuster les réglages en cours de séance', () => {
+  const play = (st: SessionState, n: number) => {
+    for (let i = 0; i < n; i++) st = sessionReducer(st, { type: 'answer', midi: targetMidi(st), now: 100 * (i + 1) });
+    return st;
+  };
+  it('la séance continue sans perdre les compteurs', () => {
+    let st = play(start({ noteCount: 20 }), 3);
+    st = sessionReducer(st, { type: 'adjust', patch: { noteCount: 30, speed: 120, flashMs: 500 } });
+    expect(st.correct).toBe(3);
+    expect(st.settings.noteCount).toBe(30);
+    expect(st.settings.speed).toBe(120);
+    expect(st.finished).toBe(false);
+    expect(st.adjusted).toBe(true);
+  });
+  it('options d’affichage : pas marquée « ajustée »', () => {
+    const st = sessionReducer(start(), { type: 'adjust', patch: { timer: false, showKeyLabels: true, pianoOctaves: 3 } });
+    expect(st.adjusted).toBe(false);
+    expect(st.settings.pianoOctaves).toBe(3);
+  });
+  it('même valeur : pas marquée « ajustée »', () => {
+    const st = sessionReducer(start({ noteCount: 20 }), { type: 'adjust', patch: { noteCount: 20 } });
+    expect(st.adjusted).toBe(false);
+  });
+  it('nombre de notes : jamais sous les notes déjà apparues, fin dès qu’il est atteint', () => {
+    let st = play(start({ noteCount: 20 }), 6); // 7 notes apparues (6 jouées + la cible)
+    st = sessionReducer(st, { type: 'adjust', patch: { noteCount: 5 } });
+    expect(st.settings.noteCount).toBe(7);
+    st = play(st, 1);
+    expect(st.finished).toBe(true);
+  });
+  it('ignore les réglages de contenu', () => {
+    const st = sessionReducer(start(), { type: 'adjust', patch: { low: 40, layout: 'fa' } });
+    expect(st.settings.low).toBe(DEFAULT_SETTINGS.low);
+    expect(st.settings.layout).toBe(DEFAULT_SETTINGS.layout);
+  });
+  it('summarize transmet « adjusted »', () => {
+    const st = sessionReducer(start(), { type: 'adjust', patch: { flashMs: 400 } });
+    expect(summarize(st, 0).adjusted).toBe(true);
+  });
+});

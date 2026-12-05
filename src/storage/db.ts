@@ -41,8 +41,8 @@ const better = (a: SessionSummary, b: SessionSummary) =>
 export async function saveSession(s: SessionSummary): Promise<{ isRecord: boolean }> {
   try {
     const d = await db();
-    const previous = ((await d.getAll('sessions')) as SessionSummary[]).filter((p) => p.settingsKey === s.settingsKey);
-    const isRecord = previous.every((p) => better(s, p));
+    const previous = ((await d.getAll('sessions')) as SessionSummary[]).filter((p) => p.settingsKey === s.settingsKey && !p.adjusted);
+    const isRecord = !s.adjusted && previous.every((p) => better(s, p));
     const tx = d.transaction(['sessions', 'noteStats'], 'readwrite');
     await tx.objectStore('sessions').add(s);
     const ns = tx.objectStore('noteStats');

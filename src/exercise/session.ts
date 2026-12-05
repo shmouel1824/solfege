@@ -38,6 +38,8 @@ export interface SessionState {
   resolved: number;
   distanceSinceSpawn: number;
   history: SessionNote[];
+  /** Vitesse, flash ou nombre de notes changés en cours de séance : pas de record. */
+  adjusted: boolean;
 }
 
 export type SessionAction =
@@ -47,7 +49,9 @@ export type SessionAction =
   | { type: 'pause'; now: number }
   | { type: 'resume'; now: number }
   /** Recommencer : remplace la séance par une neuve (non démarrée). */
-  | { type: 'reset'; fresh: SessionState };
+  | { type: 'reset'; fresh: SessionState }
+  /** Réglages de confort changés en cours de séance (les autres clés sont ignorées). */
+  | { type: 'adjust'; patch: Partial<ReadingSettings> };
 
 /** Abscisse de sortie en mode défilant : en dessous, la note est manquée. */
 export const MISS_X = 72;
@@ -66,7 +70,7 @@ export function createSession(settings: ReadingSettings, rng: Rng, weights?: Map
   return {
     settings, notes: [], targetId: null, elapsedMs: 0, paused: false, started: false, finished: false,
     correct: 0, wrong: 0, missed: 0, lastFeedback: null,
-    rng, weights, lastTickAt: 0, viewWidth: DEFAULT_VIEW, spawned: 0, resolved: 0, distanceSinceSpawn: 0, history: [],
+    rng, weights, lastTickAt: 0, viewWidth: DEFAULT_VIEW, spawned: 0, resolved: 0, distanceSinceSpawn: 0, history: [], adjusted: false,
   };
 }
 
@@ -96,6 +100,19 @@ function retarget(st: SessionState): SessionState {
     return { ...st, notes, targetId: t.id };
   }
   return { ...st, targetId: t.id };
+}
+
+/** Réglages modifiables sans relancer la séance. */
+export const LIVE_KEYS = ['speed', 'flashMs', 'noteCount', 'timer', 'showKeyLabels', 'pianoOctaves'] as const;
+/** Parmi eux, ceux qui changent la difficulté (et donc la comparaison des records). */
+const SCORED_KEYS = ['speed', 'flashMs', 'noteCount'] as const;
+
+function adjust(st: SessionState, patch: Partial<ReadingSettings>): SessionState {
+  const next = { ...st.settings };
+  for (const k of LIVE_KEYS) if (patch[k] !== undefined) (next as Record<string, unknown>)[k] = patch[k];
+  next.noteCount = Math.max(next.noteCount, st.spawned, 1);
+  const changed = SCORED_KEYS.some((k) => next[k] !== st.settings[k]);
+  return checkFinished({ ...st, settings: next, adjusted: st.adjusted || changed });
 }
 
 function checkFinished(st: SessionState): SessionState {
@@ -130,6 +147,8 @@ export function sessionReducer(st: SessionState, a: SessionAction): SessionState
   switch (a.type) {
     case 'reset':
       return a.fresh;
+    case 'adjust':
+      return adjust(st, a.patch);
     case 'start': {
       if (st.started) return st;
       return retarget(spawn({ ...st, started: true, lastTickAt: a.now, viewWidth: a.viewWidth ?? st.viewWidth }));
@@ -171,6 +190,8 @@ export function sessionReducer(st: SessionState, a: SessionAction): SessionState
 }
 
 export interface SessionSummary {
+  /** Réglages changés en cours de séance : ne peut pas être un record. */
+  adjusted?: boolean;
   settingsKey: string;
   settings: ReadingSettings;
   date: number;
@@ -205,6 +226,7 @@ export function summarize(st: SessionState, now: number): SessionSummary {
   return {
     settingsKey: settingsKey(st.settings),
     settings: st.settings,
+    adjusted: st.adjusted,
     date: now,
     durationMs: st.elapsedMs,
     correct: st.correct,
