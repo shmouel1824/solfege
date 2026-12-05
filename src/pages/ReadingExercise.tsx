@@ -29,7 +29,7 @@ function initialRange(s: ReadingSettings): [number, number] {
 export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const navState = location.state as { settings?: ReadingSettings; weights?: [number, number][] } | null;
+  const navState = location.state as { settings?: ReadingSettings; weights?: [number, number][]; recent?: number[] } | null;
   const [settings] = useState<ReadingSettings>(() => navState?.settings ?? loadSettings().settings);
   const [st, dispatch] = useReducer(sessionReducer, undefined, () =>
     createSession(settings, rng, navState?.weights ? new Map(navState.weights) : undefined));
@@ -87,7 +87,7 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
     const summary = summarize(st, Date.now());
     let cancelled = false;
     saveSession(summary).then(({ isRecord }) => {
-      if (!cancelled) navigate('/lecture/resultats', { replace: true, state: { summary, isRecord, weights: navState?.weights } });
+      if (!cancelled) navigate('/lecture/resultats', { replace: true, state: { summary, isRecord, weights: navState?.weights, recent: navState?.recent } });
     });
     return () => { cancelled = true; };
   }, [st.finished]);
