@@ -1,0 +1,12 @@
+.session-settings {
+  position: fixed; top: 80px; right: 16px; bottom: 16px; z-index: 50;
+  width: min(360px, calc(100vw - 32px)); overflow-y: auto;
+  box-shadow: 0 12px 40px rgba(40, 30, 20, .22);
+}
+.session-settings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.session-settings-head .section-title { margin: 0; }
+.session-settings section + section { border-top: 1px solid var(--surface-2); margin-top: 8px; padding-top: 8px; }
+.ss-group { font-size: 1rem; margin: 8px 0 4px; }
+.ss-error { padding: 10px 12px; margin: 8px 0 0; }
+.settings-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 10px; flex-wrap: wrap; }
+.settings-strip .muted { font-size: .92rem; }

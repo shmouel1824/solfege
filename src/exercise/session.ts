@@ -112,7 +112,7 @@ function adjust(st: SessionState, patch: Partial<ReadingSettings>): SessionState
   for (const k of LIVE_KEYS) if (patch[k] !== undefined) (next as Record<string, unknown>)[k] = patch[k];
   next.noteCount = Math.max(next.noteCount, st.spawned, 1);
   const changed = SCORED_KEYS.some((k) => next[k] !== st.settings[k]);
-  return checkFinished({ ...st, settings: next, adjusted: st.adjusted || changed });
+  return checkFinished({ ...st, settings: next, adjusted: st.adjusted || (st.started && changed) });
 }
 
 function checkFinished(st: SessionState): SessionState {

@@ -156,3 +156,9 @@ describe('ajuster les réglages en cours de séance', () => {
     expect(summarize(st, 0).adjusted).toBe(true);
   });
 });
+
+it('ajuster avant « Démarrer » : pas marquée « ajustée »', () => {
+  const st = sessionReducer(createSession({ ...DEFAULT_SETTINGS }, seededRng(7)), { type: 'adjust', patch: { speed: 150 } });
+  expect(st.settings.speed).toBe(150);
+  expect(st.adjusted).toBe(false);
+});

@@ -66,3 +66,8 @@ it('au bout du piano : pas de bouton vers le haut', () => {
   expect(screen.queryByRole('button', { name: /↑/ })).toBeNull();
   expect(screen.getByRole('button', { name: /ajouter si2/i })).toBeInTheDocument();
 });
+
+it('séance ajustée : mention « pas de record »', () => {
+  setup({ ...summary(20), adjusted: true });
+  expect(screen.getByText(/réglages modifiés pendant la séance/i)).toBeInTheDocument();
+});

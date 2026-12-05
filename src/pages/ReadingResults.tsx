@@ -46,6 +46,7 @@ export function ReadingResults() {
         </div>
         <h1>{stars === 3 ? 'Magnifique !' : stars === 2 ? 'Très bien !' : stars === 1 ? 'Bon travail !' : 'Continuez, ça vient !'}</h1>
         {state?.isRecord && <p className="record">🏆 Nouveau record !</p>}
+        {s.adjusted && <p className="muted">Réglages modifiés pendant la séance : pas de record pour celle-ci.</p>}
         <div className="results-grid">
           <div><span className="stat-label">Précision</span><p className="big" aria-label={`Précision : ${pct(s.accuracy)}`}>{pct(s.accuracy)}</p></div>
           <div><span className="stat-label">Temps de réaction moyen</span><p className="big">{secs(s.avgReactionMs)}</p></div>

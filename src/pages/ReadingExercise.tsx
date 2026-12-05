@@ -8,7 +8,8 @@ import { useNoteInput } from '../input/useNoteInput';
 import { createSession, sessionReducer, summarize } from '../exercise/session';
 import type { Rng } from '../exercise/generator';
 import type { ReadingSettings } from '../exercise/settings';
-import { loadSettings } from '../storage/settingsStore';
+import { loadSettings, saveSettings } from '../storage/settingsStore';
+import { SessionSettings, settingsSummary } from '../components/SessionSettings/SessionSettings';
 import { saveSession } from '../storage/db';
 import { MIDI_MAX, MIDI_MIN, pitchToMidi } from '../theory/pitch';
 import './reading.css';
@@ -30,10 +31,14 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
   const location = useLocation();
   const navigate = useNavigate();
   const navState = location.state as { settings?: ReadingSettings; weights?: [number, number][]; recent?: number[] } | null;
-  const [settings] = useState<ReadingSettings>(() => navState?.settings ?? loadSettings().settings);
-  const [st, dispatch] = useReducer(sessionReducer, undefined, () =>
-    createSession(settings, rng, navState?.weights ? new Map(navState.weights) : undefined));
-  const [range, setRange] = useState<[number, number]>(() => initialRange(settings));
+  const [startSettings] = useState<ReadingSettings>(() => navState?.settings ?? loadSettings().settings);
+  const weightsMap = () => (navState?.weights ? new Map(navState.weights) : undefined);
+  const [st, dispatch] = useReducer(sessionReducer, undefined, () => createSession(startSettings, rng, weightsMap()));
+  /** Les réglages vivent dans la séance : on peut les ajuster en cours de route. */
+  const settings = st.settings;
+  const [range, setRange] = useState<[number, number]>(() => initialRange(startSettings));
+  const [panelOpen, setPanelOpen] = useState(false);
+  const pausedByPanel = useRef(false);
   const [marks, setMarks] = useState<Map<number, KeyMark>>(new Map());
   const [pressed, setPressed] = useState<Set<number>>(new Set());
   const stRef = useRef(st);
@@ -92,14 +97,44 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
     return () => { cancelled = true; };
   }, [st.finished]);
 
-  const restart = () => {
-    dispatch({ type: 'reset', fresh: createSession(settings, rng, navState?.weights ? new Map(navState.weights) : undefined) });
-    setRange(initialRange(settings));
+  const restart = (next: ReadingSettings = stRef.current.settings) => {
+    dispatch({ type: 'reset', fresh: createSession(next, rng, weightsMap()) });
+    setRange(initialRange(next));
     setMarks(new Map());
     setPressed(new Set());
   };
   const restartRef = useRef(restart);
   restartRef.current = restart;
+
+  const openPanel = () => {
+    const s = stRef.current;
+    pausedByPanel.current = s.started && !s.paused && !s.finished;
+    if (pausedByPanel.current) dispatch({ type: 'pause', now: performance.now() });
+    setPanelOpen(true);
+  };
+  const closePanel = () => {
+    setPanelOpen(false);
+    const s = stRef.current;
+    if (pausedByPanel.current && s.started && s.paused && !s.finished) dispatch({ type: 'resume', now: performance.now() });
+    pausedByPanel.current = false;
+  };
+  const togglePanelRef = useRef(() => {});
+  togglePanelRef.current = () => (panelOpen ? closePanel() : openPanel());
+  const applyLive = (patch: Partial<ReadingSettings>) => {
+    const s = stRef.current;
+    const next = { ...s.settings, ...patch };
+    dispatch({ type: 'adjust', patch });
+    saveSettings(next);
+    if (patch.pianoOctaves !== undefined) {
+      const t = s.notes.find((n) => n.id === s.targetId);
+      setRange(t ? visibleRange(pitchToMidi(t.pitch), patch.pianoOctaves, [0, 0], [MIDI_MIN, MIDI_MAX]) : initialRange(next));
+    }
+  };
+  const applyContent = (next: ReadingSettings) => {
+    saveSettings(next);
+    pausedByPanel.current = false;
+    restart(next);
+  };
 
   const begin = () => {
     unlockAudio();
@@ -130,7 +165,11 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = stRef.current;
-      if (e.code === 'Escape' && s.started && !s.finished) {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (e.code === 'KeyC' && !e.repeat) {
+        togglePanelRef.current();
+      } else if (e.code === 'Escape' && s.started && !s.finished) {
         dispatch({ type: s.paused ? 'resume' : 'pause', now: performance.now() });
       } else if (e.code === 'KeyR' && !e.repeat && s.started && !s.finished) {
         restartRef.current();
@@ -178,11 +217,18 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
             </button>
           )}
           {st.started && !st.finished && (
-            <button className="btn" onClick={restart} title="Recommencer depuis le début (touche R)">↺ Recommencer</button>
+            <button className="btn" onClick={() => restart()} title="Recommencer depuis le début (touche R)">↺ Recommencer</button>
           )}
           <button className="btn" onClick={() => navigate('/lecture')}>Quitter</button>
         </div>
       </div>
+      <div className="settings-strip">
+        <span className="muted">{settingsSummary(settings)}{st.adjusted && ' · réglages modifiés : pas de record'}</span>
+        <button className="btn" onClick={() => (panelOpen ? closePanel() : openPanel())} aria-expanded={panelOpen} title="Réglages (touche C)">⚙ Réglages</button>
+      </div>
+      {panelOpen && (
+        <SessionSettings settings={settings} onLive={applyLive} onContent={applyContent} onClose={closePanel} />
+      )}
       <div className="progress"><div className="progress-fill" style={{ width: `${(st.resolved / settings.noteCount) * 100}%` }} /></div>
 
       <div className="staff-card card" data-target-midi={targetMidi ?? undefined}>
@@ -198,7 +244,7 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
             <p className="overlay-title">En pause</p>
             <div className="overlay-actions">
               <button className="btn btn-primary" onClick={() => dispatch({ type: 'resume', now: performance.now() })}>Reprendre</button>
-              <button className="btn" onClick={restart}>↺ Recommencer</button>
+              <button className="btn" onClick={() => restart()}>↺ Recommencer</button>
             </div>
           </div>
         )}

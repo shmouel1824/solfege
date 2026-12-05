@@ -79,3 +79,57 @@ describe('recommencer', () => {
     expect(screen.getAllByRole('button', { name: /recommencer/i }).length).toBe(2);
   });
 });
+
+describe('réglages pendant la séance', () => {
+  beforeEach(() => localStorage.clear());
+  const answer = (c: HTMLElement) => {
+    const m = targetMidi(c);
+    fireEvent.pointerDown(key(c, m), { pointerId: 1 });
+    fireEvent.pointerUp(key(c, m), { pointerId: 1 });
+  };
+  it('bandeau des réglages en cours', () => {
+    setup();
+    expect(screen.getByText(/statique · 2 notes/i)).toBeInTheDocument();
+  });
+  it('ouvrir les réglages met en pause, fermer reprend', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: /⚙ réglages/i }));
+    expect(screen.getByRole('dialog', { name: /réglages de la séance/i })).toBeInTheDocument();
+    expect(screen.getByText('En pause', { selector: '.overlay-title' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /fermer les réglages/i }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('En pause', { selector: '.overlay-title' })).toBeNull();
+  });
+  it('nombre de notes : appliqué sans perdre la séance, et retenu', () => {
+    const { container } = setup();
+    answer(container);
+    fireEvent.click(screen.getByRole('button', { name: /⚙ réglages/i }));
+    fireEvent.change(screen.getByLabelText('Nombre de notes'), { target: { value: '6' } });
+    expect(screen.getByText('1 / 6')).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('solfege.reglages')!).noteCount).toBe(6);
+  });
+  it('changer la clé relance la séance', () => {
+    const { container } = setup();
+    answer(container);
+    fireEvent.click(screen.getByRole('button', { name: /⚙ réglages/i }));
+    fireEvent.change(screen.getByLabelText('Clé'), { target: { value: 'fa' } });
+    expect(screen.getByText('0 / 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /démarrer/i })).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('solfege.reglages')!).layout).toBe('fa');
+  });
+  it('plage invalide : message, rien n’est relancé', () => {
+    const { container } = setup();
+    answer(container);
+    fireEvent.click(screen.getByRole('button', { name: /⚙ réglages/i }));
+    fireEvent.change(screen.getByLabelText('De'), { target: { value: '100' } });
+    expect(screen.getByRole('alert')).toHaveTextContent(/plus basse/i);
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+  });
+  it('touche C : ouvre et ferme', () => {
+    setup();
+    fireEvent.keyDown(window, { code: 'KeyC', key: 'c' });
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(window, { code: 'KeyC', key: 'c' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
