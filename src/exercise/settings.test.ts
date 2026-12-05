@@ -36,3 +36,25 @@ describe('réglages mal typés', () => {
   it('nombre de notes non entier', () => expect(validateSettings({ ...DEFAULT_SETTINGS, noteCount: 5.5 })).toContain('Le nombre de notes doit être entre 5 et 200.'));
   it('booléen manquant', () => expect(validateSettings({ ...DEFAULT_SETTINGS, timer: 'oui' as never }).length).toBeGreaterThan(0));
 });
+
+describe('options du défilement', () => {
+  it('valeurs par défaut : attendre et adaptatif désactivés, gris activé', () => {
+    expect(DEFAULT_SETTINGS.waitForNote).toBe(false);
+    expect(DEFAULT_SETTINGS.adaptiveSpeed).toBe(false);
+    expect(DEFAULT_SETTINGS.dimUpcoming).toBe(true);
+  });
+  it('clé des records inchangée tant que les options sont désactivées', () => {
+    const { waitForNote, adaptiveSpeed, dimUpcoming, ...old } = DEFAULT_SETTINGS;
+    void waitForNote; void adaptiveSpeed; void dimUpcoming;
+    expect(settingsKey(DEFAULT_SETTINGS)).toBe(settingsKey({ ...DEFAULT_SETTINGS, ...old }));
+    expect(settingsKey({ ...DEFAULT_SETTINGS, dimUpcoming: false })).toBe(settingsKey(DEFAULT_SETTINGS));
+  });
+  it('attendre / adaptatif : records séparés', () => {
+    const d = { ...DEFAULT_SETTINGS, mode: 'defilant' as const };
+    expect(settingsKey({ ...d, waitForNote: true })).not.toBe(settingsKey(d));
+    expect(settingsKey({ ...d, adaptiveSpeed: true })).not.toBe(settingsKey(d));
+  });
+  it('réglages invalides si l’option n’est pas un booléen', () => {
+    expect(validateSettings({ ...DEFAULT_SETTINGS, waitForNote: 'oui' as unknown as boolean })).toEqual(['Réglages invalides.']);
+  });
+});

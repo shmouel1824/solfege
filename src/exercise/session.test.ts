@@ -1,4 +1,4 @@
-import { createSession, sessionReducer, isCorrect, summarize, type SessionState } from './session';
+import { createSession, sessionReducer, isCorrect, summarize, effectiveSpeed, MISS_X, WAIT_X, type SessionState } from './session';
 import { DEFAULT_SETTINGS, type ReadingSettings } from './settings';
 import { pitchToMidi } from '../theory/pitch';
 import { seededRng } from './testRng';
@@ -196,4 +196,69 @@ describe('« Montre-moi la note » (flash)', () => {
     expect(sum.accuracy).toBe(0);
     expect(sum.perNote.find((p) => p.midi === targetMidi(st))?.err).toBe(1);
   });
+});
+
+describe('défilant : attendre ma note', () => {
+  const run = (st: SessionState, until: number, from = 16) => {
+    for (let t = from; t <= until; t += 16) st = sessionReducer(st, { type: 'tick', now: t, viewWidth: 800 });
+    return st;
+  };
+  it('aucune note manquée : la cible s’arrête avant la zone manquée', () => {
+    const st = run(start({ mode: 'defilant', speed: 120, waitForNote: true }), 30000);
+    expect(st.missed).toBe(0);
+    expect(target(st).x).toBeGreaterThan(MISS_X);
+    expect(target(st).x).toBeLessThanOrEqual(WAIT_X + 1);
+  });
+  it('ralentit avant de s’arrêter', () => {
+    let st = start({ mode: 'defilant', speed: 120, waitForNote: true });
+    st = run(st, 4500); // cible encore loin
+    const far = target(st).x; st = run(st, 4516, 4516); const farStep = far - target(st).x;
+    while (target(st).x > WAIT_X + 40) st = sessionReducer(st, { type: 'tick', now: st.lastTickAt + 16, viewWidth: 800 });
+    const near = target(st).x; st = sessionReducer(st, { type: 'tick', now: st.lastTickAt + 16, viewWidth: 800 });
+    expect(near - target(st).x).toBeLessThan(farStep);
+  });
+  it('repart quand la note est jouée', () => {
+    let st = run(start({ mode: 'defilant', speed: 120, waitForNote: true }), 30000);
+    const before = st.history.length + st.notes.length;
+    st = sessionReducer(st, { type: 'answer', midi: targetMidi(st), now: 30010 });
+    st = run(st, 33000, 30026);
+    expect(st.correct).toBe(1);
+    expect(st.spawned).toBeGreaterThan(before);
+  });
+});
+
+describe('défilant : vitesse adaptative', () => {
+  it('baisse après une erreur, reste dans les bornes', () => {
+    let st = start({ mode: 'defilant', speed: 100, adaptiveSpeed: true });
+    st = sessionReducer(st, { type: 'tick', now: 16, viewWidth: 800 });
+    for (let i = 0; i < 30; i++) st = sessionReducer(st, { type: 'answer', midi: targetMidi(st) + 1, now: 20 + i });
+    expect(st.speedFactor).toBeCloseTo(0.5);
+    expect(effectiveSpeed(st)).toBe(50);
+  });
+  it('monte après une note jouée tôt', () => {
+    let st = start({ mode: 'defilant', speed: 100, adaptiveSpeed: true });
+    st = sessionReducer(st, { type: 'tick', now: 16, viewWidth: 800 });
+    st = sessionReducer(st, { type: 'answer', midi: targetMidi(st), now: 20 });
+    expect(st.speedFactor).toBeGreaterThan(1);
+  });
+  it('baisse après une note manquée', () => {
+    let st = start({ mode: 'defilant', speed: 100, adaptiveSpeed: true });
+    for (let t = 16; t <= 12000 && st.missed === 0; t += 16) st = sessionReducer(st, { type: 'tick', now: t, viewWidth: 800 });
+    expect(st.speedFactor).toBeLessThan(1);
+  });
+  it('désactivée : facteur 1', () => {
+    let st = start({ mode: 'defilant', speed: 100 });
+    st = sessionReducer(st, { type: 'tick', now: 16, viewWidth: 800 });
+    st = sessionReducer(st, { type: 'answer', midi: targetMidi(st) + 1, now: 20 });
+    expect(st.speedFactor).toBe(1);
+  });
+});
+
+it('attendre / adaptatif changés en cours de séance : « ajustée »', () => {
+  const st = sessionReducer(start({ mode: 'defilant' }), { type: 'adjust', patch: { waitForNote: true } });
+  expect(st.settings.waitForNote).toBe(true);
+  expect(st.adjusted).toBe(true);
+  const st2 = sessionReducer(start({ mode: 'defilant' }), { type: 'adjust', patch: { dimUpcoming: false } });
+  expect(st2.settings.dimUpcoming).toBe(false);
+  expect(st2.adjusted).toBe(false);
 });

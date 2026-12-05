@@ -42,6 +42,8 @@ export interface SessionState {
   adjusted: boolean;
   /** Mode flash : nombre de « Montre-moi la note » (chacun compte une erreur). */
   hints: number;
+  /** Vitesse adaptative : multiplicateur de la vitesse choisie (1 sinon). */
+  speedFactor: number;
 }
 
 export type SessionAction =
@@ -59,6 +61,22 @@ export type SessionAction =
 
 /** Abscisse de sortie en mode défilant : en dessous, la note est manquée. */
 export const MISS_X = 72;
+/** « Attendre ma note » : la cible s'arrête ici, juste avant la zone manquée. */
+export const WAIT_X = MISS_X + 40;
+/** Distance (px) sur laquelle le tapis ralentit avant le point d'arrêt. */
+const SLOW_ZONE = 120;
+const FACTOR_MIN = 0.5;
+const FACTOR_MAX = 1.5;
+
+/** Vitesse réelle du défilement (vitesse choisie × facteur adaptatif). */
+export function effectiveSpeed(st: SessionState): number {
+  return Math.round(st.settings.speed * st.speedFactor);
+}
+
+function adapt(st: SessionState, mult: number): SessionState {
+  if (!st.settings.adaptiveSpeed || st.settings.mode !== 'defilant') return st;
+  return { ...st, speedFactor: Math.min(FACTOR_MAX, Math.max(FACTOR_MIN, st.speedFactor * mult)) };
+}
 const DEFAULT_VIEW = 800;
 
 export function isCorrect(expected: Pitch, playedMidi: number, exactOctave: boolean): boolean {
@@ -74,7 +92,7 @@ export function createSession(settings: ReadingSettings, rng: Rng, weights?: Map
   return {
     settings, notes: [], targetId: null, elapsedMs: 0, paused: false, started: false, finished: false,
     correct: 0, wrong: 0, missed: 0, lastFeedback: null,
-    rng, weights, lastTickAt: 0, viewWidth: DEFAULT_VIEW, spawned: 0, resolved: 0, distanceSinceSpawn: 0, history: [], adjusted: false, hints: 0,
+    rng, weights, lastTickAt: 0, viewWidth: DEFAULT_VIEW, spawned: 0, resolved: 0, distanceSinceSpawn: 0, history: [], adjusted: false, hints: 0, speedFactor: 1,
   };
 }
 
@@ -107,9 +125,9 @@ function retarget(st: SessionState): SessionState {
 }
 
 /** Réglages modifiables sans relancer la séance. */
-export const LIVE_KEYS = ['speed', 'flashMs', 'noteCount', 'timer', 'showKeyLabels', 'pianoOctaves'] as const;
+export const LIVE_KEYS = ['speed', 'flashMs', 'noteCount', 'timer', 'showKeyLabels', 'pianoOctaves', 'waitForNote', 'adaptiveSpeed', 'dimUpcoming'] as const;
 /** Parmi eux, ceux qui changent la difficulté (et donc la comparaison des records). */
-const SCORED_KEYS = ['speed', 'flashMs', 'noteCount'] as const;
+const SCORED_KEYS = ['speed', 'flashMs', 'noteCount', 'waitForNote', 'adaptiveSpeed'] as const;
 
 function adjust(st: SessionState, patch: Partial<ReadingSettings>): SessionState {
   const next = { ...st.settings };
@@ -129,7 +147,17 @@ function advance(st: SessionState, now: number): SessionState {
   let s: SessionState = { ...st, lastTickAt: now, elapsedMs: st.elapsedMs + dt };
   if (s.settings.mode !== 'defilant' || dt === 0) return s;
 
-  const dx = (s.settings.speed * dt) / 1000;
+  let dx = (s.settings.speed * s.speedFactor * dt) / 1000;
+  if (s.settings.waitForNote) {
+    const t = s.notes.find((n) => n.id === s.targetId && n.status === 'pending');
+    if (t) {
+      const room = t.x - WAIT_X;
+      if (room <= 0) dx = 0;
+      else if (room < SLOW_ZONE) dx = Math.min(room, dx * Math.max(0.15, room / SLOW_ZONE));
+      else dx = Math.min(dx, room);
+    }
+  }
+  if (dx === 0) return s;
   let missed = 0;
   const archived: SessionNote[] = [];
   const notes: SessionNote[] = [];
@@ -140,6 +168,7 @@ function advance(st: SessionState, now: number): SessionState {
     else notes.push(m);
   }
   s = { ...s, notes, history: [...s.history, ...archived], missed: s.missed + missed, resolved: s.resolved + missed, distanceSinceSpawn: s.distanceSinceSpawn + dx };
+  for (let i = 0; i < missed; i++) s = adapt(s, 0.85);
   const spacing = scrollSpacing(s.settings.speed);
   while (s.distanceSinceSpawn >= spacing && s.spawned < s.settings.noteCount) {
     s = spawn({ ...s, distanceSinceSpawn: s.distanceSinceSpawn - spacing });
@@ -184,7 +213,7 @@ export function sessionReducer(st: SessionState, a: SessionAction): SessionState
       const seq = (s.lastFeedback?.seq ?? 0) + 1;
       if (!isCorrect(t.pitch, a.midi, s.settings.exactOctave)) {
         const notes = s.notes.map((n) => (n.id === t.id ? { ...n, errors: n.errors + 1 } : n));
-        return { ...s, notes, wrong: s.wrong + 1, lastFeedback: { midi: a.midi, kind: 'err', expected, seq } };
+        return adapt({ ...s, notes, wrong: s.wrong + 1, lastFeedback: { midi: a.midi, kind: 'err', expected, seq } }, 0.92);
       }
       const done = { ...t, status: 'ok' as const, answeredAt: s.elapsedMs };
       if (s.settings.mode === 'defilant') {
@@ -193,6 +222,8 @@ export function sessionReducer(st: SessionState, a: SessionAction): SessionState
         s = { ...s, notes: [], history: [...s.history, done] };
       }
       s = { ...s, correct: s.correct + 1, resolved: s.resolved + 1, lastFeedback: { midi: a.midi, kind: 'ok', expected, seq } };
+      if (t.x > s.viewWidth * 0.45) s = adapt(s, 1.04);
+      else if (t.x < s.viewWidth * 0.25) s = adapt(s, 0.96);
       s = checkFinished(s);
       if (s.finished) return s;
       if (s.settings.mode !== 'defilant') s = spawn(s);

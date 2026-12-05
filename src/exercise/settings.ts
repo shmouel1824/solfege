@@ -18,6 +18,12 @@ export interface ReadingSettings {
   pianoOctaves: number;
   showKeyLabels: boolean;
   timer: boolean;
+  /** Défilant : le tapis s'arrête avant la clé tant que la note n'est pas jouée. */
+  waitForNote: boolean;
+  /** Défilant : la vitesse s'adapte au jeu (vitesse choisie = vitesse de départ). */
+  adaptiveSpeed: boolean;
+  /** Défilant : notes à venir en gris clair. */
+  dimUpcoming: boolean;
 }
 
 export const MODE_LABELS: Record<Mode, { label: string; help: string }> = {
@@ -54,6 +60,9 @@ export const DEFAULT_SETTINGS: ReadingSettings = {
   pianoOctaves: 2,
   showKeyLabels: false,
   timer: true,
+  waitForNote: false,
+  adaptiveSpeed: false,
+  dimUpcoming: true,
 };
 
 const LAYOUTS = ['sol', 'fa', 'ut3', 'ut4', 'grand'];
@@ -63,7 +72,7 @@ export function validateSettings(s: ReadingSettings): string[] {
   const errors: string[] = [];
   if (!LAYOUTS.includes(s.layout) || !(s.mode in MODE_LABELS) || !(s.accidentals in ACCIDENTAL_LABELS)
     || ![s.low, s.high, s.speed, s.flashMs, s.pianoOctaves].every(isInt)
-    || ![s.exactOctave, s.showKeyLabels, s.timer].every((b) => typeof b === 'boolean')) {
+    || ![s.exactOctave, s.showKeyLabels, s.timer, s.waitForNote, s.adaptiveSpeed, s.dimUpcoming].every((b) => typeof b === 'boolean')) {
     return ['Réglages invalides.'];
   }
   if (s.low < MIDI_MIN || s.high > MIDI_MAX) errors.push('La plage doit rester entre La-1 et Do7.');
@@ -80,5 +89,9 @@ export function validateSettings(s: ReadingSettings): string[] {
 /** Clé stable d'une configuration, pour les records. Les options d'affichage n'y entrent pas. */
 export function settingsKey(s: ReadingSettings): string {
   const { layout, low, high, accidentals, mode, noteCount, speed, flashMs, exactOctave } = s;
-  return JSON.stringify([layout, low, high, accidentals, mode, noteCount, mode === 'defilant' ? speed : 0, mode === 'flash' ? flashMs : 0, exactOctave]);
+  const key: unknown[] = [layout, low, high, accidentals, mode, noteCount, mode === 'defilant' ? speed : 0, mode === 'flash' ? flashMs : 0, exactOctave];
+  // Options ajoutées après coup : seulement si activées, pour garder les records existants.
+  if (mode === 'defilant' && s.waitForNote) key.push('attendre');
+  if (mode === 'defilant' && s.adaptiveSpeed) key.push('adaptatif');
+  return JSON.stringify(key);
 }
