@@ -74,5 +74,5 @@
 .progress-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.75rem; }
 .progress-hint { text-align: center; }
 .new-note-card { text-align: center; }
-.new-note-staff { display: flex; justify-content: center; margin: 1rem 0; }
+.new-note-staff { max-width: 420px; margin: 0.5rem auto 1rem; }
 .new-note .piano, .new-note-card > :last-child { margin-inline: auto; }
