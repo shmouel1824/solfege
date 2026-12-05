@@ -162,3 +162,38 @@ it('ajuster avant « Démarrer » : pas marquée « ajustée »', () => {
   expect(st.settings.speed).toBe(150);
   expect(st.adjusted).toBe(false);
 });
+
+describe('« Montre-moi la note » (flash)', () => {
+  const hidden = () => sessionReducer(start({ mode: 'flash', flashMs: 500 }), { type: 'tick', now: 600, viewWidth: 800 });
+  it('réaffiche la note pendant la durée du flash et compte une erreur', () => {
+    let st = hidden();
+    st = sessionReducer(st, { type: 'reveal', now: 700 });
+    expect(target(st).shownUntil).toBeGreaterThan(st.elapsedMs);
+    expect(target(st).shownUntil! - st.elapsedMs).toBeLessThanOrEqual(500);
+    expect(st.wrong).toBe(1);
+    expect(st.hints).toBe(1);
+    expect(target(st).errors).toBe(1);
+  });
+  it('répétable, une erreur à chaque fois', () => {
+    let st = hidden();
+    st = sessionReducer(st, { type: 'reveal', now: 700 });
+    st = sessionReducer(st, { type: 'tick', now: 1300, viewWidth: 800 });
+    st = sessionReducer(st, { type: 'reveal', now: 1400 });
+    expect(st.wrong).toBe(2);
+    expect(st.hints).toBe(2);
+  });
+  it('sans effet si la note est encore visible, hors flash ou en pause', () => {
+    const visible = start({ mode: 'flash', flashMs: 5000 });
+    expect(sessionReducer(visible, { type: 'reveal', now: 100 }).wrong).toBe(0);
+    expect(sessionReducer(start(), { type: 'reveal', now: 100 }).wrong).toBe(0);
+    const paused = sessionReducer(hidden(), { type: 'pause', now: 650 });
+    expect(sessionReducer(paused, { type: 'reveal', now: 700 }).wrong).toBe(0);
+  });
+  it('summarize : aides et erreur sur la note', () => {
+    const st = sessionReducer(hidden(), { type: 'reveal', now: 700 });
+    const sum = summarize(st, 0);
+    expect(sum.hints).toBe(1);
+    expect(sum.accuracy).toBe(0);
+    expect(sum.perNote.find((p) => p.midi === targetMidi(st))?.err).toBe(1);
+  });
+});

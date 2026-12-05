@@ -120,6 +120,11 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
   };
   const togglePanelRef = useRef(() => {});
   togglePanelRef.current = () => (panelOpen ? closePanel() : openPanel());
+  const panelOpenRef = useRef(false);
+  panelOpenRef.current = panelOpen;
+  const closePanelRef = useRef(closePanel);
+  closePanelRef.current = closePanel;
+  const reveal = () => dispatch({ type: 'reveal', now: performance.now() });
   const applyLive = (patch: Partial<ReadingSettings>) => {
     const s = stRef.current;
     const next = { ...s.settings, ...patch };
@@ -167,8 +172,12 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
       const s = stRef.current;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-      if (e.code === 'KeyC' && !e.repeat) {
+      if (e.code === 'Escape' && panelOpenRef.current) {
+        closePanelRef.current();
+      } else if (e.code === 'KeyC' && !e.repeat) {
         togglePanelRef.current();
+      } else if (e.code === 'KeyV' && !e.repeat) {
+        dispatch({ type: 'reveal', now: performance.now() });
       } else if (e.code === 'Escape' && s.started && !s.finished) {
         dispatch({ type: s.paused ? 'resume' : 'pause', now: performance.now() });
       } else if (e.code === 'KeyR' && !e.repeat && s.started && !s.finished) {
@@ -191,6 +200,8 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
       state: hiddenFlash ? 'hidden' : n.id === st.targetId ? 'target' : n.status === 'ok' ? 'ok' : n.status === 'missed' ? 'err' : 'idle',
     };
   });
+  const canReveal = settings.mode === 'flash' && st.started && !st.paused && !st.finished
+    && !!target && target.shownUntil !== undefined && st.elapsedMs > target.shownUntil;
   const allMarks = useMemo(
     () => new Map<number, KeyMark>([...[...pressed].map((m) => [m, 'pressed'] as [number, KeyMark]), ...marks]),
     [pressed, marks],
@@ -207,6 +218,9 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
         <div className="stat"><span className="stat-label">Progression</span><span className="stat-value">{st.resolved} / {settings.noteCount}</span></div>
         <div className="stat"><span className="stat-label">Justes</span><span className="stat-value ok">{st.correct}</span></div>
         <div className="stat"><span className="stat-label">Erreurs</span><span className="stat-value err">{st.wrong + st.missed}</span></div>
+        {settings.mode === 'flash' && (
+          <div className="stat"><span className="stat-label">Aides</span><span className="stat-value">{st.hints}</span></div>
+        )}
         {settings.timer && (
           <div className="stat"><span className="stat-label">Temps</span><span className="stat-value mono">{st.paused ? 'En pause' : formatClock(st.elapsedMs)}</span></div>
         )}
@@ -227,12 +241,21 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
         <button className="btn" onClick={() => (panelOpen ? closePanel() : openPanel())} aria-expanded={panelOpen} title="Réglages (touche C)">⚙ Réglages</button>
       </div>
       {panelOpen && (
+        <div className="settings-backdrop" data-testid="settings-backdrop" aria-hidden="true"
+          onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); closePanel(); }} />
+      )}
+      {panelOpen && (
         <SessionSettings settings={settings} onLive={applyLive} onContent={applyContent} onClose={closePanel} />
       )}
       <div className="progress"><div className="progress-fill" style={{ width: `${(st.resolved / settings.noteCount) * 100}%` }} /></div>
 
       <div className="staff-card card" data-target-midi={targetMidi ?? undefined}>
         <Staff layout={settings.layout} notes={staffNotes} width={VIEW_W} extent={{ low: settings.low, high: settings.high }} />
+        {canReveal && (
+          <button className="btn reveal-btn" onClick={reveal} title="Revoir la note (compte une erreur) — touche V">
+            👁 Montre-moi la note <small className="muted">(+1 erreur)</small>
+          </button>
+        )}
         {!st.started && (
           <div className="overlay">
             <button className="btn btn-primary btn-lg" onClick={begin}>Démarrer ▶</button>
@@ -260,7 +283,7 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
         onShift={settings.pianoOctaves > 0 ? shiftPiano : undefined}
       />
       <p className="midi-status muted small">
-        ⌨️ Clavier d’ordinateur : Q = Do{baseOctave} (← → pour changer d’octave, R pour recommencer).{' '}
+        ⌨️ Clavier d’ordinateur : Q = Do{baseOctave} (← → pour changer d’octave, R pour recommencer, C pour les réglages{settings.mode === 'flash' ? ', V pour revoir la note' : ''}).{' '}
         {midiStatus === 'ok' && '🎹 Clavier MIDI prêt : branchez-le à tout moment.'}
         {midiStatus === 'unsupported' && 'MIDI non pris en charge par ce navigateur : utilisez la souris ou le clavier d’ordinateur.'}
         {midiStatus === 'denied' && 'Accès MIDI refusé : utilisez la souris ou le clavier d’ordinateur.'}

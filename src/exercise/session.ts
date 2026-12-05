@@ -40,6 +40,8 @@ export interface SessionState {
   history: SessionNote[];
   /** Vitesse, flash ou nombre de notes changés en cours de séance : pas de record. */
   adjusted: boolean;
+  /** Mode flash : nombre de « Montre-moi la note » (chacun compte une erreur). */
+  hints: number;
 }
 
 export type SessionAction =
@@ -51,7 +53,9 @@ export type SessionAction =
   /** Recommencer : remplace la séance par une neuve (non démarrée). */
   | { type: 'reset'; fresh: SessionState }
   /** Réglages de confort changés en cours de séance (les autres clés sont ignorées). */
-  | { type: 'adjust'; patch: Partial<ReadingSettings> };
+  | { type: 'adjust'; patch: Partial<ReadingSettings> }
+  /** Mode flash : réafficher la note cible cachée (pénalité : une erreur). */
+  | { type: 'reveal'; now: number };
 
 /** Abscisse de sortie en mode défilant : en dessous, la note est manquée. */
 export const MISS_X = 72;
@@ -70,7 +74,7 @@ export function createSession(settings: ReadingSettings, rng: Rng, weights?: Map
   return {
     settings, notes: [], targetId: null, elapsedMs: 0, paused: false, started: false, finished: false,
     correct: 0, wrong: 0, missed: 0, lastFeedback: null,
-    rng, weights, lastTickAt: 0, viewWidth: DEFAULT_VIEW, spawned: 0, resolved: 0, distanceSinceSpawn: 0, history: [], adjusted: false,
+    rng, weights, lastTickAt: 0, viewWidth: DEFAULT_VIEW, spawned: 0, resolved: 0, distanceSinceSpawn: 0, history: [], adjusted: false, hints: 0,
   };
 }
 
@@ -149,6 +153,14 @@ export function sessionReducer(st: SessionState, a: SessionAction): SessionState
       return a.fresh;
     case 'adjust':
       return adjust(st, a.patch);
+    case 'reveal': {
+      if (!st.started || st.paused || st.finished || st.settings.mode !== 'flash') return st;
+      const s = advance(st, a.now);
+      const t = s.notes.find((n) => n.id === s.targetId);
+      if (!t || s.finished || t.shownUntil === undefined || s.elapsedMs <= t.shownUntil) return s;
+      const shown = { ...t, shownUntil: s.elapsedMs + s.settings.flashMs, errors: t.errors + 1 };
+      return { ...s, notes: s.notes.map((n) => (n.id === t.id ? shown : n)), wrong: s.wrong + 1, hints: s.hints + 1 };
+    }
     case 'start': {
       if (st.started) return st;
       return retarget(spawn({ ...st, started: true, lastTickAt: a.now, viewWidth: a.viewWidth ?? st.viewWidth }));
@@ -192,6 +204,8 @@ export function sessionReducer(st: SessionState, a: SessionAction): SessionState
 export interface SessionSummary {
   /** Réglages changés en cours de séance : ne peut pas être un record. */
   adjusted?: boolean;
+  /** Mode flash : nombre d'aides demandées. */
+  hints?: number;
   settingsKey: string;
   settings: ReadingSettings;
   date: number;
@@ -227,6 +241,7 @@ export function summarize(st: SessionState, now: number): SessionSummary {
     settingsKey: settingsKey(st.settings),
     settings: st.settings,
     adjusted: st.adjusted,
+    hints: st.hints,
     date: now,
     durationMs: st.elapsedMs,
     correct: st.correct,

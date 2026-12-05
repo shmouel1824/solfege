@@ -53,7 +53,7 @@ export function ReadingResults() {
           <div><span className="stat-label">Notes par minute</span><p className="big">{perMinute}</p></div>
           <div><span className="stat-label">Durée</span><p className="big">{secs(s.durationMs)}</p></div>
         </div>
-        <p className="muted">{s.correct} justes · {s.wrong} erreurs · {s.missed} manquées</p>
+        <p className="muted">{s.correct} justes · {s.wrong} erreurs · {s.missed} manquées{s.hints ? ` · dont ${s.hints} aide${s.hints > 1 ? 's' : ''} (👁)` : ''}</p>
       </div>
       {passed ? (
         <div className="card progress-card">

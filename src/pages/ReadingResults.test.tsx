@@ -71,3 +71,8 @@ it('séance ajustée : mention « pas de record »', () => {
   setup({ ...summary(20), adjusted: true });
   expect(screen.getByText(/réglages modifiés pendant la séance/i)).toBeInTheDocument();
 });
+
+it('affiche le nombre d’aides', () => {
+  setup({ ...summary(18), hints: 2 });
+  expect(screen.getByText(/2 aides/)).toBeInTheDocument();
+});

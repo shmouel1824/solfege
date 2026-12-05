@@ -8,8 +8,8 @@ import { seededRng } from '../exercise/testRng';
 vi.mock('../audio/piano', () => ({ playNote: vi.fn(), releaseNote: vi.fn(), unlockAudio: vi.fn(() => Promise.resolve()), loadPiano: vi.fn(() => Promise.resolve()), isPianoReady: () => true }));
 vi.mock('../storage/db', () => ({ saveSession: vi.fn(() => Promise.resolve({ isRecord: false })) }));
 
-function setup() {
-  const settings = { ...DEFAULT_SETTINGS, noteCount: 2, pianoOctaves: 0 };
+function setup(extra: Partial<typeof DEFAULT_SETTINGS> = {}) {
+  const settings = { ...DEFAULT_SETTINGS, noteCount: 2, pianoOctaves: 0, ...extra };
   const utils = render(
     <MemoryRouter initialEntries={[{ pathname: '/lecture/exercice', state: { settings } }]}>
       <Routes>
@@ -131,5 +131,43 @@ describe('réglages pendant la séance', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.keyDown(window, { code: 'KeyC', key: 'c' });
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('panneau : fermer sans le ✕', () => {
+  it('clic en dehors : ferme et la séance reprend', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: /⚙ réglages/i }));
+    fireEvent.pointerDown(screen.getByTestId('settings-backdrop'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('En pause', { selector: '.overlay-title' })).toBeNull();
+  });
+  it('Échap : ferme le panneau', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: /⚙ réglages/i }));
+    fireEvent.keyDown(window, { code: 'Escape', key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('En pause', { selector: '.overlay-title' })).toBeNull();
+  });
+});
+
+describe('« Montre-moi la note »', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['performance', 'requestAnimationFrame', 'cancelAnimationFrame', 'Date'] }));
+  afterEach(() => vi.useRealTimers());
+  const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+  it('absent tant que la note est visible, puis visible ; cliquer compte une erreur', () => {
+    setup({ mode: 'flash', flashMs: 300 });
+    expect(screen.queryByRole('button', { name: /montre-moi la note/i })).toBeNull();
+    wait(500);
+    fireEvent.click(screen.getByRole('button', { name: /montre-moi la note/i }));
+    expect(screen.getByText('Erreurs').nextSibling).toHaveTextContent('1');
+    expect(screen.getByText('Aides').nextSibling).toHaveTextContent('1');
+    expect(screen.queryByRole('button', { name: /montre-moi la note/i })).toBeNull();
+  });
+  it('touche V', () => {
+    setup({ mode: 'flash', flashMs: 300 });
+    wait(500);
+    fireEvent.keyDown(window, { code: 'KeyV', key: 'v' });
+    expect(screen.getByText('Aides').nextSibling).toHaveTextContent('1');
   });
 });
