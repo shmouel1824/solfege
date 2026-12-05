@@ -45,7 +45,9 @@ export type SessionAction =
   | { type: 'answer'; midi: number; now: number }
   | { type: 'tick'; now: number; viewWidth: number }
   | { type: 'pause'; now: number }
-  | { type: 'resume'; now: number };
+  | { type: 'resume'; now: number }
+  /** Recommencer : remplace la séance par une neuve (non démarrée). */
+  | { type: 'reset'; fresh: SessionState };
 
 /** Abscisse de sortie en mode défilant : en dessous, la note est manquée. */
 export const MISS_X = 72;
@@ -126,6 +128,8 @@ function advance(st: SessionState, now: number): SessionState {
 
 export function sessionReducer(st: SessionState, a: SessionAction): SessionState {
   switch (a.type) {
+    case 'reset':
+      return a.fresh;
     case 'start': {
       if (st.started) return st;
       return retarget(spawn({ ...st, started: true, lastTickAt: a.now, viewWidth: a.viewWidth ?? st.viewWidth }));

@@ -57,3 +57,25 @@ it('indique la correspondance du clavier d’ordinateur', () => {
   setup();
   expect(screen.getByText(/Clavier d’ordinateur : Q = Do/)).toBeInTheDocument();
 });
+
+describe('recommencer', () => {
+  it('remet les compteurs à zéro et réaffiche « Démarrer »', () => {
+    const { container } = setup();
+    fireEvent.pointerDown(key(container, targetMidi(container)), { pointerId: 1 });
+    fireEvent.pointerUp(key(container, targetMidi(container)), { pointerId: 1 });
+    expect(screen.getByText('1 / 2')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /recommencer/i }));
+    expect(screen.getByText('0 / 2')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /démarrer/i })).toBeInTheDocument();
+  });
+  it('touche R : recommence', () => {
+    setup();
+    fireEvent.keyDown(window, { code: 'KeyR', key: 'r' });
+    expect(screen.getByRole('button', { name: /démarrer/i })).toBeInTheDocument();
+  });
+  it('aussi depuis l’écran de pause', () => {
+    setup();
+    fireEvent.click(screen.getByRole('button', { name: /^pause$/i }));
+    expect(screen.getAllByRole('button', { name: /recommencer/i }).length).toBe(2);
+  });
+});

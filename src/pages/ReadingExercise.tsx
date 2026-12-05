@@ -92,6 +92,15 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
     return () => { cancelled = true; };
   }, [st.finished]);
 
+  const restart = () => {
+    dispatch({ type: 'reset', fresh: createSession(settings, rng, navState?.weights ? new Map(navState.weights) : undefined) });
+    setRange(initialRange(settings));
+    setMarks(new Map());
+    setPressed(new Set());
+  };
+  const restartRef = useRef(restart);
+  restartRef.current = restart;
+
   const begin = () => {
     unlockAudio();
     dispatch({ type: 'start', now: performance.now(), viewWidth: VIEW_W });
@@ -123,6 +132,8 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
       const s = stRef.current;
       if (e.code === 'Escape' && s.started && !s.finished) {
         dispatch({ type: s.paused ? 'resume' : 'pause', now: performance.now() });
+      } else if (e.code === 'KeyR' && !e.repeat && s.started && !s.finished) {
+        restartRef.current();
       } else if ((e.code === 'Enter' || e.code === 'Space') && !s.started) {
         e.preventDefault();
         begin();
@@ -166,6 +177,9 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
               {st.paused ? 'Reprendre' : 'Pause'}
             </button>
           )}
+          {st.started && !st.finished && (
+            <button className="btn" onClick={restart} title="Recommencer depuis le début (touche R)">↺ Recommencer</button>
+          )}
           <button className="btn" onClick={() => navigate('/lecture')}>Quitter</button>
         </div>
       </div>
@@ -182,7 +196,10 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
         {st.paused && (
           <div className="overlay">
             <p className="overlay-title">En pause</p>
-            <button className="btn btn-primary" onClick={() => dispatch({ type: 'resume', now: performance.now() })}>Reprendre</button>
+            <div className="overlay-actions">
+              <button className="btn btn-primary" onClick={() => dispatch({ type: 'resume', now: performance.now() })}>Reprendre</button>
+              <button className="btn" onClick={restart}>↺ Recommencer</button>
+            </div>
           </div>
         )}
       </div>
@@ -197,7 +214,7 @@ export function ReadingExercise({ rng = Math.random }: { rng?: Rng }) {
         onShift={settings.pianoOctaves > 0 ? shiftPiano : undefined}
       />
       <p className="midi-status muted small">
-        ⌨️ Clavier d’ordinateur : Q = Do{baseOctave} (← → pour changer d’octave).{' '}
+        ⌨️ Clavier d’ordinateur : Q = Do{baseOctave} (← → pour changer d’octave, R pour recommencer).{' '}
         {midiStatus === 'ok' && '🎹 Clavier MIDI prêt : branchez-le à tout moment.'}
         {midiStatus === 'unsupported' && 'MIDI non pris en charge par ce navigateur : utilisez la souris ou le clavier d’ordinateur.'}
         {midiStatus === 'denied' && 'Accès MIDI refusé : utilisez la souris ou le clavier d’ordinateur.'}
