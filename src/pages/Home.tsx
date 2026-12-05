@@ -38,6 +38,11 @@ export function Home() {
           <h2>Cours de théorie</h2>
           <p>La théorie du solfège, leçon par leçon, toujours reliée au piano.</p>
         </Link>
+        <Link to="/aide" className="card feature-card">
+          <div className="icon" aria-hidden>📖</div>
+          <h2>Mode d’emploi</h2>
+          <p>Toutes les possibilités de l’application expliquées en détail.</p>
+        </Link>
       </div>
     </>
   );

@@ -1,0 +1,454 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+
+export interface AideSection {
+  id: string;
+  icone: string;
+  titre: string;
+  resume: string;
+  contenu: ReactNode;
+}
+
+const K = ({ children }: { children: ReactNode }) => <kbd>{children}</kbd>;
+const Astuce = ({ children }: { children: ReactNode }) => <p className="aide-astuce">💡 {children}</p>;
+const Attention = ({ children }: { children: ReactNode }) => <p className="aide-attention">⚠️ {children}</p>;
+
+export const SECTIONS: AideSection[] = [
+  {
+    id: 'premiers-pas',
+    icone: '🧭',
+    titre: 'Premiers pas',
+    resume: 'Ce que fait l’application, comment elle est organisée, et comment démarrer en trois minutes.',
+    contenu: (
+      <>
+        <h2>À quoi sert l’application</h2>
+        <p>
+          Solfège vous apprend à <strong>lire les notes</strong> sur la portée et à les retrouver sur le piano, sur toute l’étendue du clavier,
+          et vous enseigne la <strong>théorie musicale</strong> leçon par leçon. Tout est en français, avec les noms Do, Ré, Mi, Fa, Sol, La, Si.
+        </p>
+        <h2>Les rubriques</h2>
+        <p>Le menu en haut de chaque page donne accès à :</p>
+        <ul>
+          <li><strong>Accueil</strong> : la page d’entrée, avec des raccourcis vers les rubriques principales.</li>
+          <li><strong>Lecture de notes</strong> : l’exercice principal. Une note s’affiche, vous la jouez au piano le plus vite possible. Voir <Link to="/aide/reglages">Préparer un exercice</Link>.</li>
+          <li><strong>Cours</strong> : la théorie du solfège en leçons courtes, toujours pratiquées au piano. Voir <Link to="/aide/cours">Les cours de théorie</Link>.</li>
+          <li><strong>Statistiques</strong> : vos records, vos séances, la carte des notes ratées et la sauvegarde. Voir <Link to="/aide/statistiques">Statistiques et sauvegarde</Link>.</li>
+          <li><strong>Mode d’emploi</strong> : ce guide.</li>
+          <li><strong>À propos</strong> : la notation, les claviers acceptés et les crédits.</li>
+        </ul>
+        <h2>Démarrer en trois minutes</h2>
+        <ol>
+          <li>Ouvrez <strong>Lecture de notes</strong>.</li>
+          <li>Cliquez sur le niveau <strong>Niveau 1 · Premiers pas</strong> : sept notes, de Do3 à Sol3, en clé de sol.</li>
+          <li>Cliquez sur <strong>Commencer ▶</strong>, puis sur <strong>Démarrer ▶</strong> (ou appuyez sur <K>Entrée</K>).</li>
+          <li>Une note orange apparaît : jouez-la au piano affiché en bas, à la souris, au doigt ou au clavier.</li>
+          <li>À la fin, l’écran de résultats vous propose d’<strong>ajouter une note</strong> si vous avez atteint 90 %.</li>
+        </ol>
+        <h2>La notation des octaves</h2>
+        <p>
+          L’application suit la <strong>numérotation française</strong> : le Do central du piano s’appelle <strong>Do3</strong>
+          (il s’appelle C4 dans la notation anglo-saxonne). Le piano va de <strong>La-1</strong> (la touche la plus grave) à <strong>Do7</strong> (la plus aiguë).
+          Le chiffre change à chaque Do : Si2 est juste en dessous de Do3.
+        </p>
+        <h2>Le thème clair ou sombre</h2>
+        <p>
+          Le bouton <strong>Thème</strong>, en haut à droite, passe de <em>auto</em> (comme votre ordinateur) à <em>clair</em>, puis à <em>sombre</em>.
+          Le choix est retenu.
+        </p>
+        <h2>Où est enregistrée ma progression ?</h2>
+        <p>
+          Dans <strong>ce navigateur, sur cet appareil</strong> : rien n’est envoyé sur Internet. Si vous changez d’ordinateur ou videz les données du navigateur,
+          la progression ne suit pas. Pensez à l’<Link to="/aide/statistiques">exporter</Link> de temps en temps.
+        </p>
+        <Astuce>L’application peut s’installer comme une application (menu du navigateur → « Installer ») et fonctionne ensuite même sans connexion.</Astuce>
+      </>
+    ),
+  },
+  {
+    id: 'jouer',
+    icone: '🎹',
+    titre: 'Jouer les notes',
+    resume: 'Souris, écran tactile, clavier d’ordinateur ou clavier MIDI : les quatre façons de répondre.',
+    contenu: (
+      <>
+        <p>Partout où un piano est affiché, vous pouvez répondre de quatre façons, et les mélanger librement.</p>
+        <h2>1. À la souris</h2>
+        <p>Cliquez sur la touche. Le son du piano se fait entendre et la touche s’enfonce.</p>
+        <h2>2. Au doigt (tablette, téléphone)</h2>
+        <p>Touchez la touche. Vous pouvez poser plusieurs doigts à la fois (utile pour les accords des cours).</p>
+        <h2>3. Au clavier d’ordinateur</h2>
+        <p>Les touches sont reconnues par leur <strong>place</strong> sur le clavier. Sur un clavier français AZERTY :</p>
+        <table className="aide-table">
+          <thead><tr><th>Rangée</th><th>Touches</th><th>Notes jouées</th></tr></thead>
+          <tbody>
+            <tr><td>Touches blanches</td><td><K>Q</K> <K>S</K> <K>D</K> <K>F</K> <K>G</K> <K>H</K> <K>J</K> <K>K</K> <K>L</K> <K>M</K></td><td>Do Ré Mi Fa Sol La Si Do Ré Mi</td></tr>
+            <tr><td>Touches noires</td><td><K>Z</K> <K>E</K> · <K>T</K> <K>Y</K> <K>U</K> · <K>O</K> <K>P</K></td><td>Do♯ Ré♯ · Fa♯ Sol♯ La♯ · Do♯ Ré♯</td></tr>
+            <tr><td>Changer d’octave</td><td><K>←</K> <K>→</K></td><td>une octave plus bas / plus haut</td></tr>
+          </tbody>
+        </table>
+        <p>
+          La ligne d’aide sous le piano indique toujours quelle note joue la touche <K>Q</K> (par exemple « Q = Do3 »).
+          Pendant la lecture de notes, le clavier suit automatiquement le premier Do visible du piano affiché.
+        </p>
+        <h2>4. Avec un clavier MIDI</h2>
+        <p>
+          Branchez un clavier MIDI en USB : il est reconnu automatiquement dans <strong>Chrome, Edge et Firefox</strong>, même branché en cours d’exercice.
+          La ligne sous le piano indique « Clavier MIDI prêt ». <strong>Safari ne prend pas en charge le MIDI</strong> : utilisez alors un autre navigateur.
+        </p>
+        <h2>Ce que vous voyez sur le piano</h2>
+        <ul>
+          <li><span className="aide-pastille aide-pastille--ok" /> <strong>Vert</strong> : bonne réponse.</li>
+          <li><span className="aide-pastille aide-pastille--err" /> <strong>Rouge</strong> : mauvaise touche ; la bonne touche s’allume alors en <span className="aide-pastille aide-pastille--hint" /> <strong>jaune</strong> pour vous montrer où elle était.</li>
+          <li>Les flèches <strong>‹ ›</strong> de chaque côté du piano le décalent d’une octave.</li>
+        </ul>
+        <Astuce>Le son ne démarre qu’après votre premier clic ou votre première touche : c’est une règle des navigateurs, pas une panne.</Astuce>
+      </>
+    ),
+  },
+  {
+    id: 'reglages',
+    icone: '⚙️',
+    titre: 'Préparer un exercice',
+    resume: 'Tous les réglages de l’écran « Lecture de notes » : niveaux, notes, mode, piano.',
+    contenu: (
+      <>
+        <p>L’écran <strong>Lecture de notes</strong> prépare la séance. Tous vos choix sont <strong>retenus</strong> pour la fois suivante.</p>
+        <h2>Les niveaux prêts à l’emploi</h2>
+        <p>Un clic sur un niveau remplit les réglages des notes pour vous :</p>
+        <table className="aide-table">
+          <thead><tr><th>Niveau</th><th>Clé</th><th>Notes</th><th>Altérations</th></tr></thead>
+          <tbody>
+            <tr><td>1 · Premiers pas</td><td>Sol</td><td>Do3 à Sol3</td><td>Aucune</td></tr>
+            <tr><td>2 · Clé de sol</td><td>Sol</td><td>Do3 à La4</td><td>Aucune</td></tr>
+            <tr><td>3 · Clé de fa</td><td>Fa</td><td>Mi1 à Do3</td><td>Aucune</td></tr>
+            <tr><td>4 · Grand système</td><td>Sol + fa</td><td>Do1 à Do5</td><td>Dièses et bémols</td></tr>
+            <tr><td>5 · Virtuose</td><td>Sol + fa</td><td>Tout le piano (La-1 à Do7)</td><td>Avec Mi♯, Si♯, Fa♭, Do♭ — en mode défilant, vitesse 90</td></tr>
+          </tbody>
+        </table>
+        <h2>Le bloc « Notes »</h2>
+        <ul>
+          <li><strong>Clé</strong> : clé de sol, clé de fa, clé d’ut 3e ligne, clé d’ut 4e ligne, ou grand système (deux portées, sol et fa, comme au piano).</li>
+          <li><strong>De / À</strong> : la note la plus grave et la plus aiguë qui peuvent apparaître. Si « De » est au-dessus de « À », un message l’indique et le bouton Commencer reste grisé.</li>
+          <li><strong>Altérations</strong> :
+            <ul>
+              <li><em>Aucune</em> : seulement les touches blanches ;</li>
+              <li><em>Dièses et bémols</em> : les touches noires aussi, écrites avec ♯ ou ♭ ;</li>
+              <li><em>Avec Mi♯, Si♯, Fa♭, Do♭</em> : en plus, ces écritures plus rares d’une touche blanche ;</li>
+              <li><em>Avec doubles altérations</em> : en plus, les doubles dièses 𝄪 et doubles bémols 𝄫.</li>
+            </ul>
+          </li>
+          <li><strong>Octave exacte</strong> : cochée, il faut jouer la note à la bonne hauteur (le Do3 et non un autre Do). Décochée, le bon nom de note suffit, à n’importe quelle octave.</li>
+        </ul>
+        <h2>Le bloc « Exercice »</h2>
+        <ul>
+          <li><strong>Mode</strong> : statique, défilant ou flash. Chacun est expliqué en détail dans <Link to="/aide/modes">Les trois modes</Link>.</li>
+          <li><strong>Vitesse de défilement</strong> (mode défilant, de 20 à 200) et ses trois options : <em>Attendre ma note</em>, <em>Vitesse adaptative</em>, <em>Notes à venir en gris</em>.</li>
+          <li><strong>Durée d’affichage</strong> (mode flash, de 0,2 à 3 secondes) : combien de temps la note reste visible.</li>
+          <li><strong>Nombre de notes</strong> : de 5 à 200 par séance.</li>
+          <li><strong>Chronomètre</strong> : affiche le temps écoulé pendant la séance.</li>
+        </ul>
+        <h2>Le bloc « Piano »</h2>
+        <ul>
+          <li><strong>Largeur du piano</strong> : de 1 à 7 octaves, ou le clavier complet de 88 touches. Avec une largeur réduite, le piano se déplace tout seul pour montrer la note demandée.</li>
+          <li><strong>Afficher le nom des notes sur les touches</strong> : une aide pour débuter, à retirer dès que possible.</li>
+        </ul>
+        <h2>Les deux boutons de départ</h2>
+        <ul>
+          <li><strong>Commencer ▶</strong> : lance la séance avec ces réglages.</li>
+          <li><strong>🎯 Révision ciblée</strong> : même séance, mais les notes que vous ratez le plus souvent reviennent beaucoup plus souvent. Le bouton est grisé tant que vous n’avez aucune statistique sur les notes choisies.</li>
+        </ul>
+        <Astuce>Tous ces réglages peuvent aussi être changés pendant la séance, avec le bouton ⚙ Réglages (voir <Link to="/aide/seance">Pendant la séance</Link>).</Astuce>
+      </>
+    ),
+  },
+  {
+    id: 'modes',
+    icone: '🎼',
+    titre: 'Les trois modes',
+    resume: 'Statique, défilant et flash : comment chacun fonctionne, et à quoi il entraîne.',
+    contenu: (
+      <>
+        <h2>Statique — pour apprendre</h2>
+        <p>
+          Une seule note est affichée. Elle <strong>reste à l’écran jusqu’à ce que vous la jouiez</strong> : rien ne presse.
+          Une erreur est comptée, la bonne touche s’allume en jaune, et la même note attend toujours. Dès que vous la jouez juste, la suivante apparaît.
+        </p>
+        <p><em>Idéal pour</em> : découvrir de nouvelles notes, travailler la justesse sans stress.</p>
+
+        <h2>Défilant — pour lire en continu</h2>
+        <p>
+          Les notes arrivent par la droite et glissent vers la clé, comme sur un tapis roulant. La note à jouer est en <strong>orange</strong> ;
+          jouez-la avant qu’elle n’atteigne la clé, sinon elle est comptée <strong>manquée</strong> (en rouge).
+          Les notes jouées justes passent en <strong>vert</strong> et continuent leur chemin.
+        </p>
+        <p>
+          La <strong>vitesse</strong> règle le rythme : à la vitesse 90, une nouvelle note arrive environ toutes les 1,8 seconde, soit à peu près 34 notes par minute.
+          Ce rythme est <strong>fixe</strong> : si vous jouez moins vite que lui, les notes s’accumulent devant vous et donnent l’impression que tout s’emballe.
+          Trois options règlent ce problème :
+        </p>
+        <ul>
+          <li><strong>Attendre ma note</strong> : quand la note à jouer approche de la clé, le défilement ralentit puis s’arrête juste devant, et repart dès que vous la jouez. Plus aucune note n’est manquée.</li>
+          <li><strong>Vitesse adaptative</strong> : la vitesse choisie n’est que la vitesse de départ. Elle baisse quand vous vous trompez, ratez une note ou jouez tard, et remonte quand vous jouez tôt (entre la moitié et une fois et demie la vitesse de départ). Le bandeau affiche la vitesse du moment, par exemple « vitesse 90 → 72 ».</li>
+          <li><strong>Notes à venir en gris</strong> : les notes qui attendent leur tour sont pâles ; seules la note à jouer et les notes déjà jouées sont bien visibles.</li>
+        </ul>
+        <p><em>Idéal pour</em> : lire plusieurs notes à l’avance, comme sur une partition.</p>
+
+        <h2>Flash — pour lire vite</h2>
+        <p>
+          La note apparaît <strong>un court instant</strong> (la « durée d’affichage » choisie), puis disparaît. Vous devez la jouer de mémoire.
+          Si elle est passée trop vite, le bouton <strong>👁 Montre-moi la note</strong> (ou la touche <K>V</K>) la réaffiche pendant la même durée,
+          mais <strong>chaque aide compte une erreur</strong>. Le compteur « Aides » indique combien vous en avez demandé.
+        </p>
+        <p><em>Idéal pour</em> : reconnaître une note d’un seul coup d’œil.</p>
+        <Astuce>Une bonne progression : apprendre une zone en statique, la consolider en défilant avec « Attendre ma note », puis accélérer en flash.</Astuce>
+      </>
+    ),
+  },
+  {
+    id: 'seance',
+    icone: '▶️',
+    titre: 'Pendant la séance',
+    resume: 'Compteurs, pause, recommencer, réglages en cours de route et aides.',
+    contenu: (
+      <>
+        <h2>Ce qui est affiché</h2>
+        <ul>
+          <li><strong>Progression</strong> : notes terminées sur le total (par exemple 12 / 20), et la barre orange en dessous.</li>
+          <li><strong>Justes</strong> et <strong>Erreurs</strong> : les erreurs regroupent les mauvaises touches, les notes manquées (défilant) et les aides (flash).</li>
+          <li><strong>Aides</strong> (mode flash) et <strong>Temps</strong> (si le chronomètre est activé).</li>
+          <li><strong>Le bandeau</strong> sous les compteurs résume les réglages en cours, par exemple « Défilant · vitesse 90 · 20 notes · Do3–Sol3 · Clé de sol ».</li>
+        </ul>
+        <h2>Démarrer</h2>
+        <p>Rien ne bouge avant que vous cliquiez sur <strong>Démarrer ▶</strong> ou appuyiez sur <K>Entrée</K> (ou la barre d’espace).</p>
+        <h2>Pause</h2>
+        <p>
+          Le bouton <strong>Pause</strong> ou la touche <K>Échap</K> arrête le temps et le défilement ; <strong>Reprendre</strong>, <K>Échap</K> ou une touche du piano relance.
+          La séance se met aussi en pause toute seule si vous changez d’onglet.
+        </p>
+        <h2>Recommencer</h2>
+        <p>
+          <strong>↺ Recommencer</strong> (en haut, sur l’écran de pause, ou touche <K>R</K>) remet tout à zéro : progression, justes, erreurs.
+          Les réglages restent les mêmes, avec une nouvelle suite de notes, et le bouton Démarrer réapparaît pour vous laisser vous concentrer.
+          La séance abandonnée <strong>n’est pas enregistrée</strong> dans les statistiques.
+        </p>
+        <h2>Changer les réglages sans quitter</h2>
+        <p>
+          <strong>⚙ Réglages</strong> (ou la touche <K>C</K>) ouvre un panneau à droite et met la séance en pause.
+          Pour le fermer : le <strong>✕</strong>, un <strong>clic n’importe où en dehors</strong>, la touche <K>Échap</K> ou <K>C</K> ; la séance reprend.
+        </p>
+        <ul>
+          <li><strong>Pendant la séance</strong> — vitesse, options du défilant, durée du flash, nombre de notes, chronomètre, noms sur les touches, largeur du piano :
+            appliqués <strong>tout de suite</strong>, la séance continue avec ses compteurs. Le nombre de notes ne peut pas descendre sous les notes déjà apparues.</li>
+          <li><strong>Notes et mode</strong> — mode, clé, De/À, altérations, octave exacte : ils <strong>relancent la séance</strong> depuis le début.</li>
+        </ul>
+        <Attention>
+          Changer en cours de séance la vitesse, la durée du flash, le nombre de notes, « Attendre ma note » ou la vitesse adaptative rend la séance non comparable :
+          elle compte dans vos statistiques mais <strong>ne peut pas être un record</strong>. Le bandeau l’indique (« réglages modifiés : pas de record »).
+          Les changer avant d’avoir cliqué sur Démarrer ne pose aucun problème.
+        </Attention>
+        <h2>Quitter</h2>
+        <p><strong>Quitter</strong> revient à l’écran des réglages sans rien enregistrer.</p>
+        <p>La liste complète des touches est dans <Link to="/aide/raccourcis">Raccourcis clavier</Link>.</p>
+      </>
+    ),
+  },
+  {
+    id: 'resultats',
+    icone: '⭐',
+    titre: 'Résultats et progression',
+    resume: 'Lire l’écran de résultats, gagner des étoiles, et avancer note par note.',
+    contenu: (
+      <>
+        <h2>Les chiffres</h2>
+        <ul>
+          <li><strong>Précision</strong> : les notes justes divisées par toutes les tentatives (justes + erreurs + manquées).</li>
+          <li><strong>Temps de réaction moyen</strong> : le temps entre l’apparition de la note à jouer et votre bonne réponse.</li>
+          <li><strong>Notes par minute</strong> et <strong>Durée</strong> de la séance.</li>
+          <li>Le détail : justes, erreurs, manquées, et en mode flash le nombre d’aides demandées.</li>
+        </ul>
+        <h2>Les étoiles</h2>
+        <table className="aide-table">
+          <thead><tr><th>Précision</th><th>Étoiles</th><th>Message</th></tr></thead>
+          <tbody>
+            <tr><td>95 % et plus</td><td>★★★</td><td>Magnifique !</td></tr>
+            <tr><td>80 % et plus</td><td>★★</td><td>Très bien !</td></tr>
+            <tr><td>60 % et plus</td><td>★</td><td>Bon travail !</td></tr>
+            <tr><td>moins de 60 %</td><td>—</td><td>Continuez, ça vient !</td></tr>
+          </tbody>
+        </table>
+        <h2>Les records</h2>
+        <p>
+          Un record se mesure <strong>pour une configuration précise</strong> (mêmes clé, notes, altérations, mode, vitesse, nombre de notes…).
+          Une séance est un record si sa précision est la meilleure ; à précision égale, si elle est plus rapide. « 🏆 Nouveau record ! » s’affiche alors.
+        </p>
+        <h2>Notes à retravailler</h2>
+        <p>Les cinq notes sur lesquelles vous vous êtes le plus trompé pendant la séance.</p>
+        <h2>Avancer note par note</h2>
+        <p>À partir de <strong>90 % de précision</strong>, la carte « Et maintenant ? » propose :</p>
+        <ul>
+          <li><strong>Ajouter … ↑</strong> : la note juste au-dessus de votre zone (par exemple La3 si vous travaillez Do3–Sol3).</li>
+          <li><strong>Ajouter … ↓</strong> : la note juste en dessous (Si2 dans le même exemple).</li>
+          <li><strong>Rester sur cette zone</strong> : une nouvelle séance sur la même zone, où les deux dernières notes ajoutées et les notes ratées reviennent plus souvent.</li>
+        </ul>
+        <p>
+          La note ajoutée suit le réglage « Altérations » : sans altérations, on passe à la touche blanche suivante ; avec, au demi-ton suivant (Sol♯3, Si♭2…).
+          Une page <strong>Nouvelle note</strong> vous la présente d’abord : sa place sur la portée, sa touche, son son (🔊 Écouter). Dans l’exercice qui suit, elle revient trois fois plus souvent.
+          La nouvelle zone est <strong>retenue</strong> pour la prochaine fois. Au bout du piano, le bouton correspondant disparaît.
+        </p>
+        <p>Sous 90 %, un message vous encourage à atteindre ce seuil.</p>
+        <h2>Les deux boutons du bas</h2>
+        <ul>
+          <li><strong>Recommencer</strong> : la même séance, tout de suite.</li>
+          <li><strong>Modifier les réglages</strong> : retour à l’écran Lecture de notes.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
+    id: 'cours',
+    icone: '📚',
+    titre: 'Les cours de théorie',
+    resume: 'Les leçons, leurs écrans et exercices, les étoiles, et le test pour passer le niveau 1.',
+    contenu: (
+      <>
+        <h2>Le programme</h2>
+        <table className="aide-table">
+          <thead><tr><th>Niveau</th><th>Leçons</th></tr></thead>
+          <tbody>
+            <tr><td>1 · Les bases</td><td>1.1 La portée et les clés · 1.2 Nommer les notes · 1.3 Les octaves · 1.4 Figures de notes et de silences</td></tr>
+            <tr><td>2 · Altérations et rythme</td><td>2.1 Dièse, bémol, bécarre · 2.2 Tons et demi-tons · 2.3 Les mesures simples · 2.4 Point et liaison</td></tr>
+          </tbody>
+        </table>
+        <p>Suivez l’ordre conseillé ou choisissez librement une leçon : aucune n’est bloquée.</p>
+        <h2>Le déroulement d’une leçon</h2>
+        <ol>
+          <li><strong>Les écrans d’explication</strong>, un par idée, avec une portée, un piano, parfois un exemple à écouter. Passez de l’un à l’autre avec <strong>← Précédent</strong> / <strong>Suivant →</strong> (ou les flèches du clavier quand l’écran n’a pas de piano). L’application retient l’écran où vous vous êtes arrêté.</li>
+          <li><strong>Les petits défis</strong>, glissés entre les explications :
+            <ul>
+              <li>au piano : jouer <em>une</em> note, une <em>suite</em> de notes dans l’ordre, ou plusieurs notes <em>ensemble</em> (un accord) ;</li>
+              <li>ou une question à choix multiple, avec l’explication de la bonne réponse.</li>
+            </ul>
+          </li>
+          <li><strong>La série d’exercices</strong> : une dizaine de questions variées tirées au hasard sur la leçon. Elle donne le score et les étoiles.</li>
+        </ol>
+        <h2>Étoiles et état des leçons</h2>
+        <table className="aide-table">
+          <thead><tr><th>Score de la série</th><th>Étoiles</th></tr></thead>
+          <tbody>
+            <tr><td>90 % et plus</td><td>★★★</td></tr>
+            <tr><td>70 % et plus</td><td>★★</td></tr>
+            <tr><td>50 % et plus</td><td>★</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Chaque carte de leçon affiche son état : <strong>À faire</strong>, <strong>En cours</strong>, <strong>Terminée</strong> (série faite) ou <strong>Acquise</strong> (validée par le test d’entrée).
+          Le meilleur score et les étoiles ne baissent jamais : rejouer ne peut que les améliorer.
+        </p>
+        <h2>Rejouer et approfondir</h2>
+        <ul>
+          <li><strong>↻ Rejouer la série</strong> (sur la carte d’une leçon terminée, ou à la fin de la série) : une nouvelle série, sans repasser par les explications.</li>
+          <li><strong>En savoir plus</strong> : des anecdotes et un peu d’histoire de la musique liées à la leçon, avec leurs sources.</li>
+        </ul>
+        <h2>Le test d’entrée du niveau 1</h2>
+        <p>
+          Vous connaissez déjà les bases ? Le bouton <strong>Je connais déjà : passer le test</strong> propose 12 questions sur tout le niveau 1.
+          À <strong>80 %</strong> ou plus, les quatre leçons du niveau 1 passent en « Acquise » et vous pouvez commencer le niveau 2.
+          Sinon, l’écran indique les leçons à revoir.
+        </p>
+      </>
+    ),
+  },
+  {
+    id: 'statistiques',
+    icone: '📈',
+    titre: 'Statistiques et sauvegarde',
+    resume: 'La carte des erreurs, les records, l’historique, la révision ciblée, et comment ne rien perdre.',
+    contenu: (
+      <>
+        <p>La page <strong>Statistiques</strong> rassemble tout ce que vos séances de lecture de notes ont enregistré.</p>
+        <h2>Carte des erreurs</h2>
+        <p>
+          Un piano complet dont les touches se colorent en <strong>rouge</strong> selon la fréquence de vos erreurs sur chaque note :
+          plus la touche est rouge, plus la note est souvent ratée. En dessous, la liste « À retravailler » donne ces notes avec leur taux d’erreur.
+        </p>
+        <h2>Records</h2>
+        <p>Votre meilleure séance pour chaque configuration, avec sa précision et son temps de réaction moyen.</p>
+        <h2>Séances récentes</h2>
+        <p>Les 30 dernières séances : date, réglages, précision et temps de réaction.</p>
+        <h2>Comment marche la révision ciblée</h2>
+        <p>
+          Chaque note reçoit un poids selon votre taux d’erreur sur elle : une note jamais ratée garde le poids 1 ; une note toujours ratée monte jusqu’à 10,
+          et revient donc jusqu’à dix fois plus souvent. Le bouton <strong>🎯 Révision ciblée</strong> de l’écran Lecture de notes utilise ces poids.
+        </p>
+        <h2>Sauvegarder et transférer sa progression</h2>
+        <ul>
+          <li><strong>⬇ Exporter ma progression</strong> : télécharge un fichier avec toutes vos séances, statistiques et leçons.</li>
+          <li><strong>⬆ Importer une progression</strong> : recharge un tel fichier, par exemple sur un autre ordinateur ou après avoir vidé le navigateur.</li>
+        </ul>
+        <Attention>La progression vit dans le navigateur. Vider ses données ou changer d’appareil la fait disparaître : exportez-la régulièrement.</Attention>
+      </>
+    ),
+  },
+  {
+    id: 'raccourcis',
+    icone: '⌨️',
+    titre: 'Raccourcis clavier',
+    resume: 'Toutes les touches utiles, en un coup d’œil.',
+    contenu: (
+      <>
+        <h2>Partout où il y a un piano</h2>
+        <table className="aide-table">
+          <tbody>
+            <tr><td><K>Q</K> à <K>M</K></td><td>Touches blanches (Do, Ré, Mi…)</td></tr>
+            <tr><td><K>Z</K> <K>E</K> <K>T</K> <K>Y</K> <K>U</K> <K>O</K> <K>P</K></td><td>Touches noires</td></tr>
+            <tr><td><K>←</K> <K>→</K></td><td>Octave plus bas / plus haut</td></tr>
+          </tbody>
+        </table>
+        <h2>Pendant une séance de lecture de notes</h2>
+        <table className="aide-table">
+          <tbody>
+            <tr><td><K>Entrée</K> ou <K>Espace</K></td><td>Démarrer</td></tr>
+            <tr><td><K>Échap</K></td><td>Pause / reprendre (ou fermer le panneau de réglages s’il est ouvert)</td></tr>
+            <tr><td><K>R</K></td><td>Recommencer la séance depuis le début</td></tr>
+            <tr><td><K>C</K></td><td>Ouvrir / fermer le panneau de réglages</td></tr>
+            <tr><td><K>V</K></td><td>Mode flash : revoir la note (+1 erreur)</td></tr>
+          </tbody>
+        </table>
+        <h2>Dans une leçon</h2>
+        <table className="aide-table">
+          <tbody>
+            <tr><td><K>←</K> <K>→</K></td><td>Écran précédent / suivant (sur les écrans sans piano)</td></tr>
+          </tbody>
+        </table>
+        <Astuce>Les raccourcis R, C et V ne jouent aucune note : ils ne gênent pas le jeu au clavier.</Astuce>
+      </>
+    ),
+  },
+  {
+    id: 'questions',
+    icone: '❓',
+    titre: 'Questions fréquentes',
+    resume: 'Les petits soucis courants et leur solution.',
+    contenu: (
+      <>
+        <h2>En mode défilant, les notes s’accumulent et tout semble s’emballer</h2>
+        <p>
+          Le défilement garde un rythme fixe : si vous jouez moins vite que lui, les notes s’empilent. Baissez la vitesse, ou cochez
+          <strong> Attendre ma note</strong> ou <strong>Vitesse adaptative</strong> (voir <Link to="/aide/modes">Les trois modes</Link>).
+        </p>
+        <h2>Je n’entends aucun son</h2>
+        <p>Le son démarre après votre premier clic ou votre première touche. Vérifiez aussi le volume de l’appareil et que l’onglet n’est pas mis en sourdine.</p>
+        <h2>Mon clavier MIDI n’est pas reconnu</h2>
+        <p>Utilisez Chrome, Edge ou Firefox (Safari ne gère pas le MIDI), branchez le clavier, et acceptez la demande d’accès MIDI si le navigateur la pose.</p>
+        <h2>Les touches de mon clavier ne jouent pas la note attendue</h2>
+        <p>Regardez la ligne sous le piano : « Q = Do3 » indique l’octave du clavier. Changez-la avec <K>←</K> <K>→</K>. Si une case de réglage est sélectionnée, cliquez d’abord sur la portée.</p>
+        <h2>Une nouvelle fonction n’apparaît pas</h2>
+        <p>L’application se met à jour toute seule, mais garde parfois l’ancienne version au premier chargement : rechargez la page une ou deux fois.</p>
+        <h2>Ma progression a disparu</h2>
+        <p>Elle est enregistrée dans le navigateur : un autre navigateur, une navigation privée ou un nettoyage des données ne la retrouvent pas. Si vous l’avez exportée, importez le fichier depuis la page Statistiques.</p>
+        <h2>Pourquoi le Do central s’appelle-t-il Do3 ?</h2>
+        <p>C’est la numérotation française des octaves. En notation anglo-saxonne, la même note s’appelle C4.</p>
+      </>
+    ),
+  },
+];

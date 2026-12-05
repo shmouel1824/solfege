@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ACCIDENTAL_LABELS, MODE_LABELS, PRESETS, validateSettings,
   type Accidentals, type Mode, type ReadingSettings,
@@ -38,7 +38,7 @@ export function ReadingSetup() {
     <div className="setup">
       <header className="page-head">
         <h1>Lecture de notes</h1>
-        <p className="muted">Une note s’affiche sur la portée : jouez-la au piano le plus vite possible.</p>
+        <p className="muted">Une note s’affiche sur la portée : jouez-la au piano le plus vite possible. <Link to="/aide/reglages">Tous les réglages expliqués →</Link></p>
       </header>
 
       <section aria-labelledby="presets-title">
