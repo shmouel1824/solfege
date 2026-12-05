@@ -9,6 +9,7 @@ import { About } from './pages/About';
 import { ReadingSetup } from './pages/ReadingSetup';
 import { ReadingExercise } from './pages/ReadingExercise';
 import { ReadingResults } from './pages/ReadingResults';
+import { NewNote } from './pages/NewNote';
 import { Stats } from './pages/Stats';
 import { Courses } from './pages/Courses';
 import { Lesson } from './pages/Lesson';
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/lecture" element={<ReadingSetup />} />
           <Route path="/lecture/exercice" element={<ReadingExercise />} />
           <Route path="/lecture/resultats" element={<ReadingResults />} />
+          <Route path="/lecture/nouvelle-note" element={<NewNote />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/cours" element={<Courses />} />
           <Route path="/cours/test-niveau-1" element={<PlacementTest />} />
