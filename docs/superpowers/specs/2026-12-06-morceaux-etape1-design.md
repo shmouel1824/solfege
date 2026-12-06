@@ -43,7 +43,7 @@ La liste exacte peut bouger d'un morceau si une vérification échoue (droits, s
 **Page d'un morceau** :
 - en-tête : titre, compositeur, époque, une phrase de présentation ;
 - choix **Clé de sol** / **Sol + fa** (retenu pour les autres morceaux) ;
-- **la partition** sur plusieurs lignes (environ 4 mesures par ligne), avec signature rythmique, barres de mesure, liaisons ;
+- **la partition** sur plusieurs lignes (environ 4 mesures par ligne), avec signature rythmique, barres de mesure, liaisons. Demande de Sirius : **claire, assez grande, et qui défile si besoin** — les lignes occupent toute la largeur de la page avec des notes bien espacées ; si le morceau dépasse l'écran, on fait défiler la page, et **pendant l'écoute la page suit automatiquement la ligne jouée** ;
 - **🔊 Écouter** / **⏹ Arrêter**, avec un curseur de **tempo** (de 50 % à 120 %) ; pendant l'écoute, la note jouée **s'allume** sur la partition (en sol + fa, les deux mains sonnent ensemble) ;
 - **la vidéo** : un lien « Écouter sur YouTube », et un bouton qui affiche la vidéo dans la page (chargée seulement sur demande) ;
 - la source de la mélodie et la mention « accompagnement simplifié » le cas échéant.
