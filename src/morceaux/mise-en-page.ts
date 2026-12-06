@@ -46,10 +46,29 @@ export function mesuresParLigne(m: Morceau): number {
   return m.chiffrage === '3/8' || m.chiffrage === '6/8' ? 3 : 4;
 }
 
-export function miseEnPage(m: Morceau, version: Version, parLigne = mesuresParLigne(m)): Partition {
-  const voix: Voix[] = [{ nom: 'd', clef: 'sol', ev: parseVoix(m.mainDroite, m.chiffrage, m.levee) }];
-  if (version === 'sol-fa') voix.push({ nom: 'g', clef: 'fa', ev: parseVoix(m.mainGauche, m.chiffrage, m.levee) });
-  const nbMesures = Math.max(...voix.map((v) => v.ev[v.ev.length - 1].mesure + 1));
+export interface Options {
+  /** Décalage d'octave : -1, 0 ou +1. */
+  octave?: number;
+  /** Extrait : seulement les N premières notes de la main droite (et la main gauche jusque-là). */
+  maxNotes?: number;
+  parLigne?: number;
+}
+
+export function miseEnPage(m: Morceau, version: Version, opts: Options = {}): Partition {
+  const parLigne = opts.parLigne ?? mesuresParLigne(m);
+  const decale = (ev: Evenement[]) => (opts.octave
+    ? ev.map((e) => ({ ...e, notes: e.notes.map((p) => ({ ...p, octave: p.octave + opts.octave! })) }))
+    : ev);
+  const voix: Voix[] = [{ nom: 'd', clef: 'sol', ev: decale(parseVoix(m.mainDroite, m.chiffrage, m.levee)) }];
+  if (version === 'sol-fa') voix.push({ nom: 'g', clef: 'fa', ev: decale(parseVoix(m.mainGauche, m.chiffrage, m.levee)) });
+  let limite = Infinity;
+  if (opts.maxNotes) {
+    const suivante = voix[0].ev.filter((e) => e.notes.length > 0)[opts.maxNotes];
+    if (suivante) limite = suivante.temps;
+    for (const v of voix) v.ev = v.ev.filter((e) => e.temps < limite);
+  }
+  const pleines = voix.filter((v) => v.ev.length > 0);
+  const nbMesures = Math.max(...pleines.map((v) => v.ev[v.ev.length - 1].mesure + 1));
   const layout: StaffLayout = version === 'sol-fa' ? 'grand' : 'sol';
 
   const allMidis = voix.flatMap((v) => v.ev.flatMap((e) => e.notes.map(pitchToMidi)));
@@ -119,6 +138,6 @@ export function miseEnPage(m: Morceau, version: Version, parLigne = mesuresParLi
     });
   }
   moments.sort((a, b) => a.temps - b.temps);
-  const total = Math.max(...voix.map((v) => { const l = v.ev[v.ev.length - 1]; return l.temps + beats(l.duree); }));
+  const total = Math.min(limite, Math.max(...pleines.map((v) => { const l = v.ev[v.ev.length - 1]; return l.temps + beats(l.duree); })));
   return { lignes, moments, total };
 }

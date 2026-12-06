@@ -50,3 +50,25 @@ it('numéros de mesure : à partir de 1, ou de 0 quand le morceau commence par u
   expect(miseEnPage(morceauParId('menuet-en-sol')!, 'sol').lignes.map((l) => l.premiereMesure)).toEqual([1, 5, 9, 13]);
   expect(miseEnPage(morceauParId('lettre-a-elise')!, 'sol').lignes.map((l) => l.premiereMesure)).toEqual([0, 3, 6]);
 });
+
+describe('adapter le morceau', () => {
+  it('octave : tout le morceau monte ou descend de 12 demi-tons', () => {
+    const base = miseEnPage(morceauParId('au-clair-de-la-lune')!, 'sol-fa');
+    const haut = miseEnPage(morceauParId('au-clair-de-la-lune')!, 'sol-fa', { octave: 1 });
+    expect(haut.moments.map((m) => m.midis)).toEqual(base.moments.map((m) => m.midis.map((x) => x + 12)));
+    const bas = miseEnPage(morceauParId('au-clair-de-la-lune')!, 'sol', { octave: -1 });
+    expect(bas.moments[0].midis).toEqual([48]);
+  });
+  it('extrait : les N premières notes de la main droite, et la main gauche jusque-là', () => {
+    const p = miseEnPage(morceauParId('au-clair-de-la-lune')!, 'sol-fa', { maxNotes: 8 });
+    const droite = p.moments.filter((m) => m.ids[0].startsWith('d-'));
+    expect(droite).toHaveLength(8);
+    expect(Math.max(...p.moments.map((m) => m.temps))).toBeLessThan(10); // la 9e note (Ré, mesure 3) commence au temps 10
+    expect(p.lignes).toHaveLength(1);
+    expect(p.total).toBe(10);
+  });
+  it('extrait plus long que le morceau : le morceau entier', () => {
+    const tout = miseEnPage(morceauParId('frere-jacques')!, 'sol');
+    expect(miseEnPage(morceauParId('frere-jacques')!, 'sol', { maxNotes: 500 }).moments).toHaveLength(tout.moments.length);
+  });
+});
