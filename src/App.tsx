@@ -20,6 +20,7 @@ import { Morceaux } from './pages/Morceaux';
 import { Morceau } from './pages/Morceau';
 import { Generateur } from './pages/Generateur';
 import { ImportMidi } from './pages/ImportMidi';
+import { QueJouer } from './pages/QueJouer';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -49,6 +50,7 @@ export default function App() {
           <Route path="/morceaux" element={<Morceaux />} />
           <Route path="/morceaux/exercice" element={<Generateur />} />
           <Route path="/morceaux/importer" element={<ImportMidi />} />
+          <Route path="/morceaux/que-jouer" element={<QueJouer />} />
           <Route path="/morceaux/:id" element={<Morceau />} />
           <Route path="/aide" element={<AideIndex />} />
           <Route path="/aide/:section" element={<AidePage />} />

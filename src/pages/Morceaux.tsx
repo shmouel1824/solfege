@@ -93,6 +93,10 @@ export function Morceaux() {
           sur la page d’un morceau, vous pourrez encore le déplacer d’une octave ou n’en jouer qu’un extrait.
         </p>
       </section>
+      <Link to="/morceaux/que-jouer" className="card morceau-card generateur-carte">
+        <h3>🧭 Que jouer ?</h3>
+        <p className="muted">Dites où vous en êtes : des morceaux à votre portée (dans la réserve, ou à chercher en MIDI gratuit) et un petit défi.</p>
+      </Link>
       <Link to="/morceaux/exercice" className="card morceau-card generateur-carte">
         <h3>🎲 Mélodies d’exercice</h3>
         <p className="muted">Des mélodies inventées à volonté d’après vos réglages (tonalité, zone, rythmes, intervalles), à écouter, jouer et garder.</p>

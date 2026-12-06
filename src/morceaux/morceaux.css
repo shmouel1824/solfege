@@ -63,3 +63,10 @@
 .garder input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--surface-2); font: inherit; min-width: 260px; }
 .generateur-carte { margin: 14px 0; border: 2px dashed var(--accent-soft); }
 .generateur-reglages .muted.small { width: 100%; margin: 0; }
+.suggestion { display: flex; flex-direction: column; gap: 6px; }
+.suggestion .btn { align-self: flex-start; }
+.liens-midi { display: flex; flex-wrap: wrap; gap: 6px; }
+.liens-midi .btn { padding: 6px 12px; font-size: .9rem; }
+.protege { color: var(--muted); border-left: 3px solid var(--hint); padding-left: 8px; }
+.genres { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; width: 100%; }
+.sites-midi ul { margin: 6px 0; }

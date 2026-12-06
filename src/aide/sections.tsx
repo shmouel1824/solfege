@@ -437,6 +437,19 @@ export const SECTIONS: AideSection[] = [
           en rythme la part des notes à l’heure, la durée et les notes à retravailler. Les notes restent colorées sur la partition pour voir où étaient les fautes.
           Le meilleur résultat est retenu pour chaque morceau, chaque version, chaque suivi et chaque main ; il fait partie de l’export de la progression.
         </p>
+        <h2>🧭 Que jouer ?</h2>
+        <p>
+          La carte <strong>Que jouer ?</strong> propose des morceaux selon votre niveau : <strong>les notes que vous lisez</strong> (reprises de votre Lecture de notes),
+          <strong> les rythmes que vous connaissez</strong>, <strong>une main ou deux</strong>, et les <strong>genres</strong> qui vous plaisent (classique, traditionnel,
+          chansons enfantines, chants israéliens, chanson, musiques de film, jazz et ragtime — aucun coché = tous). Votre niveau estimé est le plus faible entre vos rythmes et l’étendue de votre zone.
+        </p>
+        <ul>
+          <li><strong>✅ À votre portée</strong>, puis <strong>🚀 Un petit défi</strong> (un niveau au-dessus). Les morceaux de votre réserve viennent en premier.</li>
+          <li>Dans la réserve (ou dans « Ma réserve » sous le même titre) : <strong>▶ Jouer maintenant</strong>.</li>
+          <li>Libre de droits mais pas encore dans la réserve : trois boutons <strong>🔎</strong> cherchent son MIDI sur <strong>Mutopia Project</strong>, <strong>piano-midi.de</strong> et <strong>Kunst der Fuge</strong> (sites gratuits ; Kunst der Fuge limite à 5 fichiers par jour). Téléchargez le fichier puis importez-le. Vous pouvez aussi demander à Claude de l’ajouter à la réserve.</li>
+          <li>Œuvre protégée (chanson, film…) : il n’existe pas de MIDI gratuit fiable. Achetez le fichier ou la partition, puis importez-le.</li>
+        </ul>
+        <p>Pour les morceaux hors réserve, la difficulté et l’étendue indiquées sont des <strong>estimations</strong> (celles des arrangements faciles courants).</p>
         <h2>🎲 Mélodies d’exercice</h2>
         <p>
           La carte <strong>Mélodies d’exercice</strong>, en haut de la liste, invente des mélodies à volonté — sans IA, avec des règles de musique simples :
