@@ -9,7 +9,7 @@ import { miseEnPage, LARGEUR_LIGNE } from '../morceaux/mise-en-page';
 import { creerJeu, jeuReducer, momentDe, resultat, type Jeu, type Mains, type ModeJeu, type Resultat } from '../morceaux/jeu';
 import { cleResultat, enregistrerResultat } from '../morceaux/progression';
 import type { Morceau as MorceauT, Version } from '../morceaux/types';
-import { persoParId, retirer } from '../morceaux/maReserve';
+import { lierVideo, persoParId, retirer } from '../morceaux/maReserve';
 import { LIBELLES, REGLES_FACILE, REGLES_TRES_FACILE, simplifier, type Regles } from '../morceaux/simplifier';
 import { loadSettings } from '../storage/settingsStore';
 import { useNavigate } from 'react-router-dom';
@@ -44,6 +44,7 @@ const pct = (x: number) => `${Math.round(x * 100)} %`;
 /** Page d'un morceau de la réserve ou de « Ma réserve ». */
 export function Morceau() {
   const { id } = useParams();
+  const [, relire] = useState(0);
   const m = id ? morceauParId(id) ?? persoParId(id) : undefined;
   if (!m) {
     return (
@@ -53,7 +54,41 @@ export function Morceau() {
       </div>
     );
   }
-  return <MorceauVue key={m.id} m={m} actions={m.id.startsWith('perso-') ? <Retirer id={m.id} /> : undefined} />;
+  return <MorceauVue key={m.id} m={m} actions={m.id.startsWith('perso-')
+    ? <div className="perso-actions"><LierVideo m={m} onChange={() => relire((n) => n + 1)} /><Retirer id={m.id} /></div>
+    : undefined} />;
+}
+
+/** Coller le lien d'une vidéo YouTube pour un morceau de « Ma réserve ». */
+function LierVideo({ m, onChange }: { m: MorceauT; onChange: () => void }) {
+  const [ouvert, setOuvert] = useState(false);
+  const [lien, setLien] = useState('');
+  const [erreur, setErreur] = useState(false);
+  if (!ouvert) {
+    return (
+      <span className="lier-video">
+        <button className="btn" onClick={() => { setOuvert(true); setErreur(false); setLien(''); }}>
+          📌 {m.youtube ? 'Changer la vidéo' : 'Lier une vidéo'}
+        </button>
+        {m.youtube && <button className="btn" onClick={() => { lierVideo(m.id, null); onChange(); }}>Retirer la vidéo</button>}
+      </span>
+    );
+  }
+  const enregistrer = () => {
+    if (lierVideo(m.id, lien)) { setOuvert(false); onChange(); } else setErreur(true);
+  };
+  return (
+    <form className="lier-video" onSubmit={(e) => { e.preventDefault(); enregistrer(); }}>
+      <label>
+        Lien de la vidéo YouTube
+        <input type="text" inputMode="url" placeholder="https://www.youtube.com/watch?v=…" value={lien} autoFocus
+          onChange={(e) => { setLien(e.target.value); setErreur(false); }} />
+      </label>
+      <button className="btn primary" type="submit">Enregistrer</button>
+      <button className="btn" type="button" onClick={() => setOuvert(false)}>Annuler</button>
+      {erreur && <p className="erreur">Ce n’est pas un lien YouTube reconnu. Copiez l’adresse de la vidéo (bouton « Partager » sur YouTube).</p>}
+    </form>
+  );
 }
 
 function Retirer({ id }: { id: string }) {
@@ -249,9 +284,11 @@ export function MorceauVue({ m: original, actions, retour = true }: { m: Morceau
     setReglages(r);
     ecrire(CLE_JEU, r);
   };
+  // Morceau importé sans recherche prévue : on cherche d'après son titre. Une mélodie d'exercice est inventée : rien à chercher.
+  const recherche = m.rechercheYoutube || (original.id.includes('exercice-') ? '' : `${original.titre} piano`);
   const lienYoutube = m.youtube
     ? `https://www.youtube.com/watch?v=${m.youtube.id}`
-    : `https://www.youtube.com/results?search_query=${encodeURIComponent(m.rechercheYoutube)}`;
+    : `https://www.youtube.com/results?search_query=${encodeURIComponent(recherche)}`;
 
   const etatNote = (n: StaffNote): StaffNote => {
     if (actives.has(n.id)) return { ...n, state: 'target' };
@@ -325,7 +362,7 @@ export function MorceauVue({ m: original, actions, retour = true }: { m: Morceau
           <button className={`btn${jeuOuvert ? '' : ' btn-primary'}`} onClick={() => { if (jeuOuvert) toutArreter(); setJeuOuvert((o) => !o); }} aria-expanded={jeuOuvert}>
             {jeuOuvert ? '✕ Fermer le piano' : '🎹 Jouer'}
           </button>
-          {(m.youtube || m.rechercheYoutube) && <a className="btn" href={lienYoutube} target="_blank" rel="noopener noreferrer">▶ {m.youtube ? 'Voir sur YouTube' : 'Chercher sur YouTube'}</a>}
+          {(m.youtube || recherche) && <a className="btn" href={lienYoutube} target="_blank" rel="noopener noreferrer">▶ {m.youtube ? 'Voir sur YouTube' : 'Chercher sur YouTube'}</a>}
           {m.youtube && <button className="btn" onClick={() => setVideo((v) => !v)}>{video ? 'Masquer la vidéo' : 'Afficher la vidéo ici'}</button>}
         </div>
 

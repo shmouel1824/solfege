@@ -482,6 +482,12 @@ export const SECTIONS: AideSection[] = [
           de la liste, avec ses étoiles, et suit les mêmes filtres. Sur sa page, <strong>🗑 Retirer de ma réserve</strong> la supprime (après confirmation).
           Ma réserve est enregistrée dans le navigateur et fait partie de l’export de la progression : envoyez ce fichier à Claude pour faire entrer une mélodie dans la réserve officielle.
         </p>
+        <p>
+          <strong>Une vidéo d’exemple :</strong> un morceau importé a un bouton <strong>▶ Chercher sur YouTube</strong> (recherche d’après son titre).
+          Quand vous avez trouvé la bonne interprétation, copiez son adresse (bouton « Partager » de YouTube), puis sur la page du morceau cliquez sur
+          <strong>📌 Lier une vidéo</strong> et collez-la : le bouton devient <strong>▶ Voir sur YouTube</strong> et vous pouvez <strong>Afficher la vidéo ici</strong>,
+          sous la partition. La vidéo se change ou se retire à tout moment. Une mélodie d’exercice étant inventée, elle n’a pas de recherche, mais vous pouvez aussi lui lier une vidéo.
+        </p>
         <h2>📥 Importer un fichier MIDI</h2>
         <p>
           Pour travailler <strong>vos propres morceaux</strong>, à partir d’un fichier MIDI (.mid) qui vous appartient : la carte <strong>Importer un fichier MIDI</strong>

@@ -157,3 +157,40 @@ describe('version facile', () => {
     expect(Object.keys(JSON.parse(localStorage.getItem('solfege.morceaux.resultats')!))[0]).toMatch(/^au-clair-de-la-lune~facile-/);
   });
 });
+
+describe('vidéo YouTube dans Ma réserve', () => {
+  const garderImport = () => {
+    const m = { ...RESERVE[0], id: 'perso-import-abc', titre: 'Mon morceau', rechercheYoutube: '' };
+    localStorage.setItem('solfege.morceaux.perso', JSON.stringify([m]));
+    return m;
+  };
+  it('un morceau importé a un lien de recherche YouTube d’après son titre', () => {
+    garderImport();
+    at('/morceaux/perso-import-abc');
+    expect(screen.getByRole('link', { name: /chercher sur youtube/i }).getAttribute('href')).toContain(encodeURIComponent('Mon morceau piano'));
+  });
+  it('coller le lien d’une vidéo : elle devient la vidéo du morceau', () => {
+    garderImport();
+    at('/morceaux/perso-import-abc');
+    fireEvent.click(screen.getByRole('button', { name: /lier une vidéo/i }));
+    fireEvent.change(screen.getByLabelText(/lien de la vidéo/i), { target: { value: 'https://youtu.be/dQw4w9WgXcQ' } });
+    fireEvent.click(screen.getByRole('button', { name: /^enregistrer$/i }));
+    expect(screen.getByRole('link', { name: /voir sur youtube/i }).getAttribute('href')).toBe('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    fireEvent.click(screen.getByRole('button', { name: /afficher la vidéo ici/i }));
+    expect(document.querySelector('iframe')!.getAttribute('src')).toContain('dQw4w9WgXcQ');
+  });
+  it('lien invalide : message, rien n’est changé', () => {
+    garderImport();
+    at('/morceaux/perso-import-abc');
+    fireEvent.click(screen.getByRole('button', { name: /lier une vidéo/i }));
+    fireEvent.change(screen.getByLabelText(/lien de la vidéo/i), { target: { value: 'bonjour' } });
+    fireEvent.click(screen.getByRole('button', { name: /^enregistrer$/i }));
+    expect(screen.getByText(/ce n’est pas un lien youtube/i)).toBeInTheDocument();
+  });
+  it('une mélodie d’exercice gardée : pas de recherche (elle est inventée), mais on peut lier une vidéo', () => {
+    localStorage.setItem('solfege.morceaux.perso', JSON.stringify([{ ...RESERVE[0], id: 'perso-exercice-7', titre: 'Exo', rechercheYoutube: '' }]));
+    at('/morceaux/perso-exercice-7');
+    expect(screen.queryByRole('link', { name: /chercher sur youtube/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /lier une vidéo/i })).toBeInTheDocument();
+  });
+});

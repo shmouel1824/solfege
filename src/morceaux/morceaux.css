@@ -76,3 +76,8 @@
 .facile-detail fieldset { border: 0; padding: 4px 0; margin: 0; }
 .facile-detail legend { font-weight: 600; font-size: .9rem; }
 .facile-detail fieldset:disabled { opacity: .5; }
+.perso-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 8px; }
+.lier-video { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.lier-video label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
+.lier-video input { min-width: 320px; padding: 6px 8px; }
+.lier-video .erreur { flex-basis: 100%; color: #b3261e; margin: 0; font-size: .9rem; }

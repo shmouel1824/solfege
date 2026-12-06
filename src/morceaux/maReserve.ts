@@ -42,3 +42,34 @@ export function persoParId(id: string): Morceau | undefined {
 export function importerMaReserve(v: unknown): void {
   if (Array.isArray(v) && v.every(valide)) ecrire(v);
 }
+
+/** Identifiant d'une vidéo YouTube (11 caractères) depuis un lien collé, ou null. */
+export function idYoutube(texte: string): string | null {
+  const t = texte.trim();
+  if (/^[\w-]{11}$/.test(t)) return t;
+  let u: URL;
+  try { u = new URL(t); } catch { return null; }
+  const hote = u.hostname.replace(/^(www|m|music)\./, '');
+  let id: string | null = null;
+  if (hote === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+  else if (hote === 'youtube.com' || hote === 'youtube-nocookie.com') {
+    id = u.searchParams.get('v') ?? u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/)?.[1] ?? null;
+  }
+  return id && /^[\w-]{11}$/.test(id) ? id : null;
+}
+
+/** Lie (ou retire, avec null) une vidéo YouTube à un morceau de « Ma réserve ». Renvoie false si le lien n'est pas reconnu. */
+export function lierVideo(id: string, lien: string | null): boolean {
+  const liste = lireMaReserve();
+  const m = liste.find((x) => x.id === id);
+  if (!m) return false;
+  if (lien === null) {
+    delete m.youtube;
+  } else {
+    const v = idYoutube(lien);
+    if (!v) return false;
+    m.youtube = { id: v, titre: m.titre };
+  }
+  ecrire(liste);
+  return true;
+}
