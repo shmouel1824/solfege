@@ -97,6 +97,10 @@ export function Morceaux() {
         <h3>🎲 Mélodies d’exercice</h3>
         <p className="muted">Des mélodies inventées à volonté d’après vos réglages (tonalité, zone, rythmes, intervalles), à écouter, jouer et garder.</p>
       </Link>
+      <Link to="/morceaux/importer" className="card morceau-card generateur-carte">
+        <h3>📥 Importer un fichier MIDI</h3>
+        <p className="muted">Vos propres morceaux, depuis un fichier .mid : lus dans votre navigateur, gardés dans « Ma réserve », jamais publiés.</p>
+      </Link>
       {miens.length > 0 && (
         <section className="level">
           <p className="eyebrow">Gardées par vous</p>

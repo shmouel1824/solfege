@@ -19,6 +19,7 @@ import { AideIndex, AidePage } from './pages/Aide';
 import { Morceaux } from './pages/Morceaux';
 import { Morceau } from './pages/Morceau';
 import { Generateur } from './pages/Generateur';
+import { ImportMidi } from './pages/ImportMidi';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="/cours/:id/en-savoir-plus" element={<SavoirPlus />} />
           <Route path="/morceaux" element={<Morceaux />} />
           <Route path="/morceaux/exercice" element={<Generateur />} />
+          <Route path="/morceaux/importer" element={<ImportMidi />} />
           <Route path="/morceaux/:id" element={<Morceau />} />
           <Route path="/aide" element={<AideIndex />} />
           <Route path="/aide/:section" element={<AidePage />} />

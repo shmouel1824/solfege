@@ -1,0 +1,90 @@
+import { Midi } from '@tonejs/midi';
+import { analyserMidi, convertirMidi, decomposer } from './importMidi';
+import { dureesMesures, parseVoix } from './notation';
+import { measureBeats } from '../theory/duration';
+import { pitchToMidi } from '../theory/pitch';
+
+const PPQ = 480;
+/** Fabrique un fichier MIDI : pistes de [midi, début en noires, durée en noires]. */
+function fichier(pistes: [number, number, number][][], o: { sig?: [number, number]; bpm?: number; noms?: string[] } = {}): Uint8Array {
+  const m = new Midi();
+  if (o.sig) m.header.timeSignatures.push({ ticks: 0, timeSignature: o.sig });
+  if (o.bpm) m.header.setTempo(o.bpm);
+  pistes.forEach((notes, i) => {
+    const t = m.addTrack();
+    t.name = o.noms?.[i] ?? `Piste ${i + 1}`;
+    for (const [midi, debut, duree] of notes) t.addNote({ midi, ticks: debut * PPQ, durationTicks: duree * PPQ });
+  });
+  return m.toArray();
+}
+const notes = (voix: string, ch: Parameters<typeof parseVoix>[1]) => parseVoix(voix, ch).filter((e) => e.notes.length).map((e) => e.notes.map(pitchToMidi));
+
+it('décompose une durée (en doubles croches) en figures liées', () => {
+  expect(decomposer(16)).toEqual(['r']);
+  expect(decomposer(12)).toEqual(['b.']);
+  expect(decomposer(10)).toEqual(['b', 'c']);
+  expect(decomposer(5)).toEqual(['n', 'dc']);
+  expect(decomposer(7)).toEqual(['n.', 'dc']);
+});
+
+it('analyse : pistes, tempo, mesure', () => {
+  const a = analyserMidi(fichier([[[60, 0, 1], [64, 1, 1]], [[48, 0, 2]]], { sig: [3, 4], bpm: 100, noms: ['Main droite', 'Main gauche'] }));
+  expect(a.pistes.map((p) => [p.nom, p.notes])).toEqual([['Main droite', 2], ['Main gauche', 1]]);
+  expect(a.chiffrage).toBe('3/4');
+  expect(Math.round(a.tempo)).toBe(100);
+});
+
+it('deux pistes : main droite et main gauche, mesures complètes', () => {
+  const data = fichier([
+    [[60, 0, 1], [62, 1, 1], [64, 2, 2], [65, 4, 4]],
+    [[48, 0, 4], [43, 4, 4]],
+  ]);
+  const { morceau } = convertirMidi(data, { droite: 0, gauche: 1, grille: 'dc', titre: 'Essai', nomFichier: 'essai.mid' });
+  expect(notes(morceau.mainDroite, '4/4')).toEqual([[60], [62], [64], [65]]);
+  expect(notes(morceau.mainGauche, '4/4')).toEqual([[48], [43]]);
+  for (const v of [morceau.mainDroite, morceau.mainGauche]) {
+    expect(dureesMesures(parseVoix(v, '4/4'))).toEqual([4, 4]);
+  }
+  expect(morceau.titre).toBe('Essai');
+  expect(morceau.source).toMatch(/essai\.mid/);
+});
+
+it('une seule piste séparée à Do3 ; accords gardés', () => {
+  const data = fichier([[[60, 0, 2], [64, 0, 2], [48, 0, 4], [67, 2, 2]]]);
+  const { morceau } = convertirMidi(data, { droite: 0, gauche: 'separer', grille: 'dc' });
+  expect(notes(morceau.mainDroite, '4/4')).toEqual([[60, 64], [67]]);
+  expect(notes(morceau.mainGauche, '4/4')).toEqual([[48]]);
+});
+
+it('note qui traverse la barre de mesure : liée', () => {
+  const data = fichier([[[60, 3, 2], [62, 5, 3]]], { sig: [4, 4] });
+  const { morceau } = convertirMidi(data, { droite: 0, gauche: null, grille: 'dc' });
+  const ev = parseVoix(morceau.mainDroite, '4/4');
+  expect(dureesMesures(ev)).toEqual([4, 4]);
+  const do3 = ev.filter((e) => e.notes.length && pitchToMidi(e.notes[0]) === 60);
+  expect(do3).toHaveLength(2);
+  expect(do3[0].lie).toBe(true);
+  expect(morceau.mainGauche).toMatch(/^-:/); // pas de main gauche : silences
+});
+
+it('notes un peu décalées : arrondies à la grille', () => {
+  const data = fichier([[[60, 0.02, 0.97], [62, 1.01, 0.5], [64, 1.49, 0.52]]]);
+  const { morceau } = convertirMidi(data, { droite: 0, gauche: null, grille: 'c' });
+  const ev = parseVoix(morceau.mainDroite, '4/4').filter((e) => e.notes.length);
+  expect(ev.map((e) => [pitchToMidi(e.notes[0]), e.temps])).toEqual([[60, 0], [62, 1], [64, 1.5]]);
+});
+
+it('mesure non gérée : 4/4 avec un avertissement ; tempo et mesure repris', () => {
+  const r = convertirMidi(fichier([[[60, 0, 1]]], { sig: [5, 4], bpm: 72 }), { droite: 0, gauche: null, grille: 'dc' });
+  expect(r.morceau.chiffrage).toBe('4/4');
+  expect(r.avertissements.join(' ')).toMatch(/5\/4/);
+  expect(r.morceau.tempo).toBe(72);
+  const ok = convertirMidi(fichier([[[60, 0, 1.5]]], { sig: [3, 8] }), { droite: 0, gauche: null, grille: 'dc' });
+  expect(ok.morceau.chiffrage).toBe('3/8');
+  expect(dureesMesures(parseVoix(ok.morceau.mainDroite, '3/8'))).toEqual([measureBeats('3/8')]);
+});
+
+it('fichier invalide ou vide : erreur claire', () => {
+  expect(() => analyserMidi(new Uint8Array([1, 2, 3]))).toThrow(/fichier midi/i);
+  expect(() => convertirMidi(fichier([[]]), { droite: 0, gauche: null, grille: 'dc' })).toThrow(/aucune note/i);
+});

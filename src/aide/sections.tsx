@@ -455,6 +455,17 @@ export const SECTIONS: AideSection[] = [
           de la liste, avec ses étoiles, et suit les mêmes filtres. Sur sa page, <strong>🗑 Retirer de ma réserve</strong> la supprime (après confirmation).
           Ma réserve est enregistrée dans le navigateur et fait partie de l’export de la progression : envoyez ce fichier à Claude pour faire entrer une mélodie dans la réserve officielle.
         </p>
+        <h2>📥 Importer un fichier MIDI</h2>
+        <p>
+          Pour travailler <strong>vos propres morceaux</strong>, à partir d’un fichier MIDI (.mid) qui vous appartient : la carte <strong>Importer un fichier MIDI</strong>
+          lit le fichier <strong>dans votre navigateur</strong> — il n’est envoyé nulle part et n’est jamais publié.
+        </p>
+        <ul>
+          <li><strong>Main droite / Main gauche</strong> : choisissez la piste de chaque main. Avec deux pistes, la plus aiguë va d’office à la main droite ; avec une seule piste, elle est coupée à Do3 (les notes plus graves vont à la main gauche). « Aucune » laisse la main gauche vide.</li>
+          <li><strong>Précision</strong> : les notes sont arrondies à la double croche, ou à la croche pour une partition plus simple à lire (utile pour un fichier joué « à la main », un peu irrégulier).</li>
+          <li>La mesure et le tempo du fichier sont repris (2/4, 3/4, 4/4, 3/8, 6/8 ; sinon 4/4, avec un avertissement). Une note qui dépasse la barre de mesure est coupée et liée ; des notes qui commencent ensemble forment un accord.</li>
+        </ul>
+        <p>Le morceau s’affiche, s’écoute et se joue comme les autres. Donnez-lui un titre et cliquez sur <strong>Garder dans ma réserve</strong> pour le retrouver dans « Ma réserve ».</p>
         <h2>Ajouter un morceau</h2>
         <p>
           Demandez-le à Claude dans une conversation (« ajoute tel morceau à la réserve ») : il vérifie que l’œuvre est libre de droits,

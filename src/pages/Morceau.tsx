@@ -391,7 +391,7 @@ export function MorceauVue({ m, actions, retour = true }: { m: MorceauT; actions
         <p><strong>Source :</strong> {m.source}</p>
         {m.adaptation && <p><strong>Adaptation :</strong> {m.adaptation}</p>}
         {version === 'sol-fa' && m.accompagnement && <p><strong>Main gauche :</strong> {m.accompagnement}</p>}
-        {!m.id.startsWith('exercice-') && !m.id.startsWith('perso-exercice-') && <p>Œuvre du domaine public ; partition écrite pour cette application.</p>}
+        {morceauParId(m.id) && <p>Œuvre du domaine public ; partition écrite pour cette application.</p>}
       </footer>
     </div>
   );
