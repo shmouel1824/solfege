@@ -122,3 +122,38 @@ describe('liste : filtres', () => {
     expect(screen.queryByRole('link', { name: /ode à la joie/i })).toBeNull(); // 62 notes
   });
 });
+
+describe('version facile', () => {
+  it('Facile : le Menuet passe en do majeur, la liste le dit, réglage retenu', () => {
+    at('/morceaux/menuet-en-sol');
+    fireEvent.click(screen.getByRole('radio', { name: /^🪶 facile/i }));
+    expect(screen.getByText(/transposé de sol majeur en do majeur/i)).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('solfege.morceaux.facile')!).mode).toBe('facile');
+  });
+  it('Très facile : moins de notes que l’original (Lettre à Élise)', () => {
+    const { container } = at('/morceaux/lettre-a-elise');
+    const avant = container.querySelectorAll('.partition .note').length;
+    fireEvent.click(screen.getByRole('radio', { name: /très facile/i }));
+    expect(container.querySelectorAll('.partition .note').length).toBeLessThan(avant);
+    expect(screen.getByText(/doubles croches allégées/i)).toBeInTheDocument();
+  });
+  it('décocher une simplification la retire', () => {
+    at('/morceaux/menuet-en-sol');
+    fireEvent.click(screen.getByRole('radio', { name: /^🪶 facile/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /transposer/i }));
+    expect(screen.queryByText(/transposé de sol majeur/i)).toBeNull();
+    expect(JSON.parse(localStorage.getItem('solfege.morceaux.facile')!).exclues).toEqual(['transposer']);
+  });
+  it('on peut jouer la version facile ; le résultat est enregistré à part', async () => {
+    const { container } = at('/morceaux/au-clair-de-la-lune');
+    fireEvent.click(screen.getByRole('radio', { name: /^🪶 facile/i }));
+    fireEvent.change(screen.getByLabelText('Extrait'), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: /🎹 jouer/i }));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /commencer/i })); });
+    for (const [i, midi] of [60, 60, 60, 62, 64, 62, 60, 64].entries()) {
+      const k = container.querySelector(`.jeu-piano [data-midi="${midi}"]`)!;
+      await act(async () => { fireEvent.pointerDown(k, { pointerId: 30 + i }); fireEvent.pointerUp(k, { pointerId: 30 + i }); });
+    }
+    expect(Object.keys(JSON.parse(localStorage.getItem('solfege.morceaux.resultats')!))[0]).toMatch(/^au-clair-de-la-lune~facile-/);
+  });
+});

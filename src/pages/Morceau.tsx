@@ -10,6 +10,8 @@ import { creerJeu, jeuReducer, momentDe, resultat, type Jeu, type Mains, type Mo
 import { cleResultat, enregistrerResultat } from '../morceaux/progression';
 import type { Morceau as MorceauT, Version } from '../morceaux/types';
 import { persoParId, retirer } from '../morceaux/maReserve';
+import { LIBELLES, REGLES_FACILE, REGLES_TRES_FACILE, simplifier, type Regles } from '../morceaux/simplifier';
+import { loadSettings } from '../storage/settingsStore';
 import { useNavigate } from 'react-router-dom';
 import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName } from '../theory/pitch';
 import { NIVEAUX_MORCEAUX } from './Morceaux';
@@ -65,7 +67,26 @@ function Retirer({ id }: { id: string }) {
 }
 
 /** Partition, écoute et jeu d'un morceau ; `actions` s'affiche sous la présentation. */
-export function MorceauVue({ m, actions, retour = true }: { m: MorceauT; actions?: ReactNode; retour?: boolean }) {
+type ModeFacile = 'original' | 'facile' | 'tres';
+interface ReglagesFacile { mode: ModeFacile; exclues: (keyof Regles)[] }
+const CLE_FACILE = 'solfege.morceaux.facile';
+const estFacile = (v: unknown): v is ReglagesFacile => {
+  const r = v as ReglagesFacile;
+  return !!r && ['original', 'facile', 'tres'].includes(r.mode) && Array.isArray(r.exclues);
+};
+
+export function MorceauVue({ m: original, actions, retour = true }: { m: MorceauT; actions?: ReactNode; retour?: boolean }) {
+  const [facile, setFacile] = useState<ReglagesFacile>(() => lire(CLE_FACILE, { mode: 'original', exclues: [] }, estFacile));
+  const simplification = useMemo(() => {
+    if (facile.mode === 'original') return { morceau: original, appliquees: [] as string[], regles: null };
+    const base = facile.mode === 'facile' ? REGLES_FACILE : REGLES_TRES_FACILE;
+    const regles = { ...base };
+    for (const k of facile.exclues) regles[k] = false;
+    const s = loadSettings().settings;
+    return { ...simplifier(original, regles, { de: s.low, a: s.high }), regles };
+  }, [original, facile]);
+  const m = simplification.morceau;
+  const changerFacile = (f: ReglagesFacile) => { setFacile(f); ecrire(CLE_FACILE, f); };
   const id = m.id;
   const [version, setVersion] = useState<Version>(() => lire(CLE_VERSION, 'sol', (v): v is Version => v === 'sol' || v === 'sol-fa'));
   const [tempoPct, setTempoPct] = useState<number>(() => lire(CLE_TEMPO, 100, (v): v is number => typeof v === 'number' && v >= 50 && v <= 120));
@@ -255,6 +276,37 @@ export function MorceauVue({ m, actions, retour = true }: { m: MorceauT; actions
         {actions}
       </header>
 
+      <section className="card version-facile" aria-label="Version facile">
+        <div className="segmented" role="radiogroup" aria-label="Version de la partition">
+          {([['original', 'Originale'], ['facile', '🪶 Facile'], ['tres', '🪶🪶 Très facile']] as const).map(([v, l]) => (
+            <button key={v} role="radio" aria-checked={facile.mode === v} className={facile.mode === v ? 'on' : ''} disabled={jeu !== null}
+              onClick={() => changerFacile({ ...facile, mode: v })}>{l}</button>
+          ))}
+        </div>
+        {facile.mode !== 'original' && (
+          <div className="facile-detail">
+            {simplification.appliquees.length
+              ? <ul>{simplification.appliquees.map((a) => <li key={a}>{a}</li>)}</ul>
+              : <p className="muted">Rien à simplifier dans ce morceau avec ces règles : la partition est déjà au plus simple.</p>}
+            <details>
+              <summary>Choisir les simplifications</summary>
+              {([1, 2] as const).map((niv) => (
+                <fieldset key={niv} disabled={niv === 2 && facile.mode === 'facile'}>
+                  <legend>{niv === 1 ? 'La musique reste la même' : 'Le rythme change un peu (Très facile)'}</legend>
+                  {(Object.keys(LIBELLES) as (keyof Regles)[]).filter((k) => LIBELLES[k].niveau === niv).map((k) => (
+                    <label key={k} className="check">
+                      <input type="checkbox" checked={!!simplification.regles?.[k]}
+                        onChange={(e) => changerFacile({ ...facile, exclues: e.target.checked ? facile.exclues.filter((x) => x !== k) : [...facile.exclues, k] })} />
+                      <span>{LIBELLES[k].titre}</span>
+                    </label>
+                  ))}
+                </fieldset>
+              ))}
+            </details>
+          </div>
+        )}
+      </section>
+
       <div className="morceau-barre card">
         <div className="segmented" role="radiogroup" aria-label="Version">
           <button role="radio" aria-checked={version === 'sol'} className={version === 'sol' ? 'on' : ''} disabled={enJeu} onClick={() => changerVersion('sol')}>𝄞 Clé de sol</button>
@@ -388,10 +440,11 @@ export function MorceauVue({ m, actions, retour = true }: { m: MorceauT; actions
       )}
 
       <footer className="morceau-source muted small">
+        {facile.mode !== 'original' && <p><strong>Version {facile.mode === 'facile' ? 'facile' : 'très facile'} :</strong> partition simplifiée par l’application à partir de l’original.</p>}
         <p><strong>Source :</strong> {m.source}</p>
         {m.adaptation && <p><strong>Adaptation :</strong> {m.adaptation}</p>}
         {version === 'sol-fa' && m.accompagnement && <p><strong>Main gauche :</strong> {m.accompagnement}</p>}
-        {morceauParId(m.id) && <p>Œuvre du domaine public ; partition écrite pour cette application.</p>}
+        {morceauParId(original.id) && <p>Œuvre du domaine public ; partition écrite pour cette application.</p>}
       </footer>
     </div>
   );

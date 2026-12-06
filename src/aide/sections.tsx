@@ -363,7 +363,7 @@ export const SECTIONS: AideSection[] = [
     id: 'morceaux',
     icone: '🎼',
     titre: 'Les morceaux',
-    resume: 'La réserve, les filtres, la partition, l’écoute, jouer avec correction, les mélodies d’exercice et « Ma réserve ».',
+    resume: 'La réserve, la version facile, l’écoute, jouer avec correction, Que jouer ?, l’import MIDI, les mélodies d’exercice et « Ma réserve ».',
     contenu: (
       <>
         <p>La rubrique <strong>Morceaux</strong> rassemble de vrais morceaux, classés du plus simple au plus difficile.</p>
@@ -394,6 +394,20 @@ export const SECTIONS: AideSection[] = [
           Elle occupe toute la largeur de la page, quatre mesures par ligne (trois pour les mesures à 3/8), avec le numéro de la première mesure
           de chaque ligne. Si le morceau dépasse l’écran, faites défiler la page : la barre de commandes reste en haut.
           Les dièses et bémols sont écrits devant chaque note (pas d’armure pour l’instant).
+        </p>
+        <h2>🪶 Version facile</h2>
+        <p>
+          Sur chaque morceau (réserve, Ma réserve, import MIDI, mélodie d’exercice), le sélecteur <strong>Originale · 🪶 Facile · 🪶🪶 Très facile</strong>
+          simplifie la partition avec des règles musicales (sans IA) — pour essayer une version plus facile avant l’original.
+        </p>
+        <ul>
+          <li><strong>Facile</strong> — la musique reste la même : <em>transposition</em> dans la tonalité la plus simple (do majeur, ou la mineur pour un morceau mineur ; la tonalité d’origine est détectée automatiquement) ;
+            <em> main gauche</em> réduite à une basse par mesure ; <em>accords</em> de la main droite réduits à leur note du haut ; notes hors de votre <em>zone</em> de lecture rapprochées d’une octave.</li>
+          <li><strong>Très facile</strong> — en plus, le rythme est simplifié : rythmes <em>pointés</em> redressés (noire pointée + croche → deux noires), <em>doubles croches</em> allégées (la note principale de chaque paire), notes <em>répétées</em> fusionnées en une note plus longue.</li>
+        </ul>
+        <p>
+          L’encadré liste exactement ce qui a été simplifié ; <strong>Choisir les simplifications</strong> permet de décocher une règle. Écoute, jeu, correction et
+          étoiles fonctionnent sur la version facile ; ses résultats sont enregistrés à part de ceux de l’original. Votre choix de version est retenu pour tous les morceaux.
         </p>
         <h2>Écouter avant de jouer</h2>
         <ul>

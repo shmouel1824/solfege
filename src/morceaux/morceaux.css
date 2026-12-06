@@ -70,3 +70,9 @@
 .protege { color: var(--muted); border-left: 3px solid var(--hint); padding-left: 8px; }
 .genres { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; width: 100%; }
 .sites-midi ul { margin: 6px 0; }
+.version-facile { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; margin: 12px 0; }
+.facile-detail { flex: 1; min-width: 280px; }
+.facile-detail ul { margin: 0 0 6px; padding-left: 20px; }
+.facile-detail fieldset { border: 0; padding: 4px 0; margin: 0; }
+.facile-detail legend { font-weight: 600; font-size: .9rem; }
+.facile-detail fieldset:disabled { opacity: .5; }
