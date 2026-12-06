@@ -1,0 +1,47 @@
+.culture { display: flex; flex-direction: column; gap: 20px; max-width: 980px; margin: 0 auto; }
+.culture-tete h1 { margin: 4px 0; }
+.culture .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--accent); font-weight: 700; margin: 0; }
+.culture .accroche { font-size: 1.1rem; font-style: italic; }
+.culture h2 { font-size: 1.25rem; margin: 0 0 10px; }
+.culture .card p { line-height: 1.65; }
+.du-jour h2 { font-family: var(--font-display); font-size: 1.9rem; margin: 6px 0 2px; }
+.du-jour .actions, .fiche-nav { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.fiche-nav { justify-content: space-between; margin-top: 8px; }
+.retour { color: var(--muted); font-size: .9rem; }
+.frise { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; counter-reset: ep; }
+.frise-epoque { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--accent); }
+.frise-tete { display: flex; flex-direction: column; }
+.frise-tete .muted { font-size: .85rem; }
+.carte-histoire { display: block; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); color: var(--text); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.carte-histoire:hover { outline: 2px solid var(--accent); }
+.carte-histoire.lue { opacity: .75; }
+.frise-noms { display: flex; flex-wrap: wrap; gap: 6px; }
+.frise-noms a { font-size: .82rem; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; }
+.filtres-culture { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip { border: 1px solid var(--key-border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.compositeur-carte h3 { margin: 0 0 4px; font-size: 1.1rem; }
+.compositeur-carte .lu { color: var(--ok); }
+.compositeur-carte p:last-child { color: var(--text); margin-top: 6px; font-size: .93rem; }
+.combat { border-left: 4px solid var(--accent); }
+.anecdote { padding: 10px 0; border-bottom: 1px solid var(--surface-2); }
+.anecdote:last-of-type { border-bottom: 0; }
+.anecdote h3 { font-size: 1.05rem; margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.statut { font-size: .75rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); }
+.anecdote.atteste .statut { color: var(--ok); }
+.anecdote.discute .statut { color: var(--hint); }
+.anecdote.legende .statut { color: var(--err); }
+.ecouter { margin: 0; padding-left: 4px; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.petit { font-size: .85rem; }
+.a-retenir { background: var(--accent-soft); }
+.quiz fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+.quiz legend { font-weight: 600; margin-bottom: 8px; }
+.quiz .choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix-btn { font-weight: 500; }
+.quiz .choix-btn.bonne:disabled, .quiz .choix-btn.bonne { background: var(--ok); color: #fff; opacity: 1; }
+.quiz .choix-btn.fausse:disabled, .quiz .choix-btn.fausse { background: var(--err); color: #fff; opacity: 1; }
+.quiz .ok { color: var(--ok); }
+.quiz .err { color: var(--err); }
+.sources { font-size: .85rem; color: var(--muted); }
+.sources h2 { font-size: 1rem; }
+.sources a { color: var(--muted); }

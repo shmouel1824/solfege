@@ -509,6 +509,43 @@ export const SECTIONS: AideSection[] = [
     ),
   },
   {
+    id: 'culture',
+    icone: '🎻',
+    titre: 'La culture musicale',
+    resume: 'Un compositeur par jour, l’histoire de la musique en cartes de 5 minutes, le vrai et la légende, le quiz et la série.',
+    contenu: (
+      <>
+        <p>La rubrique <strong>Culture</strong> raconte les grands musiciens de toutes les musiques — classique, jazz, chanson, rock, reggae, musiques du monde, musique de film — et l’histoire de la musique.</p>
+        <h2>Le compositeur du jour</h2>
+        <p>
+          Chaque jour, l’application propose un nouveau musicien (le même toute la journée, un autre le lendemain), en alternant les époques et les styles.
+          Sa fiche raconte <strong>sa vie</strong>, <strong>son combat</strong> (surdité, exil, pauvreté, racisme…), ses <strong>anecdotes</strong>, des œuvres <strong>à écouter</strong>,
+          et, quand il y en a, les morceaux de la réserve à <strong>jouer</strong> (Beethoven → Ode à la joie, Lettre à Élise…).
+        </p>
+        <h2>Le vrai et la légende</h2>
+        <p>Chaque anecdote porte une étiquette :</p>
+        <ul>
+          <li>✅ <strong>Attesté</strong> — rapporté par des documents ou des témoins de l’époque ;</li>
+          <li>❓ <strong>Discuté</strong> — récit tardif, versions qui divergent ou hypothèse ;</li>
+          <li>🎭 <strong>Légende</strong> — histoire célèbre mais démentie (Salieri empoisonneur de Mozart, Stravinsky arrêté à Boston…).</li>
+        </ul>
+        <p>Les sources sont citées en bas de chaque fiche.</p>
+        <h2>L’histoire de la musique</h2>
+        <p>
+          La <strong>frise</strong> range les cartes par époque, de l’Antiquité à aujourd’hui, avec les musiciens de chaque époque. Une carte se lit en 5 minutes :
+          le récit, un encadré <strong>À retenir</strong>, deux écoutes, et les liens vers les fiches des musiciens.
+        </p>
+        <h2>Quiz, lectures et série</h2>
+        <p>
+          Chaque fiche et chaque carte se terminent par un <strong>petit quiz</strong> de deux questions, avec l’explication de la réponse.
+          Le bouton <strong>J’ai lu ✓</strong> coche la fiche ; l’accueil compte vos lectures et votre <strong>série</strong> de jours d’affilée (🔥).
+          Ces informations font partie de l’export de la progression.
+        </p>
+        <p className="muted">La rubrique s’enrichit par lots : demandez à Claude d’ajouter des musiciens ou des cartes.</p>
+      </>
+    ),
+  },
+  {
     id: 'statistiques',
     icone: '📈',
     titre: 'Statistiques et sauvegarde',

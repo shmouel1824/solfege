@@ -21,6 +21,7 @@ import { Morceau } from './pages/Morceau';
 import { Generateur } from './pages/Generateur';
 import { ImportMidi } from './pages/ImportMidi';
 import { QueJouer } from './pages/QueJouer';
+import { Culture, CultureCompositeur, CultureHistoire } from './pages/Culture';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -52,6 +53,9 @@ export default function App() {
           <Route path="/morceaux/importer" element={<ImportMidi />} />
           <Route path="/morceaux/que-jouer" element={<QueJouer />} />
           <Route path="/morceaux/:id" element={<Morceau />} />
+          <Route path="/culture" element={<Culture />} />
+          <Route path="/culture/compositeur/:id" element={<CultureCompositeur />} />
+          <Route path="/culture/histoire/:id" element={<CultureHistoire />} />
           <Route path="/aide" element={<AideIndex />} />
           <Route path="/aide/:section" element={<AidePage />} />
           <Route path="/a-propos" element={<About />} />
