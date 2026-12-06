@@ -363,7 +363,7 @@ export const SECTIONS: AideSection[] = [
     id: 'morceaux',
     icone: '🎼',
     titre: 'Les morceaux',
-    resume: 'La réserve de morceaux, la partition en clé de sol ou en sol + fa, l’écoute et la vidéo.',
+    resume: 'La réserve, les filtres, la partition en sol ou sol + fa, l’écoute, et jouer le morceau avec correction.',
     contenu: (
       <>
         <p>La rubrique <strong>Morceaux</strong> rassemble de vrais morceaux, classés du plus simple au plus difficile.</p>
@@ -407,12 +407,42 @@ export const SECTIONS: AideSection[] = [
           Quand une vidéo précise a été choisie et vérifiée pour un morceau, le bouton devient <strong>Voir sur YouTube</strong>,
           et <strong>Afficher la vidéo ici</strong> la montre dans la page (elle demande une connexion Internet).
         </p>
+        <h2>Trouver un morceau à sa portée</h2>
+        <p>En haut de la liste :</p>
+        <ul>
+          <li><strong>Ma zone : de … à …</strong> — seuls les morceaux dont toutes les notes tiennent dans cette zone s’affichent.</li>
+          <li><strong>Longueur maximale</strong> — en nombre de notes (20, 40, 60, 100, 150).</li>
+        </ul>
+        <p>Les filtres regardent la partition telle qu’elle est écrite, dans la version choisie (en sol + fa, la main gauche compte). <strong>Effacer les filtres</strong> remet toute la réserve. Les étoiles de chaque carte sont votre meilleur résultat sur ce morceau.</p>
+        <h2>Adapter le morceau</h2>
+        <ul>
+          <li><strong>Octave ↓ / ↑</strong> : tout le morceau (partition, écoute et jeu) une octave plus bas ou plus haut.</li>
+          <li><strong>Extrait</strong> : les 8, 16 ou 32 premières notes de la main droite (et la main gauche jusque-là), ou tout le morceau.</li>
+        </ul>
+        <h2>Jouer le morceau</h2>
+        <p><strong>🎹 Jouer</strong> fait apparaître un piano, collé en bas de l’écran, qui couvre toute l’étendue du morceau. Vous jouez à la souris, au doigt, au clavier d’ordinateur ou sur un clavier MIDI (un arrangeur branché en USB compte comme clavier MIDI). Choisissez puis cliquez sur <strong>Commencer ▶</strong> :</p>
+        <ul>
+          <li><strong>Suivi — Attendre ma note</strong> : la note à jouer est en orange ; la partition n’avance que quand vous la jouez juste. Pas de chrono : idéal pour déchiffrer.</li>
+          <li><strong>Suivi — En rythme</strong> : le métronome compte une mesure (le premier clic est plus aigu), puis la partition avance au tempo choisi. Chaque note doit tomber à son moment : à moins de 0,12 s elle est « à l’heure », jusqu’à 0,3 s (ou une demi-noire si c’est plus court) elle est acceptée, au-delà elle est manquée.</li>
+          <li><strong>Je joue</strong> (version sol + fa) : <em>les deux mains</em>, <em>la main droite</em> (l’application joue la gauche), ou <em>la main gauche</em> (l’application joue la droite). En « Attendre ma note », l’autre main sonne quand vous jouez la note du même moment.</li>
+        </ul>
+        <p>
+          Pendant la partie : une note juste passe au <strong>vert</strong> sur la partition ; une mauvaise touche s’allume en <strong>rouge</strong> et la bonne en <strong>jaune</strong> ;
+          les notes jouées ensemble (deux mains, accord) doivent toutes être jouées ; une note liée ne se rejoue pas. La page suit la ligne en cours.
+          <strong> ⏹ Arrêter la partie</strong> abandonne sans rien enregistrer.
+        </p>
+        <h2>Le résultat</h2>
+        <p>
+          À la fin : les étoiles (95, 80 et 60 % de précision, comme la lecture de notes), la précision (justes divisées par justes + erreurs + manquées),
+          en rythme la part des notes à l’heure, la durée et les notes à retravailler. Les notes restent colorées sur la partition pour voir où étaient les fautes.
+          Le meilleur résultat est retenu pour chaque morceau, chaque version, chaque suivi et chaque main ; il fait partie de l’export de la progression.
+        </p>
         <h2>Ajouter un morceau</h2>
         <p>
           Demandez-le à Claude dans une conversation (« ajoute tel morceau à la réserve ») : il vérifie que l’œuvre est libre de droits,
           écrit les deux versions, choisit le niveau, teste et publie. Le morceau apparaît après un rechargement de la page.
         </p>
-        <Astuce>Bientôt : jouer le morceau dans l’application, au clavier ou sur un clavier MIDI, avec correction note par note.</Astuce>
+        <Astuce>Pour apprendre un morceau : l’écouter au ralenti, le jouer main par main en « Attendre ma note », puis les deux mains, puis en rythme.</Astuce>
       </>
     ),
   },

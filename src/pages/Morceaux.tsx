@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RESERVE } from '../morceaux/reserve';
 import { parseVoix } from '../morceaux/notation';
+import { correspond, etoilesDuMorceau, lireResultats, notesDuMorceau, type Filtre } from '../morceaux/progression';
+import type { Version } from '../morceaux/types';
+import { midiToPitch, pitchName } from '../theory/pitch';
 import '../morceaux/morceaux.css';
 
 export const NIVEAUX_MORCEAUX: Record<number, { titre: string; texte: string }> = {
@@ -11,8 +15,30 @@ export const NIVEAUX_MORCEAUX: Record<number, { titre: string; texte: string }> 
   5: { titre: 'Pièces complètes', texte: 'Des morceaux entiers.' },
 };
 
+const CLE_FILTRE = 'solfege.morceaux.filtre';
+const NOTES = Array.from({ length: 108 - 21 + 1 }, (_, i) => 21 + i);
+const nom = (midi: number) => pitchName(midiToPitch(midi));
+
+function lireFiltre(): Filtre {
+  try { const v = JSON.parse(localStorage.getItem(CLE_FILTRE) ?? '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+}
+function lireVersion(): Version {
+  try { return JSON.parse(localStorage.getItem('solfege.morceaux.version') ?? '"sol"') === 'sol-fa' ? 'sol-fa' : 'sol'; } catch { return 'sol'; }
+}
+
 export function Morceaux() {
-  const niveaux = [...new Set(RESERVE.map((m) => m.niveau))];
+  const [filtre, setFiltre] = useState<Filtre>(lireFiltre);
+  const version = lireVersion();
+  const resultats = lireResultats();
+  const changer = (patch: Partial<Filtre>) => {
+    const f = { ...filtre, ...patch };
+    for (const k of Object.keys(f) as (keyof Filtre)[]) if (f[k] === undefined || Number.isNaN(f[k])) delete f[k];
+    setFiltre(f);
+    try { localStorage.setItem(CLE_FILTRE, JSON.stringify(f)); } catch { /* ignore */ }
+  };
+  const visibles = RESERVE.filter((m) => correspond(m, version, filtre));
+  const niveaux = [...new Set(visibles.map((m) => m.niveau))];
+  const actif = Object.keys(filtre).length > 0;
   return (
     <div className="morceaux">
       <header className="page-head">
@@ -22,19 +48,53 @@ export function Morceaux() {
           en clé de sol seule ou avec la main gauche, et vous pourrez l’écouter avant de le jouer.
         </p>
       </header>
+      <section className="card morceaux-filtres" aria-label="Filtres">
+        <strong>Trouver un morceau à ma portée</strong>
+        <label className="field-inline">
+          <span>Ma zone : de</span>
+          <select aria-label="Note la plus grave" value={filtre.de ?? ''} onChange={(e) => changer({ de: e.target.value ? Number(e.target.value) : undefined })}>
+            <option value="">—</option>
+            {NOTES.map((n) => <option key={n} value={n}>{nom(n)}</option>)}
+          </select>
+          <span>à</span>
+          <select aria-label="Note la plus aiguë" value={filtre.a ?? ''} onChange={(e) => changer({ a: e.target.value ? Number(e.target.value) : undefined })}>
+            <option value="">—</option>
+            {NOTES.map((n) => <option key={n} value={n}>{nom(n)}</option>)}
+          </select>
+        </label>
+        <label className="field-inline">
+          <span>Longueur maximale</span>
+          <select aria-label="Longueur maximale" value={filtre.maxNotes ?? ''} onChange={(e) => changer({ maxNotes: e.target.value ? Number(e.target.value) : undefined })}>
+            <option value="">Toutes</option>
+            {[20, 40, 60, 100, 150].map((n) => <option key={n} value={n}>{n} notes</option>)}
+          </select>
+        </label>
+        {actif && <button className="btn" onClick={() => { setFiltre({}); try { localStorage.removeItem(CLE_FILTRE); } catch { /* ignore */ } }}>Effacer les filtres</button>}
+        <p className="muted small">
+          Les filtres regardent la partition telle qu’elle est écrite, en version {version === 'sol' ? 'clé de sol' : 'sol + fa'} ;
+          sur la page d’un morceau, vous pourrez encore le déplacer d’une octave ou n’en jouer qu’un extrait.
+        </p>
+      </section>
+      {visibles.length === 0 && <p className="card">Aucun morceau ne tient dans ces filtres : élargissez votre zone ou la longueur.</p>}
       {niveaux.map((n) => (
         <section key={n} className="level">
           <p className="eyebrow">Niveau {n}</p>
           <h2>{NIVEAUX_MORCEAUX[n].titre}</h2>
           <p className="muted">{NIVEAUX_MORCEAUX[n].texte}</p>
           <div className="morceaux-grid">
-            {RESERVE.filter((m) => m.niveau === n).map((m) => {
+            {visibles.filter((m) => m.niveau === n).map((m) => {
               const mesures = parseVoix(m.mainDroite, m.chiffrage, m.levee).at(-1)!.mesure + 1;
+              const notes = notesDuMorceau(m, version);
+              const etoiles = etoilesDuMorceau(m.id, resultats);
               return (
                 <Link key={m.id} to={`/morceaux/${m.id}`} className="card morceau-card">
                   <h3>{m.titre}</h3>
                   <p className="muted">{m.compositeur} · {m.epoque}</p>
-                  <p className="morceau-meta"><span className="badge">{m.chiffrage}</span><span>{mesures} mesures</span></p>
+                  <p className="morceau-meta">
+                    <span className="badge">{m.chiffrage}</span><span>{mesures} mesures</span>
+                    <span>{nom(Math.min(...notes))}–{nom(Math.max(...notes))}</span>
+                    <span className="morceau-etoiles" aria-label={`${etoiles} étoile(s) sur 3`}>{'★'.repeat(etoiles)}{'☆'.repeat(3 - etoiles)}</span>
+                  </p>
                 </Link>
               );
             })}

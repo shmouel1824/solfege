@@ -36,7 +36,7 @@ it('écouter : joue les notes dans l’ordre, les allume, puis s’arrête', asy
   const { container } = at('/morceaux/au-clair-de-la-lune');
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: /écouter/i })); });
   await act(async () => { vi.advanceTimersByTime(10); });
-  expect(piano.playNote).toHaveBeenCalledWith(60);
+  expect(piano.playNote).toHaveBeenCalledWith(60, expect.any(Number));
   expect(container.querySelectorAll('.partition .note--target').length).toBe(1);
   expect(screen.getByRole('button', { name: /arrêter/i })).toBeInTheDocument();
   await act(async () => { vi.advanceTimersByTime(60000); });
@@ -65,4 +65,60 @@ it('lien YouTube et source affichés ; morceau inconnu : retour', () => {
 it('morceau inconnu : lien de retour', () => {
   at('/morceaux/inconnu');
   expect(screen.getByRole('link', { name: /retour aux morceaux/i })).toBeInTheDocument();
+});
+
+describe('jouer le morceau', () => {
+  const ouvrir = () => { fireEvent.click(screen.getByRole('button', { name: /🎹 jouer/i })); };
+  it('attendre ma note : la note à jouer est en orange ; juste → verte ; mauvaise → erreur comptée', async () => {
+    const { container } = at('/morceaux/au-clair-de-la-lune');
+    ouvrir();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /commencer/i })); });
+    expect(container.querySelectorAll('.partition .note--target').length).toBe(1);
+    const touche = (midi: number) => container.querySelector(`.jeu-piano [data-midi="${midi}"]`)!;
+    await act(async () => { fireEvent.pointerDown(touche(60), { pointerId: 1 }); fireEvent.pointerUp(touche(60), { pointerId: 1 }); });
+    expect(container.querySelectorAll('.partition .note--ok').length).toBe(1);
+    await act(async () => { fireEvent.pointerDown(touche(65), { pointerId: 2 }); fireEvent.pointerUp(touche(65), { pointerId: 2 }); });
+    expect(screen.getByText('Erreurs').querySelector('strong')!.textContent).toBe('1');
+  });
+  it('extrait de 8 notes jouées sans faute : bilan, 3 étoiles, résultat retenu', async () => {
+    const { container } = at('/morceaux/au-clair-de-la-lune');
+    fireEvent.change(screen.getByLabelText('Extrait'), { target: { value: '8' } });
+    ouvrir();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /commencer/i })); });
+    for (const [i, midi] of [60, 60, 60, 62, 64, 62, 60, 64].entries()) {
+      const k = container.querySelector(`.jeu-piano [data-midi="${midi}"]`)!;
+      await act(async () => { fireEvent.pointerDown(k, { pointerId: 10 + i }); fireEvent.pointerUp(k, { pointerId: 10 + i }); });
+    }
+    expect(screen.getByRole('region', { name: /résultat/i })).toHaveTextContent('Magnifique');
+    expect(screen.getByText(/nouveau meilleur résultat/i)).toBeInTheDocument();
+    expect(Object.keys(JSON.parse(localStorage.getItem('solfege.morceaux.resultats')!))).toEqual(['au-clair-de-la-lune|sol|attente|droite']);
+  });
+  it('sol + fa : choix de la main ; octave et extrait sont retenus', () => {
+    at('/morceaux/menuet-en-sol');
+    fireEvent.click(screen.getByRole('radio', { name: /sol \+ fa/i }));
+    ouvrir();
+    fireEvent.change(screen.getByLabelText('Je joue'), { target: { value: 'droite' } });
+    fireEvent.click(screen.getByRole('button', { name: /une octave plus haut/i }));
+    expect(JSON.parse(localStorage.getItem('solfege.morceaux.jeu')!)).toMatchObject({ mains: 'droite', octave: 1 });
+  });
+});
+
+describe('liste : filtres', () => {
+  it('zone Do3–Sol3 : seuls les morceaux qui y tiennent ; retenu ; effacer', () => {
+    at('/morceaux');
+    fireEvent.change(screen.getByLabelText('Note la plus grave'), { target: { value: '60' } });
+    fireEvent.change(screen.getByLabelText('Note la plus aiguë'), { target: { value: '69' } });
+    expect(screen.queryByRole('link', { name: /au clair de la lune/i })).toBeNull(); // descend à Sol2
+    expect(screen.getByRole('link', { name: /ah ! vous dirai-je/i })).toBeInTheDocument(); // Do3–La3
+    expect(screen.queryByRole('link', { name: /menuet/i })).toBeNull();
+    expect(JSON.parse(localStorage.getItem('solfege.morceaux.filtre')!)).toEqual({ de: 60, a: 69 });
+    fireEvent.click(screen.getByRole('button', { name: /effacer les filtres/i }));
+    expect(screen.getByRole('link', { name: /menuet/i })).toBeInTheDocument();
+  });
+  it('longueur maximale', () => {
+    at('/morceaux');
+    fireEvent.change(screen.getByLabelText('Longueur maximale'), { target: { value: '40' } });
+    expect(screen.getByRole('link', { name: /au clair de la lune/i })).toBeInTheDocument(); // 33 notes
+    expect(screen.queryByRole('link', { name: /ode à la joie/i })).toBeNull(); // 62 notes
+  });
 });

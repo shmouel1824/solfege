@@ -113,3 +113,11 @@ describe('version 2 : cours', () => {
       .rejects.toThrow('Fichier de progression invalide.');
   });
 });
+
+it('export / import : les résultats des morceaux suivent', async () => {
+  localStorage.setItem('solfege.morceaux.resultats', JSON.stringify({ 'frere-jacques|sol|attente|droite': { precision: 1, etoiles: 3, date: 1, fois: 2 } }));
+  const json = await exportData();
+  localStorage.removeItem('solfege.morceaux.resultats');
+  await importData(json);
+  expect(JSON.parse(localStorage.getItem('solfege.morceaux.resultats')!)['frere-jacques|sol|attente|droite'].etoiles).toBe(3);
+});

@@ -28,3 +28,30 @@
 .numero-mesure { position: absolute; left: 0; top: 4px; font-size: .8rem; color: var(--muted); }
 .morceau-source { margin: 14px 4px 40px; }
 .morceau-source p { margin: 4px 0; }
+
+/* Jouer le morceau */
+.jeu-reglages { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; width: 100%; }
+.field-inline { display: flex; align-items: center; gap: 8px; }
+.field-inline > span:first-child { font-weight: 600; font-size: .92rem; }
+.octave { display: inline-flex; align-items: center; gap: 6px; }
+.octave .btn { padding: 4px 12px; }
+.jeu-compteurs { display: flex; flex-wrap: wrap; gap: 6px 22px; width: 100%; margin: 0; }
+.jeu-compteurs strong { font-size: 1.15rem; margin-left: 4px; }
+.jeu-compteurs .ok { color: var(--ok); }
+.jeu-compteurs .err { color: var(--err); }
+.jeu-piano { position: sticky; bottom: 8px; z-index: 6; padding: 10px 12px 4px; margin-top: 12px; box-shadow: 0 -6px 24px rgba(40, 30, 20, .14); }
+.jeu-piano .midi-status { margin: 4px 0 0; text-align: center; }
+.morceau--jeu .partition { margin-bottom: 0; }
+.jeu-bilan { text-align: center; margin: 12px 0; }
+.jeu-bilan .stars { font-size: 2rem; color: var(--gold, #c99a3a); margin: 0; }
+.jeu-bilan h2 { margin: 4px 0; }
+.jeu-bilan-chiffres { display: flex; justify-content: center; gap: 40px; margin: 12px 0; }
+.jeu-bilan-chiffres div { display: grid; gap: 2px; }
+.jeu-bilan-chiffres strong { font-size: 1.4rem; }
+.jeu-bilan .setup-actions { justify-content: center; }
+.faible { margin: 0 6px; }
+.morceaux-filtres { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin: 12px 0 6px; }
+.morceaux-filtres p { width: 100%; margin: 0; }
+.morceau-etoiles { margin-left: auto; color: var(--gold, #c99a3a); letter-spacing: 1px; }
+.morceau--jeu .morceau-barre { position: static; }
+.jeu-piano .jeu-compteurs { margin: 0 0 8px; }

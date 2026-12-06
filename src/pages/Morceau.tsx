@@ -1,15 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Staff } from '../components/Staff/Staff';
+import { Staff, type StaffNote } from '../components/Staff/Staff';
+import { Piano, type KeyMark } from '../components/Piano/Piano';
 import { loadPiano, playNote, releaseNote, unlockAudio } from '../audio/piano';
+import { useNoteInput } from '../input/useNoteInput';
 import { morceauParId } from '../morceaux/reserve';
 import { miseEnPage, LARGEUR_LIGNE } from '../morceaux/mise-en-page';
+import { creerJeu, jeuReducer, momentDe, resultat, type Jeu, type Mains, type ModeJeu, type Resultat } from '../morceaux/jeu';
+import { cleResultat, enregistrerResultat } from '../morceaux/progression';
 import type { Version } from '../morceaux/types';
+import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName } from '../theory/pitch';
 import { NIVEAUX_MORCEAUX } from './Morceaux';
 import '../morceaux/morceaux.css';
 
 const CLE_VERSION = 'solfege.morceaux.version';
 const CLE_TEMPO = 'solfege.morceaux.tempo';
+const CLE_JEU = 'solfege.morceaux.jeu';
+
+interface ReglagesJeu { mode: ModeJeu; mains: Mains; octave: number; extrait: number }
+const JEU_DEFAUT: ReglagesJeu = { mode: 'attente', mains: 'deux', octave: 0, extrait: 0 };
 
 function lire<T>(cle: string, defaut: T, ok: (v: unknown) => v is T): T {
   try {
@@ -20,31 +29,125 @@ function lire<T>(cle: string, defaut: T, ok: (v: unknown) => v is T): T {
 function ecrire(cle: string, v: unknown) {
   try { localStorage.setItem(cle, JSON.stringify(v)); } catch { /* stockage indisponible */ }
 }
+const estReglages = (v: unknown): v is ReglagesJeu => {
+  const r = v as ReglagesJeu;
+  return !!r && ['attente', 'rythme'].includes(r.mode) && ['deux', 'droite', 'gauche'].includes(r.mains)
+    && [-1, 0, 1].includes(r.octave) && [0, 8, 16, 32].includes(r.extrait);
+};
+const nom = (midi: number) => pitchName(midiToPitch(midi));
+const pct = (x: number) => `${Math.round(x * 100)} %`;
 
 export function Morceau() {
   const { id } = useParams();
   const m = id ? morceauParId(id) : undefined;
   const [version, setVersion] = useState<Version>(() => lire(CLE_VERSION, 'sol', (v): v is Version => v === 'sol' || v === 'sol-fa'));
   const [tempoPct, setTempoPct] = useState<number>(() => lire(CLE_TEMPO, 100, (v): v is number => typeof v === 'number' && v >= 50 && v <= 120));
+  const [reglages, setReglages] = useState<ReglagesJeu>(() => lire(CLE_JEU, JEU_DEFAUT, estReglages));
   const [enLecture, setEnLecture] = useState(false);
   const [actives, setActives] = useState<Set<string>>(new Set());
   const [video, setVideo] = useState(false);
+  const [jeuOuvert, setJeuOuvert] = useState(false);
+  const [jeu, setJeu] = useState<Jeu | null>(null);
+  const [bilan, setBilan] = useState<(Resultat & { record: boolean; jeu: Jeu }) | null>(null);
+  const [marques, setMarques] = useState<Map<number, KeyMark>>(new Map());
   const minuteries = useRef<number[]>([]);
   const sonnantes = useRef<Set<number>>(new Set());
   const lignesRef = useRef<(HTMLDivElement | null)[]>([]);
+  const jeuRef = useRef<Jeu | null>(null);
+  jeuRef.current = jeu;
 
-  const partition = useMemo(() => (m ? miseEnPage(m, version) : null), [m, version]);
+  const mains: Mains = version === 'sol' ? 'deux' : reglages.mains;
+  const partition = useMemo(
+    () => (m ? miseEnPage(m, version, { octave: reglages.octave, maxNotes: reglages.extrait || undefined }) : null),
+    [m, version, reglages.octave, reglages.extrait],
+  );
+  const msParNoire = m ? 60000 / (m.tempo * tempoPct / 100) : 600;
 
-  const arreter = useCallback(() => {
+  const toutArreter = useCallback(() => {
     minuteries.current.forEach((t) => window.clearTimeout(t));
     minuteries.current = [];
     sonnantes.current.forEach((midi) => releaseNote(midi));
     sonnantes.current.clear();
     setActives(new Set());
     setEnLecture(false);
+    setJeu(null);
   }, []);
+  useEffect(() => toutArreter, [toutArreter, version, id, reglages.octave, reglages.extrait, reglages.mains]);
 
-  useEffect(() => arreter, [arreter, version, id]);
+  const plan = (ms: number, f: () => void) => { minuteries.current.push(window.setTimeout(f, Math.max(0, ms))); };
+  const sonner = (midis: number[], dureeMs: number, velocite = 0.7) => {
+    midis.forEach((midi) => { playNote(midi, velocite); sonnantes.current.add(midi); });
+    plan(Math.max(80, dureeMs - 30), () => midis.forEach((midi) => { releaseNote(midi); sonnantes.current.delete(midi); }));
+  };
+  const suivreLigne = (ligne: number) => lignesRef.current[ligne]?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+
+  // --- Jeu : fin de partie, suivi de la ligne, main jouée par l'application en mode attente ---
+  const indexPrec = useRef(-1);
+  useEffect(() => {
+    if (!jeu) { indexPrec.current = -1; return; }
+    if (jeu.index !== indexPrec.current && !jeu.fini) suivreLigne(jeu.etapes[jeu.index].ligne);
+    if (jeu.mode === 'attente' && indexPrec.current >= 0 && jeu.index > indexPrec.current) {
+      // l'étape vient d'être jouée : l'autre main sonne avec elle, puis les moments sans note pour l'élève, au tempo
+      const depart = jeu.etapes[indexPrec.current].temps;
+      for (let k = indexPrec.current; k < jeu.index; k++) {
+        const e = jeu.etapes[k];
+        const dur = ((jeu.etapes[k + 1]?.temps ?? e.temps + 1) - e.temps) * msParNoire;
+        if (e.auto.length) plan((e.temps - depart) * msParNoire, () => sonner(e.auto, dur, 0.55));
+      }
+    }
+    indexPrec.current = jeu.index;
+    if (jeu.fini && !bilan) {
+      const r = resultat(jeu, performance.now());
+      const record = enregistrerResultat(cleResultat(m!.id, version, jeu.mode, mains), r);
+      setBilan({ ...r, record, jeu });
+      setJeu(null);
+      minuteries.current.forEach((t) => window.clearTimeout(t));
+      minuteries.current = [];
+    }
+  }, [jeu]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // En rythme : le temps avance tout seul
+  useEffect(() => {
+    if (!jeu || jeu.mode !== 'rythme') return;
+    const t = window.setInterval(() => setJeu((j) => (j ? jeuReducer(j, { type: 'tick', now: performance.now() }) : j)), 40);
+    return () => window.clearInterval(t);
+  }, [jeu?.mode, jeu === null]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Retour sur le piano : vert / rouge, et la bonne touche en jaune après une erreur
+  useEffect(() => {
+    const d = jeu?.dernier;
+    if (!d) return;
+    const mq = new Map<number, KeyMark>([[d.midi, d.juste ? 'ok' : 'err']]);
+    if (!d.juste && d.attendu !== undefined) mq.set(d.attendu, 'hint');
+    setMarques(mq);
+    const t = window.setTimeout(() => setMarques(new Map()), d.juste ? 300 : 900);
+    return () => window.clearTimeout(t);
+  }, [jeu?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const noteOn = useCallback((midi: number) => {
+    unlockAudio();
+    playNote(midi);
+    if (jeuRef.current) setJeu((j) => (j ? jeuReducer(j, { type: 'note', midi, now: performance.now() }) : j));
+  }, []);
+  const noteOff = useCallback((midi: number) => { if (!sonnantes.current.has(midi)) releaseNote(midi); }, []);
+
+  // Piano : toute l'étendue du morceau, en octaves entières
+  const etendue = useMemo<[number, number]>(() => {
+    if (!partition) return [48, 83];
+    const ms = partition.moments.flatMap((x) => x.midis);
+    const lo = Math.max(MIDI_MIN, Math.floor(Math.min(...ms) / 12) * 12);
+    const hi = Math.min(MIDI_MAX, Math.floor(Math.max(...ms) / 12) * 12 + 11);
+    return [lo, Math.max(hi, lo + 23)];
+  }, [partition]);
+  // Le clavier d'ordinateur se place sur la note la plus grave que l'élève doit jouer.
+  const plusGrave = useMemo(() => {
+    if (!partition) return 60;
+    const notes = partition.moments
+      .filter((x) => mains === 'deux' || (mains === 'droite') === x.ids[0].startsWith('d-'))
+      .flatMap((x) => x.midis);
+    return notes.length ? Math.min(...notes) : 60;
+  }, [partition, mains]);
+  const { midiStatus, baseOctave } = useNoteInput({ onNoteOn: noteOn, onNoteOff: noteOff, enabled: jeuOuvert, followOctave: Math.floor(plusGrave / 12) - 2 });
 
   if (!m || !partition) {
     return (
@@ -56,40 +159,77 @@ export function Morceau() {
   }
 
   const ecouter = async () => {
-    arreter();
+    toutArreter();
     await unlockAudio().catch(() => {});
     await loadPiano().catch(() => {});
     setEnLecture(true);
-    const msParNoire = 60000 / (m.tempo * tempoPct / 100);
     let derniereLigne = -1;
-    const plan = (ms: number, f: () => void) => minuteries.current.push(window.setTimeout(f, ms));
     for (const mo of partition.moments) {
       const debut = mo.temps * msParNoire;
-      const fin = (mo.temps + mo.duree) * msParNoire;
       plan(debut, () => {
-        if (!mo.lieeAvant) mo.midis.forEach((midi) => { playNote(midi); sonnantes.current.add(midi); });
+        if (!mo.lieeAvant) sonner(mo.midis, mo.duree * msParNoire);
         setActives((s) => new Set([...s, ...mo.ids]));
-        if (mo.ligne !== derniereLigne) {
-          derniereLigne = mo.ligne;
-          lignesRef.current[mo.ligne]?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
-        }
+        if (mo.ligne !== derniereLigne) { derniereLigne = mo.ligne; suivreLigne(mo.ligne); }
       });
-      plan(Math.max(debut + 40, fin - 25), () => {
-        mo.midis.forEach((midi) => { releaseNote(midi); sonnantes.current.delete(midi); });
+      plan(Math.max(debut + 40, (mo.temps + mo.duree) * msParNoire - 25), () => {
         setActives((s) => { const n = new Set(s); mo.ids.forEach((x) => n.delete(x)); return n; });
       });
     }
     plan(partition.total * msParNoire + 200, () => setEnLecture(false));
   };
 
+  const commencer = async () => {
+    toutArreter();
+    setBilan(null);
+    await unlockAudio().catch(() => {});
+    await loadPiano().catch(() => {});
+    let j = creerJeu(partition, mains, reglages.mode, msParNoire);
+    if (reglages.mode === 'rythme') {
+      const now = performance.now();
+      j = jeuReducer(j, { type: 'demarrer', now });
+      // décompte : un clic par noire pendant une mesure, puis la main de l'application au tempo
+      const clics = Math.round(j.decompteMs / msParNoire);
+      for (let k = 0; k < clics; k++) plan(k * msParNoire, () => sonner([k === 0 ? 96 : 91], 120, 0.45));
+      j.etapes.forEach((e, i) => {
+        if (!e.auto.length) return;
+        const dur = ((j.etapes[i + 1]?.temps ?? e.temps + 1) - e.temps) * msParNoire;
+        plan(momentDe(j, i) - now, () => sonner(e.auto, dur, 0.55));
+      });
+    } else {
+      // les moments du début sans note pour l'élève passent au tempo
+      j.etapes.slice(0, j.index).forEach((e, i) => {
+        const dur = ((j.etapes[i + 1]?.temps ?? e.temps + 1) - e.temps) * msParNoire;
+        if (e.auto.length) plan(e.temps * msParNoire, () => sonner(e.auto, dur, 0.55));
+      });
+    }
+    setJeu(j);
+  };
+
   const changerVersion = (v: Version) => { setVersion(v); ecrire(CLE_VERSION, v); };
   const changerTempo = (p: number) => { setTempoPct(p); ecrire(CLE_TEMPO, p); };
+  const changerReglages = (patch: Partial<ReglagesJeu>) => {
+    const r = { ...reglages, ...patch };
+    setReglages(r);
+    ecrire(CLE_JEU, r);
+  };
   const lienYoutube = m.youtube
     ? `https://www.youtube.com/watch?v=${m.youtube.id}`
     : `https://www.youtube.com/results?search_query=${encodeURIComponent(m.rechercheYoutube)}`;
 
+  const etatNote = (n: StaffNote): StaffNote => {
+    if (actives.has(n.id)) return { ...n, state: 'target' };
+    const affiche = jeu ?? bilan?.jeu;
+    if (affiche) {
+      const st = affiche.statuts[n.id];
+      if (st) return { ...n, state: st };
+      if (jeu && !jeu.fini && jeu.etapes[jeu.index]?.tousIds.includes(n.id)) return { ...n, state: 'target' };
+    }
+    return n;
+  };
+  const enJeu = jeu !== null;
+
   return (
-    <div className="morceau">
+    <div className={`morceau${jeuOuvert ? ' morceau--jeu' : ''}`}>
       <header className="morceau-head">
         <Link to="/morceaux" className="muted small">← Tous les morceaux</Link>
         <p className="eyebrow">Niveau {m.niveau} · {NIVEAUX_MORCEAUX[m.niveau].titre}</p>
@@ -100,23 +240,89 @@ export function Morceau() {
 
       <div className="morceau-barre card">
         <div className="segmented" role="radiogroup" aria-label="Version">
-          <button role="radio" aria-checked={version === 'sol'} className={version === 'sol' ? 'on' : ''} onClick={() => changerVersion('sol')}>𝄞 Clé de sol</button>
-          <button role="radio" aria-checked={version === 'sol-fa'} className={version === 'sol-fa' ? 'on' : ''} onClick={() => changerVersion('sol-fa')}>𝄞 + 𝄢 Sol + fa</button>
+          <button role="radio" aria-checked={version === 'sol'} className={version === 'sol' ? 'on' : ''} disabled={enJeu} onClick={() => changerVersion('sol')}>𝄞 Clé de sol</button>
+          <button role="radio" aria-checked={version === 'sol-fa'} className={version === 'sol-fa' ? 'on' : ''} disabled={enJeu} onClick={() => changerVersion('sol-fa')}>𝄞 + 𝄢 Sol + fa</button>
         </div>
         <div className="morceau-ecoute">
           {enLecture
-            ? <button className="btn" onClick={arreter}>⏹ Arrêter</button>
-            : <button className="btn btn-primary" onClick={ecouter}>🔊 Écouter</button>}
+            ? <button className="btn" onClick={toutArreter}>⏹ Arrêter</button>
+            : <button className="btn" onClick={ecouter} disabled={enJeu}>🔊 Écouter</button>}
           <label className="tempo">
             <span>Tempo : {tempoPct} % <small className="muted">({Math.round(m.tempo * tempoPct / 100)} à la noire)</small></span>
-            <input type="range" aria-label="Tempo" min={50} max={120} step={5} value={tempoPct} disabled={enLecture} onChange={(e) => changerTempo(Number(e.target.value))} />
+            <input type="range" aria-label="Tempo" min={50} max={120} step={5} value={tempoPct} disabled={enLecture || enJeu} onChange={(e) => changerTempo(Number(e.target.value))} />
           </label>
         </div>
         <div className="morceau-video">
+          <button className={`btn${jeuOuvert ? '' : ' btn-primary'}`} onClick={() => { if (jeuOuvert) toutArreter(); setJeuOuvert((o) => !o); }} aria-expanded={jeuOuvert}>
+            {jeuOuvert ? '✕ Fermer le piano' : '🎹 Jouer'}
+          </button>
           <a className="btn" href={lienYoutube} target="_blank" rel="noopener noreferrer">▶ {m.youtube ? 'Voir sur YouTube' : 'Chercher sur YouTube'}</a>
           {m.youtube && <button className="btn" onClick={() => setVideo((v) => !v)}>{video ? 'Masquer la vidéo' : 'Afficher la vidéo ici'}</button>}
         </div>
+
+        <div className="jeu-reglages">
+          <label className="field-inline">
+            <span>Octave</span>
+            <span className="octave">
+              <button className="btn" aria-label="Une octave plus bas" disabled={enJeu || reglages.octave <= -1} onClick={() => changerReglages({ octave: reglages.octave - 1 })}>↓</button>
+              <strong>{reglages.octave === 0 ? 'écrite' : reglages.octave > 0 ? '+1' : '−1'}</strong>
+              <button className="btn" aria-label="Une octave plus haut" disabled={enJeu || reglages.octave >= 1} onClick={() => changerReglages({ octave: reglages.octave + 1 })}>↑</button>
+            </span>
+          </label>
+          <label className="field-inline">
+            <span>Extrait</span>
+            <select aria-label="Extrait" value={reglages.extrait} disabled={enJeu} onChange={(e) => changerReglages({ extrait: Number(e.target.value) })}>
+              <option value={0}>Tout le morceau</option>
+              <option value={8}>8 premières notes</option>
+              <option value={16}>16 premières notes</option>
+              <option value={32}>32 premières notes</option>
+            </select>
+          </label>
+          {jeuOuvert && (
+            <>
+              <label className="field-inline">
+                <span>Suivi</span>
+                <select aria-label="Suivi" value={reglages.mode} disabled={enJeu} onChange={(e) => changerReglages({ mode: e.target.value as ModeJeu })}>
+                  <option value="attente">Attendre ma note</option>
+                  <option value="rythme">En rythme (métronome)</option>
+                </select>
+              </label>
+              {version === 'sol-fa' && (
+                <label className="field-inline">
+                  <span>Je joue</span>
+                  <select aria-label="Je joue" value={reglages.mains} disabled={enJeu} onChange={(e) => changerReglages({ mains: e.target.value as Mains })}>
+                    <option value="deux">Les deux mains</option>
+                    <option value="droite">La main droite (l’application joue la gauche)</option>
+                    <option value="gauche">La main gauche (l’application joue la droite)</option>
+                  </select>
+                </label>
+              )}
+              {enJeu
+                ? <button className="btn" onClick={toutArreter}>⏹ Arrêter la partie</button>
+                : <button className="btn btn-primary" onClick={commencer}>Commencer ▶</button>}
+            </>
+          )}
+        </div>
       </div>
+
+      {bilan && (
+        <section className="card jeu-bilan" aria-label="Résultat">
+          <p className="stars" aria-label={`${bilan.etoiles} étoile(s) sur 3`}>{'★'.repeat(bilan.etoiles)}{'☆'.repeat(3 - bilan.etoiles)}</p>
+          <h2>{bilan.etoiles === 3 ? 'Magnifique !' : bilan.etoiles === 2 ? 'Très bien !' : bilan.etoiles === 1 ? 'Bon travail !' : 'Continuez, ça vient !'}</h2>
+          {bilan.record && bilan.precision > 0 && <p className="record">🏆 Nouveau meilleur résultat sur ce morceau !</p>}
+          <div className="jeu-bilan-chiffres">
+            <div><span className="muted">Précision</span><strong>{pct(bilan.precision)}</strong></div>
+            {bilan.rythme !== undefined && <div><span className="muted">Notes à l’heure</span><strong>{pct(bilan.rythme)}</strong></div>}
+            <div><span className="muted">Durée</span><strong>{(bilan.dureeMs / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} s</strong></div>
+          </div>
+          <p className="muted">{bilan.jeu.justes} justes · {bilan.jeu.erreurs} erreurs · {bilan.jeu.manquees} manquées</p>
+          {bilan.faibles.length > 0 && <p>À retravailler : {bilan.faibles.map((f) => <strong key={f.midi} className="faible">{nom(f.midi)}</strong>)}</p>}
+          <div className="setup-actions">
+            <button className="btn btn-primary" onClick={commencer}>↻ Rejouer</button>
+            <button className="btn" onClick={() => setBilan(null)}>Fermer</button>
+          </div>
+        </section>
+      )}
 
       {video && m.youtube && (
         <div className="morceau-iframe card">
@@ -136,7 +342,7 @@ export function Morceau() {
             <Staff
               layout={l.layout}
               width={LARGEUR_LIGNE}
-              notes={l.notes.map((n) => (actives.has(n.id) ? { ...n, state: 'target' } : n))}
+              notes={l.notes.map(etatNote)}
               barlines={l.barlines}
               ties={l.ties}
               chiffrage={l.chiffrage}
@@ -145,6 +351,24 @@ export function Morceau() {
           </div>
         ))}
       </section>
+
+      {jeuOuvert && (
+        <div className="jeu-piano card">
+          {enJeu && (
+          <p className="jeu-compteurs" aria-live="polite">
+            <span>Justes <strong className="ok">{jeu.justes}</strong></span>
+            <span>Erreurs <strong className="err">{jeu.erreurs + jeu.manquees}</strong></span>
+            <span>Étape <strong>{Math.min(jeu.index + 1, jeu.etapes.length)} / {jeu.etapes.length}</strong></span>
+            {jeu.mode === 'rythme' && <span className="muted">Le métronome compte une mesure, puis jouez chaque note à son moment.</span>}
+          </p>
+        )}
+          <Piano low={etendue[0]} high={etendue[1]} marks={marques} onNoteOn={noteOn} onNoteOff={noteOff} />
+          <p className="midi-status muted small">
+            ⌨️ Clavier d’ordinateur : Q = Do{baseOctave} (← → pour changer d’octave).{' '}
+            {midiStatus === 'ok' ? '🎹 Clavier MIDI prêt : branchez-le à tout moment.' : midiStatus === 'unsupported' ? 'Ce navigateur ne gère pas le MIDI.' : ''}
+          </p>
+        </div>
+      )}
 
       <footer className="morceau-source muted small">
         <p><strong>Source :</strong> {m.source}</p>
