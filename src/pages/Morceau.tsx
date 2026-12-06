@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Staff, type StaffNote } from '../components/Staff/Staff';
 import { Piano, type KeyMark } from '../components/Piano/Piano';
@@ -8,7 +8,9 @@ import { morceauParId } from '../morceaux/reserve';
 import { miseEnPage, LARGEUR_LIGNE } from '../morceaux/mise-en-page';
 import { creerJeu, jeuReducer, momentDe, resultat, type Jeu, type Mains, type ModeJeu, type Resultat } from '../morceaux/jeu';
 import { cleResultat, enregistrerResultat } from '../morceaux/progression';
-import type { Version } from '../morceaux/types';
+import type { Morceau as MorceauT, Version } from '../morceaux/types';
+import { persoParId, retirer } from '../morceaux/maReserve';
+import { useNavigate } from 'react-router-dom';
 import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName } from '../theory/pitch';
 import { NIVEAUX_MORCEAUX } from './Morceaux';
 import '../morceaux/morceaux.css';
@@ -37,9 +39,34 @@ const estReglages = (v: unknown): v is ReglagesJeu => {
 const nom = (midi: number) => pitchName(midiToPitch(midi));
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
+/** Page d'un morceau de la réserve ou de « Ma réserve ». */
 export function Morceau() {
   const { id } = useParams();
-  const m = id ? morceauParId(id) : undefined;
+  const m = id ? morceauParId(id) ?? persoParId(id) : undefined;
+  if (!m) {
+    return (
+      <div className="card">
+        <h1>Morceau introuvable</h1>
+        <Link className="btn" to="/morceaux">Retour aux morceaux</Link>
+      </div>
+    );
+  }
+  return <MorceauVue key={m.id} m={m} actions={m.id.startsWith('perso-') ? <Retirer id={m.id} /> : undefined} />;
+}
+
+function Retirer({ id }: { id: string }) {
+  const [confirmer, setConfirmer] = useState(false);
+  const navigate = useNavigate();
+  return confirmer
+    ? <p className="garder">Retirer ce morceau de « Ma réserve » ?{' '}
+        <button className="btn" onClick={() => { retirer(id); navigate('/morceaux'); }}>Oui, retirer</button>{' '}
+        <button className="btn" onClick={() => setConfirmer(false)}>Annuler</button></p>
+    : <p className="garder"><span className="badge">Ma réserve</span> <button className="btn" onClick={() => setConfirmer(true)}>🗑 Retirer de ma réserve</button></p>;
+}
+
+/** Partition, écoute et jeu d'un morceau ; `actions` s'affiche sous la présentation. */
+export function MorceauVue({ m, actions, retour = true }: { m: MorceauT; actions?: ReactNode; retour?: boolean }) {
+  const id = m.id;
   const [version, setVersion] = useState<Version>(() => lire(CLE_VERSION, 'sol', (v): v is Version => v === 'sol' || v === 'sol-fa'));
   const [tempoPct, setTempoPct] = useState<number>(() => lire(CLE_TEMPO, 100, (v): v is number => typeof v === 'number' && v >= 50 && v <= 120));
   const [reglages, setReglages] = useState<ReglagesJeu>(() => lire(CLE_JEU, JEU_DEFAUT, estReglages));
@@ -58,10 +85,10 @@ export function Morceau() {
 
   const mains: Mains = version === 'sol' ? 'deux' : reglages.mains;
   const partition = useMemo(
-    () => (m ? miseEnPage(m, version, { octave: reglages.octave, maxNotes: reglages.extrait || undefined }) : null),
+    () => miseEnPage(m, version, { octave: reglages.octave, maxNotes: reglages.extrait || undefined }),
     [m, version, reglages.octave, reglages.extrait],
   );
-  const msParNoire = m ? 60000 / (m.tempo * tempoPct / 100) : 600;
+  const msParNoire = 60000 / (m.tempo * tempoPct / 100);
 
   const toutArreter = useCallback(() => {
     minuteries.current.forEach((t) => window.clearTimeout(t));
@@ -98,7 +125,7 @@ export function Morceau() {
     indexPrec.current = jeu.index;
     if (jeu.fini && !bilan) {
       const r = resultat(jeu, performance.now());
-      const record = enregistrerResultat(cleResultat(m!.id, version, jeu.mode, mains), r);
+      const record = enregistrerResultat(cleResultat(m.id, version, jeu.mode, mains), r);
       setBilan({ ...r, record, jeu });
       setJeu(null);
       minuteries.current.forEach((t) => window.clearTimeout(t));
@@ -133,7 +160,6 @@ export function Morceau() {
 
   // Piano : toute l'étendue du morceau, en octaves entières
   const etendue = useMemo<[number, number]>(() => {
-    if (!partition) return [48, 83];
     const ms = partition.moments.flatMap((x) => x.midis);
     const lo = Math.max(MIDI_MIN, Math.floor(Math.min(...ms) / 12) * 12);
     const hi = Math.min(MIDI_MAX, Math.floor(Math.max(...ms) / 12) * 12 + 11);
@@ -141,22 +167,12 @@ export function Morceau() {
   }, [partition]);
   // Le clavier d'ordinateur se place sur la note la plus grave que l'élève doit jouer.
   const plusGrave = useMemo(() => {
-    if (!partition) return 60;
     const notes = partition.moments
       .filter((x) => mains === 'deux' || (mains === 'droite') === x.ids[0].startsWith('d-'))
       .flatMap((x) => x.midis);
     return notes.length ? Math.min(...notes) : 60;
   }, [partition, mains]);
   const { midiStatus, baseOctave } = useNoteInput({ onNoteOn: noteOn, onNoteOff: noteOff, enabled: jeuOuvert, followOctave: Math.floor(plusGrave / 12) - 2 });
-
-  if (!m || !partition) {
-    return (
-      <div className="card">
-        <h1>Morceau introuvable</h1>
-        <Link className="btn" to="/morceaux">Retour aux morceaux</Link>
-      </div>
-    );
-  }
 
   const ecouter = async () => {
     toutArreter();
@@ -231,11 +247,12 @@ export function Morceau() {
   return (
     <div className={`morceau${jeuOuvert ? ' morceau--jeu' : ''}`}>
       <header className="morceau-head">
-        <Link to="/morceaux" className="muted small">← Tous les morceaux</Link>
+        {retour && <Link to="/morceaux" className="muted small">← Tous les morceaux</Link>}
         <p className="eyebrow">Niveau {m.niveau} · {NIVEAUX_MORCEAUX[m.niveau].titre}</p>
         <h1>{m.titre}</h1>
         <p className="muted">{m.compositeur} · {m.epoque}</p>
         <p>{m.presentation}</p>
+        {actions}
       </header>
 
       <div className="morceau-barre card">
@@ -256,7 +273,7 @@ export function Morceau() {
           <button className={`btn${jeuOuvert ? '' : ' btn-primary'}`} onClick={() => { if (jeuOuvert) toutArreter(); setJeuOuvert((o) => !o); }} aria-expanded={jeuOuvert}>
             {jeuOuvert ? '✕ Fermer le piano' : '🎹 Jouer'}
           </button>
-          <a className="btn" href={lienYoutube} target="_blank" rel="noopener noreferrer">▶ {m.youtube ? 'Voir sur YouTube' : 'Chercher sur YouTube'}</a>
+          {(m.youtube || m.rechercheYoutube) && <a className="btn" href={lienYoutube} target="_blank" rel="noopener noreferrer">▶ {m.youtube ? 'Voir sur YouTube' : 'Chercher sur YouTube'}</a>}
           {m.youtube && <button className="btn" onClick={() => setVideo((v) => !v)}>{video ? 'Masquer la vidéo' : 'Afficher la vidéo ici'}</button>}
         </div>
 
@@ -374,7 +391,7 @@ export function Morceau() {
         <p><strong>Source :</strong> {m.source}</p>
         {m.adaptation && <p><strong>Adaptation :</strong> {m.adaptation}</p>}
         {version === 'sol-fa' && m.accompagnement && <p><strong>Main gauche :</strong> {m.accompagnement}</p>}
-        <p>Œuvre du domaine public ; partition écrite pour cette application.</p>
+        {!m.id.startsWith('exercice-') && !m.id.startsWith('perso-exercice-') && <p>Œuvre du domaine public ; partition écrite pour cette application.</p>}
       </footer>
     </div>
   );

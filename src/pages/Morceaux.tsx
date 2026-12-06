@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { RESERVE } from '../morceaux/reserve';
 import { parseVoix } from '../morceaux/notation';
 import { correspond, etoilesDuMorceau, lireResultats, notesDuMorceau, type Filtre } from '../morceaux/progression';
-import type { Version } from '../morceaux/types';
+import type { Morceau, Version } from '../morceaux/types';
+import { lireMaReserve } from '../morceaux/maReserve';
 import { midiToPitch, pitchName } from '../theory/pitch';
 import '../morceaux/morceaux.css';
 
@@ -37,6 +38,23 @@ export function Morceaux() {
     try { localStorage.setItem(CLE_FILTRE, JSON.stringify(f)); } catch { /* ignore */ }
   };
   const visibles = RESERVE.filter((m) => correspond(m, version, filtre));
+  const miens = lireMaReserve().filter((m) => correspond(m, version, filtre));
+  const carte = (m: Morceau) => {
+    const mesures = parseVoix(m.mainDroite, m.chiffrage, m.levee).at(-1)!.mesure + 1;
+    const notes = notesDuMorceau(m, version);
+    const etoiles = etoilesDuMorceau(m.id, resultats);
+    return (
+      <Link key={m.id} to={`/morceaux/${m.id}`} className="card morceau-card">
+        <h3>{m.titre}</h3>
+        <p className="muted">{m.compositeur} · {m.epoque}</p>
+        <p className="morceau-meta">
+          <span className="badge">{m.chiffrage}</span><span>{mesures} mesures</span>
+          <span>{nom(Math.min(...notes))}–{nom(Math.max(...notes))}</span>
+          <span className="morceau-etoiles" aria-label={`${etoiles} étoile(s) sur 3`}>{'★'.repeat(etoiles)}{'☆'.repeat(3 - etoiles)}</span>
+        </p>
+      </Link>
+    );
+  };
   const niveaux = [...new Set(visibles.map((m) => m.niveau))];
   const actif = Object.keys(filtre).length > 0;
   return (
@@ -75,6 +93,17 @@ export function Morceaux() {
           sur la page d’un morceau, vous pourrez encore le déplacer d’une octave ou n’en jouer qu’un extrait.
         </p>
       </section>
+      <Link to="/morceaux/exercice" className="card morceau-card generateur-carte">
+        <h3>🎲 Mélodies d’exercice</h3>
+        <p className="muted">Des mélodies inventées à volonté d’après vos réglages (tonalité, zone, rythmes, intervalles), à écouter, jouer et garder.</p>
+      </Link>
+      {miens.length > 0 && (
+        <section className="level">
+          <p className="eyebrow">Gardées par vous</p>
+          <h2>⭐ Ma réserve</h2>
+          <div className="morceaux-grid">{miens.map(carte)}</div>
+        </section>
+      )}
       {visibles.length === 0 && <p className="card">Aucun morceau ne tient dans ces filtres : élargissez votre zone ou la longueur.</p>}
       {niveaux.map((n) => (
         <section key={n} className="level">
@@ -82,22 +111,7 @@ export function Morceaux() {
           <h2>{NIVEAUX_MORCEAUX[n].titre}</h2>
           <p className="muted">{NIVEAUX_MORCEAUX[n].texte}</p>
           <div className="morceaux-grid">
-            {visibles.filter((m) => m.niveau === n).map((m) => {
-              const mesures = parseVoix(m.mainDroite, m.chiffrage, m.levee).at(-1)!.mesure + 1;
-              const notes = notesDuMorceau(m, version);
-              const etoiles = etoilesDuMorceau(m.id, resultats);
-              return (
-                <Link key={m.id} to={`/morceaux/${m.id}`} className="card morceau-card">
-                  <h3>{m.titre}</h3>
-                  <p className="muted">{m.compositeur} · {m.epoque}</p>
-                  <p className="morceau-meta">
-                    <span className="badge">{m.chiffrage}</span><span>{mesures} mesures</span>
-                    <span>{nom(Math.min(...notes))}–{nom(Math.max(...notes))}</span>
-                    <span className="morceau-etoiles" aria-label={`${etoiles} étoile(s) sur 3`}>{'★'.repeat(etoiles)}{'☆'.repeat(3 - etoiles)}</span>
-                  </p>
-                </Link>
-              );
-            })}
+            {visibles.filter((m) => m.niveau === n).map(carte)}
           </div>
         </section>
       ))}

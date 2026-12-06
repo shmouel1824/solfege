@@ -363,7 +363,7 @@ export const SECTIONS: AideSection[] = [
     id: 'morceaux',
     icone: '🎼',
     titre: 'Les morceaux',
-    resume: 'La réserve, les filtres, la partition en sol ou sol + fa, l’écoute, et jouer le morceau avec correction.',
+    resume: 'La réserve, les filtres, la partition, l’écoute, jouer avec correction, les mélodies d’exercice et « Ma réserve ».',
     contenu: (
       <>
         <p>La rubrique <strong>Morceaux</strong> rassemble de vrais morceaux, classés du plus simple au plus difficile.</p>
@@ -436,6 +436,24 @@ export const SECTIONS: AideSection[] = [
           À la fin : les étoiles (95, 80 et 60 % de précision, comme la lecture de notes), la précision (justes divisées par justes + erreurs + manquées),
           en rythme la part des notes à l’heure, la durée et les notes à retravailler. Les notes restent colorées sur la partition pour voir où étaient les fautes.
           Le meilleur résultat est retenu pour chaque morceau, chaque version, chaque suivi et chaque main ; il fait partie de l’export de la progression.
+        </p>
+        <h2>🎲 Mélodies d’exercice</h2>
+        <p>
+          La carte <strong>Mélodies d’exercice</strong>, en haut de la liste, invente des mélodies à volonté — sans IA, avec des règles de musique simples :
+          elles restent dans la gamme et dans votre zone, avancent surtout par notes voisines, respirent toutes les 4 mesures (sur une note de l’accord de dominante)
+          et finissent sur la tonique, approchée par une note voisine. La main gauche joue une basse par mesure (accords I, IV ou V).
+        </p>
+        <p>Réglages : <strong>tonalité</strong> (do, sol ou fa majeur), <strong>zone</strong> de notes, <strong>nombre de mesures</strong> (4, 8 ou 16), <strong>mesure</strong> (2/4, 3/4, 4/4), <strong>rythmes</strong> (noires et blanches, + croches, + notes pointées) et <strong>intervalles</strong> (notes voisines, petits sauts, sauts jusqu’à la quinte). Ils sont retenus.</p>
+        <ul>
+          <li><strong>🎲 Nouvelle mélodie</strong> en tire une autre. Chaque mélodie a un <strong>numéro</strong> : le même numéro avec les mêmes réglages redonne exactement la même mélodie.</li>
+          <li>La mélodie s’écoute et se joue <strong>exactement comme un morceau</strong> : version sol ou sol + fa, tempo, octave, extrait, suivi, main.</li>
+          <li>Si la zone est trop étroite (il faut au moins 5 notes de la gamme, dont la tonique), un message le dit.</li>
+        </ul>
+        <h2>⭐ Ma réserve</h2>
+        <p>
+          Donnez un titre à une mélodie qui vous plaît et cliquez sur <strong>Garder dans ma réserve</strong> : elle apparaît dans la section « Ma réserve »
+          de la liste, avec ses étoiles, et suit les mêmes filtres. Sur sa page, <strong>🗑 Retirer de ma réserve</strong> la supprime (après confirmation).
+          Ma réserve est enregistrée dans le navigateur et fait partie de l’export de la progression : envoyez ce fichier à Claude pour faire entrer une mélodie dans la réserve officielle.
         </p>
         <h2>Ajouter un morceau</h2>
         <p>

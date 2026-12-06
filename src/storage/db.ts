@@ -1,4 +1,5 @@
 import { CLE_RESULTATS, lireResultats } from '../morceaux/progression';
+import { importerMaReserve, lireMaReserve } from '../morceaux/maReserve';
 import { openDB, deleteDB, type IDBPDatabase } from 'idb';
 import type { SessionSummary } from '../exercise/session';
 import { DEFAULT_SETTINGS, validateSettings, type ReadingSettings } from '../exercise/settings';
@@ -95,12 +96,12 @@ export async function exportData(): Promise<string> {
     version: 2, settings,
     sessions: await d.getAll('sessions'), noteStats: await d.getAll('noteStats'),
     lessons: await d.getAll('lessons'), notions: await d.getAll('notions'),
-    morceaux: lireResultats(),
+    morceaux: lireResultats(), maReserve: lireMaReserve(),
   });
 }
 
 export async function importData(json: string): Promise<void> {
-  let data: { version?: number; settings?: unknown; sessions?: unknown; noteStats?: unknown; lessons?: unknown; notions?: unknown; morceaux?: unknown };
+  let data: { version?: number; settings?: unknown; sessions?: unknown; noteStats?: unknown; lessons?: unknown; notions?: unknown; morceaux?: unknown; maReserve?: unknown };
   try { data = JSON.parse(json); } catch { throw new Error('Fichier de progression invalide.'); }
   const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   const validSession = (x: unknown): x is SessionSummary => {
@@ -139,6 +140,7 @@ export async function importData(json: string): Promise<void> {
     });
     if (ok) { try { localStorage.setItem(CLE_RESULTATS, JSON.stringify(data.morceaux)); } catch { /* ignore */ } }
   }
+  if (data.maReserve !== undefined) importerMaReserve(data.maReserve);
   if (data.settings && typeof data.settings === 'object') {
     const merged = { ...DEFAULT_SETTINGS, ...(data.settings as Partial<ReadingSettings>) };
     if (validateSettings(merged).length === 0) {

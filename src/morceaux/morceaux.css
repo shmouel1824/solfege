@@ -55,3 +55,10 @@
 .morceau-etoiles { margin-left: auto; color: var(--gold, #c99a3a); letter-spacing: 1px; }
 .morceau--jeu .morceau-barre { position: static; }
 .jeu-piano .jeu-compteurs { margin: 0 0 8px; }
+.generateur-reglages { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; }
+.generateur-graine { display: flex; gap: 14px; align-items: center; width: 100%; }
+.generateur-graine input { width: 90px; }
+.generateur .morceau { margin-top: 18px; }
+.garder { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 10px 0 0; }
+.garder input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--surface-2); font: inherit; min-width: 260px; }
+.generateur-carte { margin: 14px 0; border: 2px dashed var(--accent-soft); }

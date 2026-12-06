@@ -121,3 +121,13 @@ it('export / import : les résultats des morceaux suivent', async () => {
   await importData(json);
   expect(JSON.parse(localStorage.getItem('solfege.morceaux.resultats')!)['frere-jacques|sol|attente|droite'].etoiles).toBe(3);
 });
+
+it('export / import : « Ma réserve » suit', async () => {
+  const { garder, lireMaReserve } = await import('../morceaux/maReserve');
+  const { genererMelodie, REGLAGES_GENERATEUR } = await import('../morceaux/generateur');
+  garder(genererMelodie(REGLAGES_GENERATEUR, 4), 'Gardée');
+  const json = await exportData();
+  localStorage.removeItem('solfege.morceaux.perso');
+  await importData(json);
+  expect(lireMaReserve().map((m) => m.titre)).toEqual(['Gardée']);
+});
