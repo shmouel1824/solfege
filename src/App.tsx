@@ -16,6 +16,8 @@ import { Lesson } from './pages/Lesson';
 import { SavoirPlus } from './pages/SavoirPlus';
 import { PlacementTest } from './pages/PlacementTest';
 import { AideIndex, AidePage } from './pages/Aide';
+import { Morceaux } from './pages/Morceaux';
+import { Morceau } from './pages/Morceau';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -42,6 +44,8 @@ export default function App() {
           <Route path="/cours/test-niveau-1" element={<PlacementTest />} />
           <Route path="/cours/:id" element={<Lesson />} />
           <Route path="/cours/:id/en-savoir-plus" element={<SavoirPlus />} />
+          <Route path="/morceaux" element={<Morceaux />} />
+          <Route path="/morceaux/:id" element={<Morceau />} />
           <Route path="/aide" element={<AideIndex />} />
           <Route path="/aide/:section" element={<AidePage />} />
           <Route path="/a-propos" element={<About />} />

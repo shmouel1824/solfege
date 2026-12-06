@@ -32,6 +32,7 @@ export const SECTIONS: AideSection[] = [
           <li><strong>Accueil</strong> : la page d’entrée, avec des raccourcis vers les rubriques principales.</li>
           <li><strong>Lecture de notes</strong> : l’exercice principal. Une note s’affiche, vous la jouez au piano le plus vite possible. Voir <Link to="/aide/reglages">Préparer un exercice</Link>.</li>
           <li><strong>Cours</strong> : la théorie du solfège en leçons courtes, toujours pratiquées au piano. Voir <Link to="/aide/cours">Les cours de théorie</Link>.</li>
+          <li><strong>Morceaux</strong> : de vrais morceaux, avec leur partition et leur écoute. Voir <Link to="/aide/morceaux">Les morceaux</Link>.</li>
           <li><strong>Statistiques</strong> : vos records, vos séances, la carte des notes ratées et la sauvegarde. Voir <Link to="/aide/statistiques">Statistiques et sauvegarde</Link>.</li>
           <li><strong>Mode d’emploi</strong> : ce guide.</li>
           <li><strong>À propos</strong> : la notation, les claviers acceptés et les crédits.</li>
@@ -355,6 +356,63 @@ export const SECTIONS: AideSection[] = [
           À <strong>80 %</strong> ou plus, les quatre leçons du niveau 1 passent en « Acquise » et vous pouvez commencer le niveau 2.
           Sinon, l’écran indique les leçons à revoir.
         </p>
+      </>
+    ),
+  },
+  {
+    id: 'morceaux',
+    icone: '🎼',
+    titre: 'Les morceaux',
+    resume: 'La réserve de morceaux, la partition en clé de sol ou en sol + fa, l’écoute et la vidéo.',
+    contenu: (
+      <>
+        <p>La rubrique <strong>Morceaux</strong> rassemble de vrais morceaux, classés du plus simple au plus difficile.</p>
+        <h2>La réserve</h2>
+        <table className="aide-table">
+          <thead><tr><th>Niveau</th><th>Ce qu’on y travaille</th></tr></thead>
+          <tbody>
+            <tr><td>1 · Premiers morceaux</td><td>Moins d’une octave, noires et blanches</td></tr>
+            <tr><td>2 · Premières croches</td><td>Une octave, croches et notes pointées</td></tr>
+            <tr><td>3 · Les deux mains</td><td>Plus d’une octave, une vraie main gauche</td></tr>
+            <tr><td>4 · Rythmes précis</td><td>Doubles croches, silences, passages d’une main à l’autre</td></tr>
+            <tr><td>5 · Pièces complètes</td><td>Des morceaux entiers</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Tous les morceaux sont <strong>libres de droits</strong> (chansons traditionnelles, compositeurs morts depuis plus de 70 ans).
+          Les partitions ont été écrites pour l’application et <strong>vérifiées contre une source publique</strong>, indiquée en bas de chaque page,
+          avec les adaptations faites (transposition, extrait…).
+        </p>
+        <h2>Clé de sol, ou sol + fa</h2>
+        <ul>
+          <li><strong>𝄞 Clé de sol</strong> : la mélodie seule, à la main droite.</li>
+          <li><strong>𝄞 + 𝄢 Sol + fa</strong> : la mélodie et la main gauche, sur deux portées. Quand la main gauche a été simplifiée, la page le dit.</li>
+        </ul>
+        <p>Votre choix est retenu pour tous les morceaux.</p>
+        <h2>La partition</h2>
+        <p>
+          Elle occupe toute la largeur de la page, quatre mesures par ligne (trois pour les mesures à 3/8), avec le numéro de la première mesure
+          de chaque ligne. Si le morceau dépasse l’écran, faites défiler la page : la barre de commandes reste en haut.
+          Les dièses et bémols sont écrits devant chaque note (pas d’armure pour l’instant).
+        </p>
+        <h2>Écouter avant de jouer</h2>
+        <ul>
+          <li><strong>🔊 Écouter</strong> joue le morceau avec le son de piano de l’application, dans la version choisie. La note jouée <strong>s’allume en orange</strong> et <strong>la page suit toute seule</strong> la ligne en cours.</li>
+          <li>Le curseur <strong>Tempo</strong> (de 50 % à 120 %) ralentit ou accélère l’écoute ; le tempo du morceau à la noire est indiqué à côté. Il se règle avant de lancer l’écoute.</li>
+          <li><strong>⏹ Arrêter</strong> coupe l’écoute à tout moment.</li>
+        </ul>
+        <h2>La vidéo</h2>
+        <p>
+          <strong>▶ Chercher sur YouTube</strong> ouvre une recherche du morceau au piano, pour l’entendre joué par d’autres.
+          Quand une vidéo précise a été choisie et vérifiée pour un morceau, le bouton devient <strong>Voir sur YouTube</strong>,
+          et <strong>Afficher la vidéo ici</strong> la montre dans la page (elle demande une connexion Internet).
+        </p>
+        <h2>Ajouter un morceau</h2>
+        <p>
+          Demandez-le à Claude dans une conversation (« ajoute tel morceau à la réserve ») : il vérifie que l’œuvre est libre de droits,
+          écrit les deux versions, choisit le niveau, teste et publie. Le morceau apparaît après un rechargement de la page.
+        </p>
+        <Astuce>Bientôt : jouer le morceau dans l’application, au clavier ou sur un clavier MIDI, avec correction note par note.</Astuce>
       </>
     ),
   },
