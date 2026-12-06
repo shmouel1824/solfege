@@ -41,6 +41,8 @@ const setup = async (path = '/cours/9.9') => {
     </MemoryRouter>,
   );
   await screen.findByRole('heading', { level: 1, name: /Leçon test/ });
+  // La progression se charge, puis l'écran se déclare prêt : on attend les deux (machine lente comprise).
+  await act(async () => {});
   return r;
 };
 
