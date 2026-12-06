@@ -15,6 +15,8 @@ export interface StaffNote {
   label?: string;
   /** Mise en avant (couleur d'accent) sans être la cible. */
   highlight?: boolean;
+  /** Grand système : force la portée (sinon : clé de sol à partir de Do3). */
+  clef?: Clef;
 }
 
 const GLYPH = {
@@ -83,6 +85,10 @@ export interface StaffProps {
   ties?: [string, string][];
 }
 
+function noteClef(n: StaffNote, layout: StaffLayout): Clef {
+  return layout === 'grand' && n.clef ? n.clef : clefForPitch(n.pitch, layout);
+}
+
 export function Staff({ layout, notes, width, extent, chiffrage, barlines, ties }: StaffProps) {
   const { top: padTop } = pads(layout, extent);
   const staves: { clef: Clef; top: number }[] =
@@ -121,14 +127,14 @@ export function Staff({ layout, notes, width, extent, chiffrage, barlines, ties 
         const na = notes.find((n) => n.id === a);
         const nb = notes.find((n) => n.id === b);
         if (!na || !nb) return null;
-        const clef = clefForPitch(na.pitch, layout);
+        const clef = noteClef(na, layout);
         const y = stepToY(staffStep(na.pitch, clef), topOf(clef)) + 9;
         const x1 = na.x + HEAD_W / 2 + 2;
         const x2 = nb.x + HEAD_W / 2 - 2;
         return <path key={`tie-${a}-${b}`} className="tie" d={`M ${x1} ${y} Q ${(x1 + x2) / 2} ${y + 12} ${x2} ${y}`} />;
       })}
       {notes.filter((n) => n.state !== 'hidden').map((n) => {
-        const clef = clefForPitch(n.pitch, layout);
+        const clef = noteClef(n, layout);
         const top = topOf(clef);
         const cls = `note note--${n.state}${n.highlight ? ' note--highlight' : ''}`;
         const label = n.label && (

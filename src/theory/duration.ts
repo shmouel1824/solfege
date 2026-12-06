@@ -1,7 +1,7 @@
 /** Figures de notes et de silences, durées exprimées en temps (noire = 1). */
 export type Figure = 'ronde' | 'blanche' | 'noire' | 'croche' | 'double-croche';
 export interface Duree { figure: Figure; pointee?: boolean; silence?: boolean }
-export type Chiffrage = '2/4' | '3/4' | '4/4';
+export type Chiffrage = '2/4' | '3/4' | '4/4' | '3/8' | '6/8';
 
 export const FIGURES: readonly Figure[] = ['ronde', 'blanche', 'noire', 'croche', 'double-croche'];
 
@@ -36,6 +36,8 @@ export function parseDuree(s: string): Duree {
   throw new Error(`Durée invalide : ${s}`);
 }
 
+/** Durée d'une mesure, en noires (3/8 = 1,5 noire). */
 export function measureBeats(c: Chiffrage): number {
-  return Number(c.split('/')[0]);
+  const [num, den] = c.split('/').map(Number);
+  return (num * 4) / den;
 }
