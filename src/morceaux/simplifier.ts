@@ -31,17 +31,17 @@ export const LIBELLES: Record<keyof Regles, { titre: string; niveau: 1 | 2 }> = 
 };
 
 /** Événement de travail : en doubles croches (unités) dans sa mesure. */
-interface Ev { mesure: number; debut: number; duree: number; notes: Pitch[]; lie: boolean }
+export interface Ev { mesure: number; debut: number; duree: number; notes: Pitch[]; lie: boolean }
 
-const U = 4; // unités (doubles croches) par noire
+export const U = 4; // unités (doubles croches) par noire
 const FIGURE_SIMPLE = new Set([1, 2, 3, 4, 6, 8, 12, 16]);
 
-function versEv(e: Evenement): Ev {
+export function versEv(e: Evenement): Ev {
   return { mesure: e.mesure, debut: Math.round(e.debut * U), duree: Math.round(beats(e.duree) * U), notes: e.notes, lie: e.lie };
 }
 
 /** Réécrit une voix : notes et silences, mesures complètes, longues durées en figures liées. */
-function ecrireVoix(ev: Ev[], longueurs: number[]): string {
+export function ecrireVoix(ev: Ev[], longueurs: number[]): string {
   return longueurs.map((len, k) => {
     const dansMesure = ev.filter((e) => e.mesure === k).sort((a, b) => a.debut - b.debut);
     const out: string[] = [];

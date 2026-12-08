@@ -88,3 +88,10 @@ it('fichier invalide ou vide : erreur claire', () => {
   expect(() => analyserMidi(new Uint8Array([1, 2, 3]))).toThrow(/fichier midi/i);
   expect(() => convertirMidi(fichier([[]]), { droite: 0, gauche: null, grille: 'dc' })).toThrow(/aucune note/i);
 });
+
+it('plusieurs pistes réunies pour la main droite (ex. une piste « 8va »)', () => {
+  const data = fichier([[[48, 0, 4]], [[60, 0, 1], [64, 2, 1]], [[84, 1, 1]]]);
+  const { morceau } = convertirMidi(data, { droite: [1, 2], gauche: 0, grille: 'c' });
+  expect(notes(morceau.mainDroite, '4/4')).toEqual([[60], [84], [64]]);
+  expect(notes(morceau.mainGauche, '4/4')).toEqual([[48]]);
+});

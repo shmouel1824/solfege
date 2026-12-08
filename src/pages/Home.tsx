@@ -43,6 +43,11 @@ export function Home() {
           <h2>Morceaux</h2>
           <p>De vrais morceaux, du plus simple au plus difficile : la partition, et l’écoute avant de jouer.</p>
         </Link>
+        <Link to="/chantiers" className="card feature-card">
+          <div className="icon" aria-hidden>🏗️</div>
+          <h2>Mes chantiers</h2>
+          <p>Une œuvre apprise niveau par niveau, du premier pas jusqu’au concert, avec carnet de bord.</p>
+        </Link>
         <Link to="/culture" className="card feature-card">
           <div className="icon" aria-hidden>🎻</div>
           <h2>Culture musicale</h2>

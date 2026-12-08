@@ -13,8 +13,8 @@ export interface PisteInfo { index: number; nom: string; notes: number; grave?: 
 export interface AnalyseMidi { pistes: PisteInfo[]; chiffrage: string; tempo: number; bemols: boolean }
 
 export interface OptionsImport {
-  /** Piste de la main droite. */
-  droite: number;
+  /** Piste(s) de la main droite (plusieurs pistes sont réunies). */
+  droite: number | number[];
   /** Piste de la main gauche, « separer » = la même piste coupée à Do3, ou aucune. */
   gauche: number | 'separer' | null;
   /** Précision : double croche ou croche. */
@@ -122,9 +122,9 @@ export function convertirMidi(data: ArrayBuffer | Uint8Array, o: OptionsImport):
   const conv = (ns: { midi: number; ticks: number; durationTicks: number }[]) =>
     ns.map((n) => ({ midi: n.midi, debut: enGrille(n.ticks), fin: Math.max(enGrille(n.ticks) + 1, enGrille(n.ticks + n.durationTicks)) }));
 
-  const piste = midi.tracks[o.droite];
-  if (!piste) throw new Error('Piste introuvable.');
-  let droite = piste.notes;
+  const indices = Array.isArray(o.droite) ? o.droite : [o.droite];
+  if (!indices.length || indices.some((i) => !midi.tracks[i])) throw new Error('Piste introuvable.');
+  let droite = indices.flatMap((i) => midi.tracks[i].notes).sort((x, y) => x.ticks - y.ticks || x.midi - y.midi);
   let gauche: typeof droite = [];
   if (o.gauche === 'separer') {
     gauche = droite.filter((n) => n.midi < SEPARATION);

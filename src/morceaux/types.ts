@@ -30,4 +30,6 @@ export interface Morceau {
   youtube?: { id: string; titre: string };
   /** Mots pour la recherche YouTube. */
   rechercheYoutube: string;
+  /** Numéro affiché de la première mesure entière (extraits d'un morceau plus long ; 1 par défaut). */
+  numeroPremiereMesure?: number;
 }

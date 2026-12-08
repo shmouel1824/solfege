@@ -1,0 +1,30 @@
+.chantiers { display: flex; flex-direction: column; gap: 18px; max-width: 980px; margin: 0 auto; }
+.chantiers header h1 { margin: 4px 0; }
+.chantiers .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--accent); font-weight: 700; margin: 0; }
+.chantiers h2 { font-size: 1.2rem; margin: 0 0 10px; }
+.chantiers h3 { font-size: 1.02rem; margin: 14px 0 6px; }
+.chantiers .card li { margin: 4px 0; line-height: 1.55; }
+.chantiers .retour { color: var(--muted); font-size: .9rem; }
+.chantiers .petit { font-size: .85rem; }
+.chantiers .objectif { font-size: 1.1rem; font-style: italic; }
+.barre { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 8px 0; }
+.barre span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.importer .erreur { color: var(--err); margin-top: 10px; }
+.seance { background: var(--accent-soft); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+.seance h3 { margin-top: 0; }
+.niveaux { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.niveaux li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 10px; border-radius: 10px; }
+.niveaux li.courant { background: var(--accent-soft); font-weight: 600; }
+.niveaux li.ferme { opacity: .6; }
+.pastille { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 999px; background: var(--surface-2); font-size: .85rem; font-weight: 700; }
+.niveaux li.reussi .pastille { background: var(--ok); color: #fff; }
+.niveaux li.courant .pastille { background: var(--accent); color: #fff; }
+.grille { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.grille li { background: var(--surface-2); border-radius: 8px; padding: 4px 10px; margin: 0; }
+.fiche-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.critere { border-left: 4px solid var(--accent); }
+.critere .bravo { color: var(--ok); font-weight: 700; }
+.avertir { border-left: 4px solid var(--hint); }
+.lien { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+.chantiers .ok { color: var(--ok); }
+.chantiers .fiche-nav { display: flex; justify-content: space-between; gap: 10px; }

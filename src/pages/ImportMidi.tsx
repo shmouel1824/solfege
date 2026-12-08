@@ -68,7 +68,7 @@ export function ImportMidi() {
           <>
             <label className="field-inline">
               <span>Main droite</span>
-              <select aria-label="Main droite" value={options.droite} onChange={(e) => changer({ droite: Number(e.target.value) })}>
+              <select aria-label="Main droite" value={Array.isArray(options.droite) ? options.droite[0] : options.droite} onChange={(e) => changer({ droite: Number(e.target.value) })}>
                 {pistes.map((p) => <option key={p.index} value={p.index}>{p.nom} ({p.notes} notes, {nom(p.grave)}–{nom(p.aigu)})</option>)}
               </select>
             </label>

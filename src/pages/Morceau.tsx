@@ -110,7 +110,13 @@ const estFacile = (v: unknown): v is ReglagesFacile => {
   return !!r && ['original', 'facile', 'tres'].includes(r.mode) && Array.isArray(r.exclues);
 };
 
-export function MorceauVue({ m: original, actions, retour = true }: { m: MorceauT; actions?: ReactNode; retour?: boolean }) {
+/** Réglages imposés à l'ouverture (chantiers) et rappel à la fin de chaque partie. */
+export interface DepartJeu { version?: Version; mains?: Mains; mode?: ReglagesJeu['mode']; tempoPct?: number }
+export interface PartieJouee { precision: number; tempoPct: number; mode: ReglagesJeu['mode']; mains: Mains; facile: boolean }
+
+export function MorceauVue({ m: original, actions, retour = true, entete = true, depart, onPartie }: {
+  m: MorceauT; actions?: ReactNode; retour?: boolean; entete?: boolean; depart?: DepartJeu; onPartie?: (p: PartieJouee) => void;
+}) {
   const [facile, setFacile] = useState<ReglagesFacile>(() => lire(CLE_FACILE, { mode: 'original', exclues: [] }, estFacile));
   const simplification = useMemo(() => {
     if (facile.mode === 'original') return { morceau: original, appliquees: [] as string[], regles: null };
@@ -123,9 +129,12 @@ export function MorceauVue({ m: original, actions, retour = true }: { m: Morceau
   const m = simplification.morceau;
   const changerFacile = (f: ReglagesFacile) => { setFacile(f); ecrire(CLE_FACILE, f); };
   const id = m.id;
-  const [version, setVersion] = useState<Version>(() => lire(CLE_VERSION, 'sol', (v): v is Version => v === 'sol' || v === 'sol-fa'));
-  const [tempoPct, setTempoPct] = useState<number>(() => lire(CLE_TEMPO, 100, (v): v is number => typeof v === 'number' && v >= 50 && v <= 120));
-  const [reglages, setReglages] = useState<ReglagesJeu>(() => lire(CLE_JEU, JEU_DEFAUT, estReglages));
+  const [version, setVersion] = useState<Version>(() => depart?.version ?? lire(CLE_VERSION, 'sol', (v): v is Version => v === 'sol' || v === 'sol-fa'));
+  const [tempoPct, setTempoPct] = useState<number>(() => depart?.tempoPct ?? lire(CLE_TEMPO, 100, (v): v is number => typeof v === 'number' && v >= 50 && v <= 120));
+  const [reglages, setReglages] = useState<ReglagesJeu>(() => {
+    const r = lire(CLE_JEU, JEU_DEFAUT, estReglages);
+    return depart ? { ...r, extrait: 0, octave: 0, ...(depart.mains ? { mains: depart.mains } : {}), ...(depart.mode ? { mode: depart.mode } : {}) } : r;
+  });
   const [enLecture, setEnLecture] = useState(false);
   const [actives, setActives] = useState<Set<string>>(new Set());
   const [video, setVideo] = useState(false);
@@ -183,6 +192,7 @@ export function MorceauVue({ m: original, actions, retour = true }: { m: Morceau
       const r = resultat(jeu, performance.now());
       const record = enregistrerResultat(cleResultat(m.id, version, jeu.mode, mains), r);
       setBilan({ ...r, record, jeu });
+      onPartie?.({ precision: r.precision, tempoPct, mode: jeu.mode, mains, facile: facile.mode !== 'original' });
       setJeu(null);
       minuteries.current.forEach((t) => window.clearTimeout(t));
       minuteries.current = [];
@@ -304,14 +314,14 @@ export function MorceauVue({ m: original, actions, retour = true }: { m: Morceau
 
   return (
     <div className={`morceau${jeuOuvert ? ' morceau--jeu' : ''}`}>
-      <header className="morceau-head">
+      {entete && <header className="morceau-head">
         {retour && <Link to="/morceaux" className="muted small">← Tous les morceaux</Link>}
         <p className="eyebrow">Niveau {m.niveau} · {NIVEAUX_MORCEAUX[m.niveau].titre}</p>
         <h1>{m.titre}</h1>
         <p className="muted">{m.compositeur} · {m.epoque}</p>
         <p>{m.presentation}</p>
         {actions}
-      </header>
+      </header>}
 
       <section className="card version-facile" aria-label="Version facile">
         <div className="segmented" role="radiogroup" aria-label="Version de la partition">

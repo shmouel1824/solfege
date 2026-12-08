@@ -509,6 +509,37 @@ export const SECTIONS: AideSection[] = [
     ),
   },
   {
+    id: 'chantiers',
+    icone: '🏗️',
+    titre: 'Mes chantiers',
+    resume: 'Apprendre une œuvre niveau par niveau : importer la partition, les fiches de niveau, le critère de passage, le carnet de bord.',
+    contenu: (
+      <>
+        <p>Un <strong>chantier</strong>, c’est une œuvre que vous voulez vraiment maîtriser. Claude la découpe en niveaux, du tout premier pas (écouter, comprendre) jusqu’au niveau « Concert ».</p>
+        <h2>Commencer : importer la partition</h2>
+        <p>
+          Sur la page du chantier, cliquez sur <strong>Choisir le fichier MIDI…</strong> et choisissez le fichier indiqué. L’application vérifie qu’il a bien la structure attendue
+          (nombre de mesures, premières notes) ; sinon elle explique ce qui ne va pas. Les notes restent uniquement dans votre navigateur.
+        </p>
+        <h2>Une fiche par niveau</h2>
+        <ul>
+          <li><strong>Ce qui est nouveau</strong>, l’<strong>échauffement</strong>, la <strong>marche à suivre</strong>, les <strong>conseils</strong> (doigtés proposés) et les <strong>pièges</strong> ;</li>
+          <li>la <strong>partition du niveau</strong> : uniquement le passage à travailler, parfois simplifié (par exemple une basse par mesure) ; elle s’ouvre déjà réglée (main, mode, tempo) ;</li>
+          <li>tous les outils des Morceaux : écouter, jouer avec correction, extrait, tempo, version facile.</li>
+        </ul>
+        <h2>Passer au niveau suivant</h2>
+        <p>
+          Chaque niveau indique son <strong>critère</strong>, par exemple « 90 % de réussite, deux mains, mode Rythme, tempo 70 % ». Dès qu’une partie le remplit, le niveau est réussi
+          et le suivant s’ouvre. Jouer plus vite, ou en mode Rythme quand l’Attente suffit, compte aussi ; la version facile, non.
+          Un niveau fermé (🔒) reste consultable : vous pouvez lire sa fiche et vous y entraîner.
+        </p>
+        <h2>Le carnet de bord</h2>
+        <p>La page du chantier montre votre avancement, le niveau en cours, une <strong>séance du jour</strong> d’environ 25 minutes (échauffement, niveau en cours, révision), vos meilleurs résultats par niveau et vos dernières parties. Tout est inclus dans l’export de la progression.</p>
+        <p className="muted">Pour un nouveau chantier, demandez à Claude : « Prépare-moi un chantier pour… ».</p>
+      </>
+    ),
+  },
+  {
     id: 'culture',
     icone: '🎻',
     titre: 'La culture musicale',

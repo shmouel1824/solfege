@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { Morceau } from './Morceau';
+import { Morceau, MorceauVue } from './Morceau';
 import { Morceaux } from './Morceaux';
 import { RESERVE } from '../morceaux/reserve';
 import * as piano from '../audio/piano';
@@ -192,5 +192,23 @@ describe('vidéo YouTube dans Ma réserve', () => {
     at('/morceaux/perso-exercice-7');
     expect(screen.queryByRole('link', { name: /chercher sur youtube/i })).toBeNull();
     expect(screen.getByRole('button', { name: /lier une vidéo/i })).toBeInTheDocument();
+  });
+});
+
+describe('réglages de départ et rappel de fin de partie (chantiers)', () => {
+  it('ouvre avec les réglages imposés et signale chaque partie', async () => {
+    const onPartie = vi.fn();
+    const m = RESERVE.find((x) => x.id === 'au-clair-de-la-lune')!;
+    const { container } = render(<MemoryRouter><MorceauVue m={m} retour={false} depart={{ version: 'sol', mode: 'attente', tempoPct: 70 }} onPartie={onPartie} /></MemoryRouter>);
+    expect(screen.getByText(/Tempo : 70 %/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Extrait'), { target: { value: '8' } });
+    fireEvent.click(screen.getByRole('button', { name: /🎹 jouer/i }));
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /commencer/i })); });
+    for (const [i, midi] of [60, 60, 60, 62, 64, 62, 60, 64].entries()) {
+      const k = container.querySelector(`.jeu-piano [data-midi="${midi}"]`)!;
+      await act(async () => { fireEvent.pointerDown(k, { pointerId: 50 + i }); fireEvent.pointerUp(k, { pointerId: 50 + i }); });
+    }
+    expect(onPartie).toHaveBeenCalledWith(expect.objectContaining({ precision: 1, tempoPct: 70, mode: 'attente', facile: false }));
+    expect(localStorage.getItem('solfege.morceaux.tempo')).toBeNull(); // les réglages imposés ne sont pas enregistrés
   });
 });

@@ -107,7 +107,7 @@ export function miseEnPage(m: Morceau, version: Version, opts: Options = {}): Pa
     // la mesure incomplète du début (levée) porte le numéro 0, comme sur une partition imprimée
     const midisLigne = voix.flatMap((v) => v.ev.filter((e) => e.mesure >= debut && e.mesure < fin).flatMap((e) => e.notes.map(pitchToMidi)));
     const extentLigne = midisLigne.length ? { low: Math.min(...midisLigne), high: Math.max(...midisLigne) } : extent;
-    lignes.push({ layout, notes: [], barlines, ties: [], chiffrage: li === 0 ? m.chiffrage : undefined, extent: extentLigne, premiereMesure: debut + (m.levee ? 0 : 1) });
+    lignes.push({ layout, notes: [], barlines, ties: [], chiffrage: li === 0 ? m.chiffrage : undefined, extent: extentLigne, premiereMesure: debut + (m.levee ? 0 : 1) + ((m.numeroPremiereMesure ?? 1) - 1) });
   }
 
   const moments: Moment[] = [];
