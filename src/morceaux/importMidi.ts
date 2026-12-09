@@ -21,6 +21,10 @@ export interface OptionsImport {
   grille: 'dc' | 'c';
   titre?: string;
   nomFichier?: string;
+  /** Main droite : ne garder que la voix du dessus (la mélodie), d'après les vraies durées des notes. */
+  melodie?: boolean;
+  /** Combler les petits silences (en unités de grille) laissés par un jeu détaché : la note précédente est prolongée. */
+  combler?: number;
 }
 
 const GEREES: Chiffrage[] = ['2/4', '3/4', '4/4', '3/8', '6/8'];
@@ -69,13 +73,17 @@ export function decomposer(unites: number): string[] {
 interface Evt { debut: number; fin: number; hauteurs: number[] }
 
 /** Notes (en unités de grille) → événements monophoniques : un accord par début, coupé au début suivant. */
-function voix(notes: { midi: number; debut: number; fin: number }[]): Evt[] {
+function voix(notes: { midi: number; debut: number; fin: number }[], combler = 0, mesure = 0): Evt[] {
   const parDebut = new Map<number, { midi: number; fin: number }[]>();
   for (const n of notes) parDebut.set(n.debut, [...(parDebut.get(n.debut) ?? []), n]);
   const debuts = [...parDebut.keys()].sort((a, b) => a - b);
   return debuts.map((d, i) => {
     const groupe = parDebut.get(d)!;
-    const fin = Math.min(Math.max(...groupe.map((g) => g.fin)), debuts[i + 1] ?? Infinity);
+    const suivant = debuts[i + 1] ?? Infinity;
+    let fin = Math.min(Math.max(...groupe.map((g) => g.fin)), suivant);
+    // la note suivante, ou à défaut la barre de mesure suivante, si l'écart est minime
+    const cible = suivant !== Infinity ? suivant : mesure > 0 ? Math.ceil(fin / mesure) * mesure : fin;
+    if (combler > 0 && cible - fin <= combler) fin = cible;
     return { debut: d, fin: Math.max(d + 1, fin), hauteurs: [...new Set(groupe.map((g) => g.midi))].sort((a, b) => a - b) };
   });
 }
@@ -134,16 +142,22 @@ export function convertirMidi(data: ArrayBuffer | Uint8Array, o: OptionsImport):
   }
   if (droite.length + gauche.length === 0) throw new Error('Aucune note dans les pistes choisies.');
 
-  const evD = voix(conv(droite));
-  const evG = voix(conv(gauche));
+  const combler = o.combler ?? 0;
+  let notesD = conv(droite);
+  if (o.melodie) {
+    // une note appartient à la mélodie si aucune note plus aiguë ne sonne au moment où elle commence
+    notesD = notesD.filter((n) => !notesD.some((m) => m !== n && m.midi > n.midi && m.debut <= n.debut && m.fin > n.debut));
+  }
   const mesure = Math.round((measureBeats(chiffrage) * 4) / facteur); // en unités de grille
+  const evD = voix(notesD, combler, mesure);
+  const evG = voix(conv(gauche), combler, mesure);
   const fin = Math.max(...[...evD, ...evG].map((e) => e.fin));
   const nbMesures = Math.max(1, Math.ceil(fin / mesure));
   const prefer = a.bemols ? 'flat' : 'sharp';
   const nom = (m: number) => pitchName(midiToPitch(m, prefer));
   const tempo = Math.round(Math.min(200, Math.max(40, a.tempo)));
   const titre = o.titre?.trim() || (o.nomFichier ?? 'Morceau importé').replace(/\.(mid|midi)$/i, '');
-  const cle = `${o.nomFichier ?? 'midi'}-${o.droite}-${o.gauche}-${o.grille}-${droite.length}-${gauche.length}`;
+  const cle = `${o.nomFichier ?? 'midi'}-${o.droite}-${o.gauche}-${o.grille}-${o.melodie ? 'mel-' : ''}${droite.length}-${gauche.length}`;
   let h = 0;
   for (const c of cle) h = (h * 31 + c.charCodeAt(0)) >>> 0;
 

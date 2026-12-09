@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CHANTIERS, chantierParId } from '../chantiers/passacaille';
+import { CHANTIERS, chantierParId } from '../chantiers/catalogue';
 import { estOuvert, garderSource, lireEtat, marquerReussi, niveauCourant, noterPartie, oublierSource, type EtatChantier } from '../chantiers/etat';
-import { extraireMesures } from '../chantiers/extraire';
+import { basseSeule, extraireMesures, rentrerDansClavier } from '../chantiers/extraire';
 import { pistesAuto } from '../chantiers/importer';
 import type { Chantier, Critere, NiveauChantier } from '../chantiers/types';
 import { analyserMidi, convertirMidi } from '../morceaux/importMidi';
@@ -21,18 +21,21 @@ export function texteCritere(c: Critere): string {
   return `${pct(c.precision)} de réussite ou plus, ${MAINS[c.mains]}, mode « ${MODES[c.mode]} »${c.mode === 'attente' ? ' (ou « Rythme »)' : ''}, tempo ${c.tempoPct} % ou plus, partition originale`;
 }
 
-/** Le morceau à jouer pour un niveau : le passage de la partition importée, éventuellement simplifié. */
-export function morceauDuNiveau(c: Chantier, source: Morceau, nv: NiveauChantier): Morceau | null {
+/** Le morceau à jouer pour un niveau : le passage de la partition importée, éventuellement allégé ou simplifié. */
+export function morceauDuNiveau(c: Chantier, source: Morceau, nv: NiveauChantier, melodie?: Morceau): Morceau | null {
   if (!nv.passage) return null;
   const id = `chantier-${c.id}-n${nv.numero}`;
-  let x = extraireMesures(source, nv.passage.de, nv.passage.a, id);
+  const base = nv.alleger?.droite === 'melodie' && melodie ? { ...source, mainDroite: melodie.mainDroite } : source;
+  let x = extraireMesures(base, nv.passage.de, nv.passage.a, id);
+  if (nv.alleger?.gauche === 'basse') x = basseSeule(x);
   if (nv.simplifier) x = { ...simplifier(x, { ...AUCUNE, ...nv.simplifier }, { de: 0, a: 127 }).morceau, id };
+  if (c.clavier) x = rentrerDansClavier(x, c.clavier.de, c.clavier.a).morceau;
   return {
     ...x,
     titre: `${c.titre} — niveau ${nv.numero}`,
     compositeur: `Mesures ${nv.passage.de} à ${nv.passage.a}`,
     presentation: nv.objectif,
-    rechercheYoutube: 'Handel Passacaglia piano',
+    rechercheYoutube: c.ecouter[c.ecouter.length - 1]?.recherche ?? c.titre,
   };
 }
 
@@ -70,13 +73,12 @@ function Importer({ c, onFait }: { c: Chantier; onFait: (e: EtatChantier) => voi
     try {
       const data = new Uint8Array(await f.arrayBuffer());
       const a = analyserMidi(data);
-      const choix = pistesAuto(a);
-      for (const grille of ['c', 'dc'] as const) {
-        const { morceau } = convertirMidi(data, { ...choix, grille, nomFichier: f.name, titre: c.titre });
-        const pb = c.fichier.verifier(morceau);
-        if (!pb.length) { onFait(garderSource(c.id, morceau)); return; }
-        if (grille === 'dc') setErreur(pb);
-      }
+      const options = { ...pistesAuto(a), ...c.fichier.import, nomFichier: f.name, titre: c.titre };
+      const { morceau } = convertirMidi(data, options);
+      const pb = c.fichier.verifier(morceau);
+      if (pb.length) { setErreur(pb); return; }
+      const avecMelodie = c.niveaux.some((n) => n.alleger?.droite === 'melodie');
+      onFait(garderSource(c.id, morceau, avecMelodie ? convertirMidi(data, { ...options, melodie: true }).morceau : undefined));
     } catch (e) {
       setErreur([e instanceof Error ? e.message : 'Fichier illisible.']);
     }
@@ -190,7 +192,7 @@ export function ChantierNiveau() {
   const [etat, setEtat] = useState(() => (c ? lireEtat(c.id) : null));
   const [derniere, setDerniere] = useState<{ p: PartieJouee; reussi: boolean } | null>(null);
   useEffect(() => { try { window.scrollTo(0, 0); } catch { /* jsdom */ } setDerniere(null); }, [id, n]);
-  const morceau = useMemo(() => (c && nv && etat?.source ? morceauDuNiveau(c, etat.source, nv) : null), [c, nv, etat?.source]);
+  const morceau = useMemo(() => (c && nv && etat?.source ? morceauDuNiveau(c, etat.source, nv, etat.melodie) : null), [c, nv, etat?.source, etat?.melodie]);
   if (!c || !nv || !etat) return <div className="card"><h1>Niveau introuvable</h1><Link className="btn" to="/chantiers">Mes chantiers</Link></div>;
   const reussi = etat.reussis.includes(nv.numero);
   const suivant = c.niveaux[nv.numero + 1];
@@ -204,7 +206,7 @@ export function ChantierNiveau() {
     <div className="chantiers niveau" key={nv.numero}>
       <Link to={`/chantiers/${c.id}`} className="retour">← {c.titre} : carnet de bord</Link>
       <header>
-        <p className="eyebrow">{c.titre} · niveau {nv.numero} sur {c.niveaux.length - 1}</p>
+        <p className="eyebrow">{c.titre} · niveau {nv.numero} (de 0 à {c.niveaux.length - 1})</p>
         <h1>{nv.titre}{reussi && <span className="ok"> ✓</span>}</h1>
         <p className="objectif">{nv.objectif}</p>
       </header>
@@ -215,10 +217,14 @@ export function ChantierNiveau() {
         <section className="card"><h2>🔥 Échauffement</h2><ul>{nv.echauffement.map((x) => <li key={x}>{x}</li>)}</ul></section>
       </div>
       <section className="card"><h2>👣 Marche à suivre</h2><ol>{nv.etapes.map((x) => <li key={x}>{x}</li>)}</ol></section>
+      {nv.alleger && (
+        <p className="card allege">🪶 Partition allégée pour ce niveau : {[nv.alleger.droite === 'melodie' && 'la mélodie seule à la main droite', nv.alleger.gauche === 'basse' && 'la basse seule à la main gauche'].filter(Boolean).join(', ')}.</p>
+      )}
       <div className="fiche-grille">
         <section className="card"><h2>💡 Conseils</h2><ul>{nv.conseils.map((x) => <li key={x}>{x}</li>)}</ul></section>
         <section className="card"><h2>⚠️ Pièges</h2><ul>{nv.pieges.map((x) => <li key={x}>{x}</li>)}</ul></section>
       </div>
+      {nv.saviezVous && <section className="card saviez" aria-label="Le saviez-vous ?"><h2>📜 Le saviez-vous ?</h2><p>{nv.saviezVous}</p></section>}
       <section className="card critere" aria-label="Pour passer au niveau suivant">
         <h2>🎯 Pour passer au niveau suivant</h2>
         {nv.critere ? <p>{texteCritere(nv.critere)}.</p> : <p>Écoutez, lisez, puis cliquez sur « J’ai compris ».</p>}

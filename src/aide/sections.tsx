@@ -525,8 +525,12 @@ export const SECTIONS: AideSection[] = [
         <ul>
           <li><strong>Ce qui est nouveau</strong>, l’<strong>échauffement</strong>, la <strong>marche à suivre</strong>, les <strong>conseils</strong> (doigtés proposés) et les <strong>pièges</strong> ;</li>
           <li>la <strong>partition du niveau</strong> : uniquement le passage à travailler, parfois simplifié (par exemple une basse par mesure) ; elle s’ouvre déjà réglée (main, mode, tempo) ;</li>
-          <li>tous les outils des Morceaux : écouter, jouer avec correction, extrait, tempo, version facile.</li>
+          <li>tous les outils des Morceaux : écouter, jouer avec correction, extrait, tempo, version facile ;</li>
+          <li>certains niveaux utilisent une <strong>partition allégée</strong> : la <em>mélodie seule</em> à la main droite (la voix du dessus, sans les voix d’accompagnement) et/ou la <em>basse seule</em> à la main gauche ; un encadré le signale ;</li>
+          <li>un <strong>« Le saviez-vous ? »</strong> raconte l’œuvre, son histoire et ce qui la rend belle.</li>
         </ul>
+        <p>Les notes trop graves ou trop aiguës pour un clavier de 61 touches (comme le Korg Pa700) sont jouées une octave plus haut ou plus bas.</p>
+        <p>Chantiers disponibles : <strong>la Passacaille</strong> de Haendel (15 niveaux) et <strong>l’Air</strong> de Bach (28 niveaux, phrase par phrase : basse, mélodie, deux mains allégées, vraie partition).</p>
         <h2>Passer au niveau suivant</h2>
         <p>
           Chaque niveau indique son <strong>critère</strong>, par exemple « 90 % de réussite, deux mains, mode Rythme, tempo 70 % ». Dès qu’une partie le remplit, le niveau est réussi

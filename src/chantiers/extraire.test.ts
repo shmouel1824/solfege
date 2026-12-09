@@ -1,4 +1,4 @@
-import { extraireMesures, nombreMesures } from './extraire';
+import { basseSeule, extraireMesures, nombreMesures, rentrerDansClavier } from './extraire';
 import { morceauParId } from '../morceaux/reserve';
 import { dureesMesures, parseVoix } from '../morceaux/notation';
 import { pitchToMidi } from '../theory/pitch';
@@ -37,4 +37,18 @@ it('numérotation : l’extrait garde les numéros de mesure de la partition com
   const x = extraireMesures(m, 5, 8, 'x');
   expect(x.numeroPremiereMesure).toBe(5);
   expect(extraireMesures(x, 6, 7, 'y').numeroPremiereMesure).toBe(6); // extrait d'un extrait : numéros d'origine
+});
+
+it('basse seule : la note la plus grave de chaque accord de la main gauche', () => {
+  const m = { ...morceauParId('au-clair-de-la-lune')!, mainGauche: 'Do2+Mi2+Sol2:b Sol1+Ré2:b' };
+  const x = basseSeule({ ...m, mainDroite: 'Do3:r' });
+  expect(parseVoix(x.mainGauche, '4/4').map((e) => e.notes.map(pitchToMidi))).toEqual([[48], [43]]);
+});
+
+it('clavier de 61 touches : les notes trop graves remontent d’une octave', () => {
+  const m = { ...morceauParId('au-clair-de-la-lune')!, mainDroite: 'Do3:r', mainGauche: 'La0:b Si0+Mi2:b' };
+  const { morceau, deplacees } = rentrerDansClavier(m, 36, 96);
+  expect(parseVoix(morceau.mainGauche, '4/4').map((e) => e.notes.map(pitchToMidi))).toEqual([[45], [47, 52]]);
+  expect(deplacees).toBe(2);
+  expect(rentrerDansClavier(morceauParId('ode-a-la-joie')!, 36, 96).deplacees).toBe(0);
 });

@@ -8,6 +8,7 @@ export const CLE_CHANTIERS = 'solfege.chantiers';
 export interface Partie { date: number; niveau: number; precision: number; tempoPct: number; mode: ModeJeu; mains: Mains; reussi: boolean }
 export interface EtatChantier {
   source?: Morceau;           // le morceau importé par l'utilisateur (jamais publié)
+  melodie?: Morceau;          // le même, main droite réduite à la mélodie
   reussis: number[];
   meilleurs: Record<string, { precision: number; tempoPct: number }>;
   journal: Partie[];
@@ -35,8 +36,9 @@ function modifier(id: string, f: (e: EtatChantier) => EtatChantier): EtatChantie
   return e;
 }
 
-export const garderSource = (id: string, m: Morceau) => modifier(id, (e) => ({ ...e, source: m }));
-export const oublierSource = (id: string) => modifier(id, ({ source: _s, ...e }) => { void _s; return e; });
+export const garderSource = (id: string, m: Morceau, melodie?: Morceau) =>
+  modifier(id, ({ melodie: _m, ...e }) => { void _m; return { ...e, source: m, ...(melodie ? { melodie } : {}) }; });
+export const oublierSource = (id: string) => modifier(id, ({ source: _s, melodie: _m, ...e }) => { void _s; void _m; return e; });
 export const marquerReussi = (id: string, niveau: number) =>
   modifier(id, (e) => ({ ...e, reussis: e.reussis.includes(niveau) ? e.reussis : [...e.reussis, niveau].sort((a, b) => a - b) }));
 

@@ -95,3 +95,26 @@ it('plusieurs pistes réunies pour la main droite (ex. une piste « 8va »)', ()
   expect(notes(morceau.mainDroite, '4/4')).toEqual([[60], [84], [64]]);
   expect(notes(morceau.mainGauche, '4/4')).toEqual([[48]]);
 });
+
+it('mélodie seule : la voix du dessus, même quand une voix intérieure bouge sous une note tenue', () => {
+  // Si4 tenue 4 temps ; dessous : Sol4 au temps 1 (accord), puis Mi4 au temps 3 (voix intérieure) ; Do5 au temps 4
+  const data = fichier([[[67, 0, 2], [71, 0, 4], [64, 2, 1], [72, 4, 1]]]);
+  const { morceau } = convertirMidi(data, { droite: 0, gauche: null, grille: 'c', melodie: true });
+  expect(notes(morceau.mainDroite, '4/4')).toEqual([[71], [72]]);
+});
+
+it('combler : un jeu détaché ne laisse pas de petits silences', () => {
+  // noires jouées un peu courtes (0,8 temps) : à la double croche, chacune laisserait un silence
+  const data = fichier([[[60, 0, 0.8], [62, 1, 0.8], [64, 2, 0.8], [65, 3, 0.8]]]);
+  const sans = convertirMidi(data, { droite: 0, gauche: null, grille: 'dc' }).morceau;
+  const avec = convertirMidi(data, { droite: 0, gauche: null, grille: 'dc', combler: 1 }).morceau;
+  expect(sans.mainDroite).toContain('-:');
+  expect(avec.mainDroite).not.toContain('-:');
+  expect(notes(avec.mainDroite, '4/4')).toEqual([[60], [62], [64], [65]]);
+});
+
+it('mélodie seule : une note brève suivie d’une note plus grave n’efface pas cette note', () => {
+  const data = fichier([[[76, 0, 0.5], [72, 0.5, 0.5], [69, 1, 1]]]);
+  const { morceau } = convertirMidi(data, { droite: 0, gauche: null, grille: 'dc', melodie: true, combler: 1 });
+  expect(notes(morceau.mainDroite, '4/4')).toEqual([[76], [72], [69]]);
+});

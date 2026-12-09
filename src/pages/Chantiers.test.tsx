@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { Midi } from '@tonejs/midi';
 import { ChantierAccueil, ChantierNiveau, ChantiersListe, morceauDuNiveau } from './Chantiers';
 import { PASSACAILLE } from '../chantiers/passacaille';
+import { AIR } from '../chantiers/air';
 import { garderSource, lireEtat } from '../chantiers/etat';
 import { parseVoix } from '../morceaux/notation';
 import { pitchToMidi } from '../theory/pitch';
@@ -45,6 +46,8 @@ it('la liste des chantiers', () => {
   at('/chantiers');
   expect(screen.getByRole('heading', { name: 'Passacaille' })).toBeInTheDocument();
   expect(screen.getByText('0/15 niveaux réussis')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Air' })).toBeInTheDocument();
+  expect(screen.getByText('0/28 niveaux réussis')).toBeInTheDocument();
 });
 
 it('accueil sans partition : import ; un mauvais fichier est refusé, le bon est gardé', async () => {
@@ -86,4 +89,23 @@ it('la partition d’un niveau : le bon passage, la main gauche simplifiée quan
   expect(parseVoix(n2.mainGauche, '4/4').filter((e) => e.notes.length).length).toBe(20); // original : deux notes par mesure
   expect(n1.id).not.toBe(n2.id);
   expect(morceauDuNiveau(PASSACAILLE, src, { ...PASSACAILLE.niveaux[1], passage: null })).toBeNull();
+});
+
+it('Air : la marche « mélodie » prend la main droite réduite à la mélodie ; les basses trop graves remontent', () => {
+  const src: Morceau = { ...fausse(), mainDroite: Array.from({ length: 72 }, () => 'Si3+Sol3+Ré3:r').join(' | '), mainGauche: Array.from({ length: 72 }, () => 'Si0+Ré2:r').join(' | ') };
+  const mel: Morceau = { ...src, mainDroite: Array.from({ length: 72 }, () => 'Si3:r').join(' | ') };
+  const n2 = morceauDuNiveau(AIR, src, AIR.niveaux[2], mel)!;
+  expect(parseVoix(n2.mainDroite, '4/4').map((e) => e.notes.map(pitchToMidi))).toEqual([[71], [71], [71], [71]]);
+  const n1 = morceauDuNiveau(AIR, src, AIR.niveaux[1], mel)!;
+  expect(parseVoix(n1.mainGauche, '4/4').map((e) => e.notes.map(pitchToMidi))).toEqual([[47], [47], [47], [47]]); // Si0 → Si1, basse seule
+  const n4 = morceauDuNiveau(AIR, src, AIR.niveaux[4], mel)!;
+  expect(parseVoix(n4.mainDroite, '4/4')[0].notes.length).toBe(3);                       // vraie partition : les voix intérieures
+  expect(n4.numeroPremiereMesure).toBe(1);
+});
+
+it('Air : la fiche affiche « Le saviez-vous ? » et l’indication de partition allégée', () => {
+  garderSource('air-bach', fausse());
+  at('/chantiers/air-bach/niveau/3');
+  expect(screen.getByRole('region', { name: /le saviez-vous/i })).toHaveTextContent(/corde de sol/);
+  expect(screen.getByText(/partition allégée pour ce niveau/i)).toHaveTextContent(/mélodie seule.*basse seule/);
 });

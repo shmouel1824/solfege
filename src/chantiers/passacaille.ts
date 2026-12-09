@@ -293,9 +293,11 @@ export const PASSACAILLE: Chantier = {
     { mesures: '67–74', contenu: 'Tour 9 — motif A, la main gauche en octaves tenues ; note finale' },
   ],
   fichier: {
+    import: { grille: 'c' },
     explication: 'Importez le fichier « Passacaglia - Handel .mid » (74 mesures, la main droite répartie sur deux pistes, la main gauche sur une). Ses notes restent uniquement dans votre navigateur.',
     verifier,
   },
+  clavier: { de: 36, a: 96 },
   ecouter: [
     { titre: 'Haendel — Passacaille, Suite HWV 432 (clavecin)', recherche: 'Handel Passacaille HWV 432 harpsichord' },
     { titre: 'Haendel-Halvorsen — Passacaglia (violon et alto)', recherche: 'Handel Halvorsen Passacaglia violin viola' },
@@ -304,5 +306,3 @@ export const PASSACAILLE: Chantier = {
   niveaux: NIVEAUX.map((x, i) => n(x, i)),
 };
 
-export const CHANTIERS: Chantier[] = [PASSACAILLE];
-export const chantierParId = (id: string) => CHANTIERS.find((c) => c.id === id);
