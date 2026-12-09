@@ -1,0 +1,40 @@
+.glossaire { display: flex; flex-direction: column; gap: 16px; max-width: 980px; margin: 0 auto; }
+.glossaire header h1 { margin: 4px 0; }
+.glossaire .eyebrow { text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; color: var(--accent); font-weight: 700; margin: 0; }
+.glossaire .retour { color: var(--muted); font-size: .9rem; }
+.glossaire .petit { font-size: .85rem; }
+.mot-du-jour { background: var(--accent-soft); }
+.mot-du-jour h2 { margin: 4px 0; font-family: var(--font-display); font-size: 1.6rem; }
+.mot-du-jour h2 a { color: var(--text); }
+.recherche { display: flex; flex-direction: column; gap: 12px; }
+.recherche input[type=search] { font: inherit; font-size: 1.05rem; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--key-border); background: var(--surface); color: var(--text); }
+.alphabet { display: flex; flex-wrap: wrap; gap: 4px; }
+.alphabet button { font: inherit; font-size: .85rem; min-width: 30px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--key-border); background: var(--surface); color: var(--text); cursor: pointer; }
+.alphabet button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.filtres-glossaire { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.filtres-glossaire select { font: inherit; padding: 6px 10px; border-radius: 8px; }
+.liste-termes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.liste-termes li { padding: 10px 4px; border-bottom: 1px solid var(--surface-2); display: flex; flex-direction: column; gap: 2px; }
+.liste-termes a { color: var(--text); text-decoration: none; }
+.liste-termes a:hover strong { color: var(--accent); }
+.liste-termes .def { color: var(--muted); font-size: .92rem; }
+.fiche-terme .definition { font-size: 1.15rem; line-height: 1.6; }
+.fiche-terme .exemple { line-height: 1.6; }
+.fiche-terme .origine { font-style: italic; color: var(--muted); margin: 6px 0 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.badge.niveau-courant { color: var(--ok); }
+.badge.niveau-intermediaire { color: var(--hint); }
+.badge.niveau-rare { color: var(--err); }
+.voir-aussi, .mots-glossaire { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.voir-aussi a, .mots-glossaire a { font-size: .88rem; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; }
+.mots-glossaire span { font-size: .88rem; color: var(--muted); }
+.exemple-sonore { margin: 10px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.exemple-portee { width: 100%; overflow-x: auto; }
+.glossaire .fiche-nav { display: flex; justify-content: space-between; gap: 10px; }
+.cartes-tete { display: flex; align-items: center; gap: 12px; }
+.cartes-tete h2 { margin: 0; flex: 1; }
+.carte { width: 100%; min-height: 180px; margin: 12px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 20px; border-radius: 16px; border: 2px solid var(--accent); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
+.carte.verso { background: var(--accent-soft); }
+.carte-terme { font-family: var(--font-display); font-size: 2rem; }
+.carte em { color: var(--muted); }
+.cartes-nav { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }

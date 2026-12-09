@@ -5,6 +5,7 @@ import { compositeurDuJour, lireLus, marquerLu, retirerLu, serie, trierParNaissa
 import type { Anecdote, Ecoute, Famille, Question, Source, Statut } from '../culture/types';
 import { morceauParId } from '../morceaux/reserve';
 import '../culture/culture.css';
+import { MotsDuGlossaire } from './Glossaire';
 
 const CHRONO = trierParNaissance(COMPOSITEURS);
 const youtube = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
@@ -206,6 +207,7 @@ export function CultureCompositeur() {
       {cartes.length > 0 && (
         <p>Son époque en 5 minutes : {cartes.map((h, k) => <span key={h.id}>{k > 0 && ' · '}<Link to={`/culture/histoire/${h.id}`}>{h.titre}</Link></span>)}</p>
       )}
+      <MotsDuGlossaire texte={[...c.vie, c.combat, ...c.anecdotes.map((a) => a.texte)].join(' ')} />
       <Sources liste={c.sources} />
       <nav className="fiche-nav" aria-label="Fiches voisines">
         {prec ? <Link className="btn" to={`/culture/compositeur/${prec.id}`}>← {prec.nom}</Link> : <span />}
@@ -245,6 +247,7 @@ export function CultureHistoire() {
         </section>
       )}
       <Quiz key={c.id} questions={c.quiz} />
+      <MotsDuGlossaire texte={c.paragraphes.join(' ')} />
       <Sources liste={c.sources} />
       <nav className="fiche-nav" aria-label="Cartes voisines">
         {prec ? <Link className="btn" to={`/culture/histoire/${prec.id}`}>← {prec.titre}</Link> : <span />}

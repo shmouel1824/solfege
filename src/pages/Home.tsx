@@ -48,6 +48,11 @@ export function Home() {
           <h2>Mes chantiers</h2>
           <p>Une œuvre apprise niveau par niveau, du premier pas jusqu’au concert, avec carnet de bord.</p>
         </Link>
+        <Link to="/glossaire" className="card feature-card">
+          <div className="icon" aria-hidden>📖</div>
+          <h2>Glossaire</h2>
+          <p>Tous les termes de la musique, des plus courants aux plus rares, chacun avec un exemple — souvent à écouter.</p>
+        </Link>
         <Link to="/culture" className="card feature-card">
           <div className="icon" aria-hidden>🎻</div>
           <h2>Culture musicale</h2>

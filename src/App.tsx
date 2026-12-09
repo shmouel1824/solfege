@@ -23,6 +23,7 @@ import { ImportMidi } from './pages/ImportMidi';
 import { QueJouer } from './pages/QueJouer';
 import { Culture, CultureCompositeur, CultureHistoire } from './pages/Culture';
 import { ChantierAccueil, ChantierNiveau, ChantiersListe } from './pages/Chantiers';
+import { Glossaire, GlossaireTerme } from './pages/Glossaire';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -57,6 +58,8 @@ export default function App() {
           <Route path="/chantiers" element={<ChantiersListe />} />
           <Route path="/chantiers/:id" element={<ChantierAccueil />} />
           <Route path="/chantiers/:id/niveau/:n" element={<ChantierNiveau />} />
+          <Route path="/glossaire" element={<Glossaire />} />
+          <Route path="/glossaire/:id" element={<GlossaireTerme />} />
           <Route path="/culture" element={<Culture />} />
           <Route path="/culture/compositeur/:id" element={<CultureCompositeur />} />
           <Route path="/culture/histoire/:id" element={<CultureHistoire />} />

@@ -9,6 +9,7 @@ import { analyserMidi, convertirMidi } from '../morceaux/importMidi';
 import { simplifier, type Regles } from '../morceaux/simplifier';
 import type { Morceau } from '../morceaux/types';
 import { MorceauVue, type PartieJouee } from './Morceau';
+import { MotsDuGlossaire } from './Glossaire';
 import '../chantiers/chantiers.css';
 
 const AUCUNE: Regles = { transposer: false, mainGauche: false, accords: false, zone: false, pointes: false, doubles: false, repetees: false };
@@ -225,6 +226,7 @@ export function ChantierNiveau() {
         <section className="card"><h2>⚠️ Pièges</h2><ul>{nv.pieges.map((x) => <li key={x}>{x}</li>)}</ul></section>
       </div>
       {nv.saviezVous && <section className="card saviez" aria-label="Le saviez-vous ?"><h2>📜 Le saviez-vous ?</h2><p>{nv.saviezVous}</p></section>}
+      <MotsDuGlossaire texte={[nv.objectif, ...nv.nouveau, ...nv.echauffement, ...nv.etapes, ...nv.conseils, ...nv.pieges, nv.saviezVous ?? ''].join(' ')} />
       <section className="card critere" aria-label="Pour passer au niveau suivant">
         <h2>🎯 Pour passer au niveau suivant</h2>
         {nv.critere ? <p>{texteCritere(nv.critere)}.</p> : <p>Écoutez, lisez, puis cliquez sur « J’ai compris ».</p>}

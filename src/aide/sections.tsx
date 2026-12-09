@@ -544,6 +544,33 @@ export const SECTIONS: AideSection[] = [
     ),
   },
   {
+    id: 'glossaire',
+    icone: '📖',
+    titre: 'Le glossaire',
+    resume: 'Plus de 350 termes de musique, la recherche, les filtres, le mot du jour, les exemples à écouter et les cartes de révision.',
+    contenu: (
+      <>
+        <p>Le <strong>Glossaire</strong> réunit les termes de la musique, des plus courants (noire, crescendo) aux plus rares (hémiole, tierce picarde). Ce n’est pas un dictionnaire : chaque fiche donne une idée claire en quelques secondes, avec un exemple.</p>
+        <h2>Trouver un terme</h2>
+        <ul>
+          <li><strong>La recherche</strong> fonctionne sans accents et avec les abréviations des partitions : « becarre », « rit. », « D.C. », « sfz »…</li>
+          <li><strong>L’index alphabétique</strong>, le filtre par <strong>thème</strong> (notation, rythme, tempo, nuances, harmonie, formes, instruments, jazz, piano…) et par <strong>niveau</strong> (courant, intermédiaire, rare).</li>
+          <li>Le <strong>mot du jour</strong> en haut de la page : un terme moins courant à découvrir chaque jour.</li>
+        </ul>
+        <h2>La fiche d’un terme</h2>
+        <p>
+          Définition, exemple, origine du mot (pour les termes italiens, allemands…), et « Voir aussi ». Quand c’est possible, l’exemple est écrit sur une petite portée :
+          le bouton <strong>▶ Écouter l’exemple</strong> le joue (les exemples de tempo, de nuances ou d’articulation se jouent à la bonne vitesse, de plus en plus fort, ou piqué…).
+          Sinon, un lien d’écoute renvoie à une œuvre célèbre. Dans la liste, 🎵 signale les termes avec un exemple à écouter.
+        </p>
+        <h2>Réviser</h2>
+        <p>Le bouton <strong>🃏 Réviser en cartes</strong> présente les termes de la liste affichée (avec vos filtres), dans le désordre : le terme d’abord, la définition quand on touche la carte.</p>
+        <h2>Partout dans l’application</h2>
+        <p>Sous les fiches de la Culture musicale et des Chantiers, la ligne <strong>📖 Dans le glossaire</strong> propose les termes rencontrés dans le texte.</p>
+      </>
+    ),
+  },
+  {
     id: 'culture',
     icone: '🎻',
     titre: 'La culture musicale',
