@@ -1,11 +1,11 @@
 import { COMPOSITEURS, EPOQUES, HISTOIRE, compositeurParId } from './contenu';
 import { morceauParId } from '../morceaux/reserve';
 
-it('30 compositeurs et 12 cartes, identifiants uniques', () => {
+it('30 compositeurs et 22 cartes, identifiants uniques', () => {
   expect(COMPOSITEURS.length).toBe(30);
-  expect(HISTOIRE.length).toBe(12);
+  expect(HISTOIRE.length).toBe(22);
   expect(new Set(COMPOSITEURS.map((c) => c.id)).size).toBe(30);
-  expect(new Set(HISTOIRE.map((c) => c.id)).size).toBe(12);
+  expect(new Set(HISTOIRE.map((c) => c.id)).size).toBe(22);
 });
 
 it.each(COMPOSITEURS.map((c) => [c.nom, c] as const))('%s : fiche complète et cohérente', (_n, c) => {
