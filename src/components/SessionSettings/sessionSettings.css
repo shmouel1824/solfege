@@ -10,3 +10,5 @@
 .ss-error { padding: 10px 12px; margin: 8px 0 0; }
 .settings-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 10px; flex-wrap: wrap; }
 .settings-strip .muted { font-size: .92rem; }
+.ss-picker { margin: 8px 0; }
+.ss-picker summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }

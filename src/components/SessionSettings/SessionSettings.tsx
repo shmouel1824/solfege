@@ -5,6 +5,7 @@ import {
 } from '../../exercise/settings';
 import { CLEF_LABELS, type StaffLayout } from '../../theory/clef';
 import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName } from '../../theory/pitch';
+import { NotePicker } from '../NotePicker/NotePicker';
 import './sessionSettings.css';
 
 const NOTE_OPTIONS = Array.from({ length: MIDI_MAX - MIDI_MIN + 1 }, (_, i) => MIDI_MIN + i)
@@ -41,6 +42,11 @@ export function SessionSettings({ settings: s, onLive, onContent, onClose }: Ses
 
   const setContentField = <K extends keyof ReadingSettings>(k: K, v: ReadingSettings[K]) => {
     const next = { ...s, ...pickContent(content), [k]: v };
+    setContent(next);
+    if (contentErrors(next).length === 0) onContent(next);
+  };
+  const setContentFields = (v: Partial<ReadingSettings>) => {
+    const next = { ...s, ...pickContent(content), ...v };
     setContent(next);
     if (contentErrors(next).length === 0) onContent(next);
   };
@@ -138,6 +144,10 @@ export function SessionSettings({ settings: s, onLive, onContent, onClose }: Ses
             </select>
           </label>
         </div>
+        <details className="ss-picker">
+          <summary>🎼 Choisir les notes sur la portée</summary>
+          <NotePicker value={content} onChange={setContentFields} />
+        </details>
         <label className="field">
           <span>Altérations</span>
           <select aria-label="Altérations" value={content.accidentals} onChange={(e) => setContentField('accidentals', e.target.value as Accidentals)}>

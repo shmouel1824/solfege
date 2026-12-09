@@ -9,6 +9,7 @@ import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName } from '../theory/pitch';
 import { loadSettings, saveSettings } from '../storage/settingsStore';
 import { loadPiano, unlockAudio } from '../audio/piano';
 import { weakNoteWeights } from '../storage/db';
+import { NotePicker } from '../components/NotePicker/NotePicker';
 import './reading.css';
 
 const NOTE_OPTIONS = Array.from({ length: MIDI_MAX - MIDI_MIN + 1 }, (_, i) => MIDI_MIN + i).map((m) => ({
@@ -55,6 +56,11 @@ export function ReadingSetup() {
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="card picker-card" aria-labelledby="picker-title">
+        <h2 id="picker-title" className="section-title">Choisir les notes sur la portée</h2>
+        <NotePicker value={s} onChange={(v) => setS((p) => ({ ...p, ...v }))} />
       </section>
 
       <div className="setup-grid">

@@ -129,6 +129,7 @@ export const SECTIONS: AideSection[] = [
         <h2>Le bloc « Notes »</h2>
         <ul>
           <li><strong>Clé</strong> : clé de sol, clé de fa, clé d’ut 3e ligne, clé d’ut 4e ligne, ou grand système (deux portées, sol et fa, comme au piano).</li>
+          <li><strong>Choisir les notes sur la portée</strong> : toutes les notes possibles sont dessinées sur les deux portées (fa en bas, sol en haut). Cliquez sur la note de départ, puis sur la note d’arrivée : les notes entre les deux deviennent brunes et seront travaillées. Chaque clic fait entendre la note, et son nom s’affiche au survol. Si vous cliquez sur les deux notes dans la même portée, la clé devient « Clé de sol » ou « Clé de fa » ; sur les deux portées, « Grand système ». Avec des altérations, les notes altérées (Fa♯, Si♭…) apparaissent aussi. Le même choix existe pendant la séance, dans ⚙ Réglages.</li>
           <li><strong>De / À</strong> : la note la plus grave et la plus aiguë qui peuvent apparaître. Si « De » est au-dessus de « À », un message l’indique et le bouton Commencer reste grisé.</li>
           <li><strong>Altérations</strong> :
             <ul>

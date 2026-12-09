@@ -81,3 +81,4 @@
 .reveal-btn { position: absolute; right: 16px; bottom: 12px; z-index: 2; }
 .scroll-options { margin: 4px 0 10px; }
 .staff-card--dim .note--idle { opacity: .3; }
+.picker-card { margin-bottom: 18px; }

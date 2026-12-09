@@ -1,0 +1,10 @@
+.note-picker-consigne { margin: 0 0 6px; }
+.note-picker-scroll { overflow-x: auto; border-radius: 10px; background: var(--surface); }
+.note-picker-portee { position: relative; }
+.note-picker-cibles { position: absolute; inset: 0; }
+.note-picker-cible { position: absolute; top: 0; bottom: 0; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 6px; }
+.note-picker-portee:has(.note-picker-cible.bas) .note-picker-cible:not(.bas) { bottom: 50%; }
+.note-picker-cible.bas { top: 50%; }
+.note-picker-cible:hover, .note-picker-cible:focus-visible { background: color-mix(in srgb, var(--accent) 14%, transparent); outline: none; }
+.note-picker-resume { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; margin: 8px 0 0; }
+.note-picker-resume .lien { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
