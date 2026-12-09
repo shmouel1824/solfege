@@ -30,6 +30,8 @@ export interface Morceau {
   youtube?: { id: string; titre: string };
   /** Mots pour la recherche YouTube. */
   rechercheYoutube: string;
+  /** La mélodie est à la main gauche : la partition s'ouvre directement sur les deux portées. */
+  melodieMainGauche?: boolean;
   /** Numéro affiché de la première mesure entière (extraits d'un morceau plus long ; 1 par défaut). */
   numeroPremiereMesure?: number;
 }

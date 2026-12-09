@@ -129,7 +129,7 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
   const m = simplification.morceau;
   const changerFacile = (f: ReglagesFacile) => { setFacile(f); ecrire(CLE_FACILE, f); };
   const id = m.id;
-  const [version, setVersion] = useState<Version>(() => depart?.version ?? lire(CLE_VERSION, 'sol', (v): v is Version => v === 'sol' || v === 'sol-fa'));
+  const [version, setVersion] = useState<Version>(() => depart?.version ?? (original.melodieMainGauche ? 'sol-fa' : lire(CLE_VERSION, 'sol', (v): v is Version => v === 'sol' || v === 'sol-fa')));
   const [tempoPct, setTempoPct] = useState<number>(() => depart?.tempoPct ?? lire(CLE_TEMPO, 100, (v): v is number => typeof v === 'number' && v >= 50 && v <= 120));
   const [reglages, setReglages] = useState<ReglagesJeu>(() => {
     const r = lire(CLE_JEU, JEU_DEFAUT, estReglages);

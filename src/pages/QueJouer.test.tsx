@@ -21,7 +21,7 @@ it('morceau libre hors réserve : trois recherches MIDI ; protégé : pas de lie
   fireEvent.change(screen.getByLabelText('Note la plus aiguë'), { target: { value: '84' } });
   fireEvent.change(screen.getByLabelText('Rythmes'), { target: { value: 'tout' } });
   fireEvent.change(screen.getByLabelText('Mains'), { target: { value: 'deux' } });
-  const satie = screen.getByRole('heading', { name: /gymnopédie/i }).closest('article')!;
+  const satie = screen.getByRole('heading', { name: /prélude op. 28 n° 4/i }).closest('article')!;
   const liens = within(satie).getAllByRole('link', { name: /🔎/ });
   expect(liens.map((l) => l.getAttribute('href'))).toEqual([
     expect.stringContaining('site%3Amutopiaproject.org'), expect.stringContaining('site%3Apiano-midi.de'), expect.stringContaining('site%3Akunstderfuge.com'),

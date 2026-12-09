@@ -110,10 +110,10 @@ describe('liste : filtres', () => {
     fireEvent.change(screen.getByLabelText('Note la plus aiguë'), { target: { value: '69' } });
     expect(screen.queryByRole('link', { name: /au clair de la lune/i })).toBeNull(); // descend à Sol2
     expect(screen.getByRole('link', { name: /ah ! vous dirai-je/i })).toBeInTheDocument(); // Do3–La3
-    expect(screen.queryByRole('link', { name: /menuet/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /menuet en sol/i })).toBeNull();
     expect(JSON.parse(localStorage.getItem('solfege.morceaux.filtre')!)).toEqual({ de: 60, a: 69 });
     fireEvent.click(screen.getByRole('button', { name: /effacer les filtres/i }));
-    expect(screen.getByRole('link', { name: /menuet/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /menuet en sol/i })).toBeInTheDocument();
   });
   it('longueur maximale', () => {
     at('/morceaux');
@@ -211,4 +211,10 @@ describe('réglages de départ et rappel de fin de partie (chantiers)', () => {
     expect(onPartie).toHaveBeenCalledWith(expect.objectContaining({ precision: 1, tempoPct: 70, mode: 'attente', facile: false }));
     expect(localStorage.getItem('solfege.morceaux.tempo')).toBeNull(); // les réglages imposés ne sont pas enregistrés
   });
+});
+
+it('mélodie à la main gauche : la partition s’ouvre sur les deux portées', () => {
+  localStorage.clear();
+  at('/morceaux/gai-laboureur');
+  expect(screen.getByRole('radio', { name: /sol \+ fa/i })).toBeChecked();
 });

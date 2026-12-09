@@ -69,3 +69,64 @@ it('Au clair de la lune : identique à Weckerlin (1870) transposé de sol en do'
   const notes = parseVoix(m.mainDroite, m.chiffrage).filter((e) => e.notes.length).map((e) => pitchToMidi(e.notes[0]));
   expect(notes).toEqual(weckerlinSol.map((x) => x - 7));
 });
+
+/** Notes (sans les silences ni les accords) d'une voix, en MIDI. */
+const SEMI_SRC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const midiSrc = (s: string) => 12 * (Number(s.slice(-1)) + 1) + SEMI_SRC[s[0]] + (s.includes('#') ? 1 : s.includes('b') ? -1 : 0);
+const premieresNotes = (id: string, main: 'mainDroite' | 'mainGauche') => {
+  const m = morceauParId(id)!;
+  return parseVoix(m[main], m.chiffrage, m.levee).filter((e) => e.notes.length).map((e) => pitchToMidi(e.notes[e.notes.length - 1]));
+};
+
+/** Voix décodées des fichiers LilyPond du Mutopia Project (notation scientifique : C4 = Do central = Do3). */
+describe('nouveaux morceaux : identiques aux sources Mutopia', () => {
+  it('Schumann, Un choral : soprano et basse', () => {
+    const sop = 'G4 A4 B4 A4 G4 F#4 E4 D4 G4 A4 B4 C5 B4 A4 G4';
+    expect(premieresNotes('un-choral-schumann', 'mainDroite').slice(0, 15)).toEqual(sop.split(' ').map(midiSrc));
+    const basse = 'G2 F#2 G2 F#2 E2 D2 A1 D2 E2 D2 G2 E2 D2 D2';
+    expect(premieresNotes('un-choral-schumann', 'mainGauche').slice(0, 14)).toEqual(basse.split(' ').map(midiSrc));
+  });
+  it('Schumann, Gens et pays lointains : mélodie', () => {
+    expect(premieresNotes('gens-et-pays-lointains', 'mainDroite')).toEqual(
+      'B4 G5 F#5 E5 D5 B4 G5 F#5 E5 D5 B4 G5 E5 D5 C5 A4 D5 B4'.split(' ').map(midiSrc));
+  });
+  it('Mozart, Menuet K. 2 : main droite (sans le triolet de la mesure 7)', () => {
+    const src = 'F5 A5 C5 C5 D5 F5 Bb4 Bb4 A4 C5 F4 E4 E4 F4 C4 E4 G4 G4 C4 F4 A4 A4';
+    expect(premieresNotes('menuet-en-fa-mozart', 'mainDroite').slice(0, 22)).toEqual(src.split(' ').map(midiSrc));
+  });
+  it('Clementi, Sonatine op. 36 n° 1 : main droite, mesures 1-4', () => {
+    const src = 'C5 E5 C5 G4 G4 C5 E5 C5 G4 G5 F5 E5 D5 C5 B4 C5 B4 C5 D5 C5 B4 A4 G4';
+    expect(premieresNotes('sonatine-clementi', 'mainDroite').slice(0, 23)).toEqual(src.split(' ').map(midiSrc));
+  });
+  it('Haendel, Menuet II : main droite, mesures 1-8', () => {
+    const src = 'F#5 G5 F#5 F#5 E5 F#5 C#5 D5 C#5 D5 E5 F#5 E5 F#5 E5 F#5 D5 E5 F#5 G5 F#5 E5 F#5 C#5 D5 E5 F#5 E5 D5';
+    expect(premieresNotes('menuet-haendel', 'mainDroite').slice(0, 29)).toEqual(src.split(' ').map(midiSrc));
+  });
+  it('Schumann, Le gai laboureur : la mélodie de la main gauche', () => {
+    const src = 'C3 F3 A3 C4 F3 Bb3 D4 F4 D4 C4 A3 Bb3 G3 C3 Bb3 A3 F3 C3 A3 E3 D3 C3 C3 G3 F3 E3 C3 G3 F3 E3 D3 E3 C3';
+    expect(premieresNotes('gai-laboureur', 'mainGauche').slice(0, 33)).toEqual(src.split(' ').map(midiSrc));
+  });
+  it('Schumann, Chanson du chasseur : main droite', () => {
+    const src = 'C4 F4 C4 F4 C4 F4 F4 C4 F4 A4 C5 F5 C5 D5 C5 A4 F4 G4 C4';
+    expect(premieresNotes('chanson-du-chasseur', 'mainDroite').slice(0, 19)).toEqual(src.split(' ').map(midiSrc));
+  });
+  it('Satie, Gymnopédie n° 1 : mélodie et basses', () => {
+    expect(premieresNotes('gymnopedie-1', 'mainDroite').slice(0, 10)).toEqual('F#5 A5 G5 F#5 C#5 B4 C#5 D5 A4 F#4'.split(' ').map(midiSrc));
+    const m = morceauParId('gymnopedie-1')!;
+    const basses = parseVoix(m.mainGauche, m.chiffrage).filter((e) => e.debut === 0).map((e) => pitchToMidi(e.notes[0]));
+    expect(basses.slice(0, 4)).toEqual('G2 D2 G2 D2'.split(' ').map(midiSrc));
+  });
+  it('Bach, Prélude en do : main droite, mesures 1-8', () => {
+    const src = ['G4 C5 E5', 'A4 D5 F5', 'G4 D5 F5', 'G4 C5 E5', 'A4 E5 A5', 'F#4 A4 D5', 'G4 D5 G5', 'E4 G4 C5'];
+    const m = morceauParId('prelude-en-do-bach')!;
+    const ev = parseVoix(m.mainDroite, m.chiffrage);
+    src.forEach((trois, i) => {
+      const notes = ev.filter((e) => e.mesure === i && e.notes.length).slice(0, 3).map((e) => pitchToMidi(e.notes[0]));
+      expect({ mesure: i + 1, notes }).toEqual({ mesure: i + 1, notes: trois.split(' ').map(midiSrc) });
+    });
+  });
+  it('Burgmüller, L’Arabesque : main droite, mesures 3-9', () => {
+    const src = 'A4 B4 C5 B4 A4 A4 B4 C5 D5 E5 D5 E5 F5 G5 A5 A5 B5 C6 D6 E6 E5 E5 F5 D5 D5 D5 G5 D5 E5';
+    expect(premieresNotes('arabesque-burgmuller', 'mainDroite').slice(0, 29)).toEqual(src.split(' ').map(midiSrc));
+  });
+});
