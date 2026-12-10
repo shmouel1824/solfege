@@ -19,6 +19,7 @@ import { AideIndex, AidePage } from './pages/Aide';
 import { Morceaux } from './pages/Morceaux';
 import { Morceau } from './pages/Morceau';
 import { Generateur } from './pages/Generateur';
+import { Transcrire } from './pages/Transcrire';
 import { ImportMidi } from './pages/ImportMidi';
 import { QueJouer } from './pages/QueJouer';
 import { Culture, CultureCompositeur, CultureHistoire } from './pages/Culture';
@@ -53,6 +54,7 @@ export default function App() {
           <Route path="/morceaux" element={<Morceaux />} />
           <Route path="/morceaux/exercice" element={<Generateur />} />
           <Route path="/morceaux/importer" element={<ImportMidi />} />
+          <Route path="/transcrire" element={<Transcrire />} />
           <Route path="/morceaux/que-jouer" element={<QueJouer />} />
           <Route path="/morceaux/:id" element={<Morceau />} />
           <Route path="/chantiers" element={<ChantiersListe />} />

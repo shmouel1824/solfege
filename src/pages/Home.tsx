@@ -48,6 +48,11 @@ export function Home() {
           <h2>Mes chantiers</h2>
           <p>Une œuvre apprise niveau par niveau, du premier pas jusqu’au concert, avec carnet de bord.</p>
         </Link>
+        <Link to="/transcrire" className="card feature-card">
+          <div className="icon" aria-hidden>🎙️</div>
+          <h2>Audio → MIDI</h2>
+          <p>L’enregistrement d’un pianiste transformé en partition et en fichier MIDI, dans votre navigateur.</p>
+        </Link>
         <Link to="/glossaire" className="card feature-card">
           <div className="icon" aria-hidden>📖</div>
           <h2>Glossaire</h2>

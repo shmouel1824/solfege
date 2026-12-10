@@ -545,6 +545,39 @@ export const SECTIONS: AideSection[] = [
     ),
   },
   {
+    id: 'audio-midi',
+    icone: '🎙️',
+    titre: 'Audio → MIDI',
+    resume: 'Transformer l’enregistrement d’un pianiste en partition et en fichier MIDI : transcription, pulsation, nettoyage, résultat.',
+    contenu: (
+      <>
+        <p>La rubrique <strong>Audio → MIDI</strong> écoute l’enregistrement d’un pianiste (mp3, wav, m4a, ogg…) et en tire une partition à travailler dans l’application et un fichier MIDI à télécharger. Tout se passe dans votre navigateur : l’enregistrement n’est envoyé nulle part.</p>
+        <h2>1. L’enregistrement</h2>
+        <ul>
+          <li>Choisissez un fichier, puis <strong>🎹 Transcrire</strong>. Le modèle de reconnaissance (Onsets and Frames, de Google Magenta, environ 60 Mo) est téléchargé la première fois, puis gardé par le navigateur.</li>
+          <li>La transcription prend en général entre une demi-fois et deux fois la durée de l’enregistrement ; pendant ce temps, la page peut réagir lentement. Pour commencer, préférez un extrait de quelques minutes.</li>
+          <li>Les meilleurs résultats : <strong>piano seul</strong>, enregistrement net, peu de réverbération. Une voix, un orchestre ou une batterie font beaucoup d’erreurs.</li>
+          <li>La dernière transcription est gardée : le bouton <strong>↩️ Reprendre</strong> la retrouve sans tout recalculer.</li>
+        </ul>
+        <h2>2. La pulsation et les mesures</h2>
+        <ul>
+          <li>Un pianiste joue avec souplesse (rubato) : l’application suit les temps un par un et cale les notes dessus.</li>
+          <li>Choisissez la <strong>mesure</strong> (4/4, 3/4, 2/4, 6/8). Si la partition paraît deux fois trop lente ou trop rapide (des noires à la place des croches), utilisez <strong>÷ 2</strong> ou <strong>× 2</strong>.</li>
+          <li>Si les barres de mesure tombent un temps trop tôt ou trop tard, décalez le <strong>premier temps</strong> avec ◀ ▶.</li>
+          <li>Le plus sûr : <strong>👆 Taper la pulsation en écoutant</strong>, sur chaque temps, du premier son à la fin (bouton ou barre d’espace). Vos tapes sont recalées sur les notes les plus proches.</li>
+        </ul>
+        <h2>3. Nettoyer</h2>
+        <ul>
+          <li>Les curseurs écartent les notes <strong>trop faibles</strong> ou <strong>trop courtes</strong> (souvent des erreurs), et règlent le <strong>partage des mains</strong>.</li>
+          <li>Dans le dessin des notes, <strong>cliquez sur une fausse note</strong> pour la supprimer ; cliquez de nouveau pour la remettre.</li>
+        </ul>
+        <h2>4. Le résultat</h2>
+        <p>La partition s’affiche comme un morceau : écoutez-la, jouez-la, comparez avec l’enregistrement. <strong>⭐ Garder dans ma réserve</strong> la range avec vos morceaux ; <strong>⬇️ Télécharger le fichier MIDI</strong> l’emporte vers votre clavier ou un autre logiciel.</p>
+        <p className="muted">Aucune transcription n’est parfaite : les notes répétées très vite peuvent être fusionnées, et les durées des notes sont moins sûres que leurs débuts. Vérifiez toujours à l’oreille. Pour un usage personnel uniquement.</p>
+      </>
+    ),
+  },
+  {
     id: 'glossaire',
     icone: '📖',
     titre: 'Le glossaire',

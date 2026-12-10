@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@magenta/music": "^1.23.1",
     "@tonejs/midi": "^2.0.28",
     "idb": "^8.0.4",
     "react": "^18.3.1",

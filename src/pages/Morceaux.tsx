@@ -105,6 +105,10 @@ export function Morceaux() {
         <h3>📥 Importer un fichier MIDI</h3>
         <p className="muted">Vos propres morceaux, depuis un fichier .mid : lus dans votre navigateur, gardés dans « Ma réserve », jamais publiés.</p>
       </Link>
+      <Link to="/transcrire" className="card morceau-card generateur-carte">
+        <h3>🎙️ Audio → MIDI</h3>
+        <p className="muted">L’enregistrement d’un pianiste (mp3, wav…) transformé en partition et en fichier MIDI, dans votre navigateur.</p>
+      </Link>
       {miens.length > 0 && (
         <section className="level">
           <p className="eyebrow">Gardées par vous</p>

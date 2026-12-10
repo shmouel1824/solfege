@@ -13,6 +13,7 @@ export function About() {
       <ul>
         <li>Son de piano : <em>Salamander Grand Piano</em>, Alexander Holm, licence CC-BY 3.0.</li>
         <li>Police musicale : <em>Bravura</em>, Steinberg Media Technologies, licence SIL Open Font License.</li>
+        <li>Transcription audio → MIDI : modèle <em>Onsets and Frames</em> et bibliothèque <em>Magenta.js</em>, Google Magenta, licence Apache 2.0.</li>
       </ul>
     </div>
   );

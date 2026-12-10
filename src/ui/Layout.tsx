@@ -31,6 +31,7 @@ export function Layout({ children, theme, onThemeChange, warning }: LayoutProps)
           <NavLink to="/cours">Cours</NavLink>
           <NavLink to="/morceaux">Morceaux</NavLink>
           <NavLink to="/chantiers">Chantiers</NavLink>
+          <NavLink to="/transcrire">Audio → MIDI</NavLink>
           <NavLink to="/culture">Culture</NavLink>
           <NavLink to="/glossaire">Glossaire</NavLink>
           <NavLink to="/stats">Statistiques</NavLink>

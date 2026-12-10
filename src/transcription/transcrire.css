@@ -1,0 +1,22 @@
+.transcrire .card { margin-bottom: 16px; }
+.transcrire-audio { width: 100%; margin-top: 12px; }
+.transcrire-lancer, .transcrire-progres { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+.transcrire-lancer .muted { width: 100%; margin: 0; }
+.transcrire-progres progress { flex: 1; min-width: 200px; height: 14px; accent-color: var(--accent); }
+.transcrire-boutons { display: inline-flex; gap: 6px; }
+.tapeur { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
+.tapeur .muted { width: 100%; margin: 0; }
+.tapeur-bouton { min-width: 260px; min-height: 64px; font-size: 1.1rem; }
+.piano-roll { overflow-x: auto; border-radius: 10px; background: var(--surface); margin: 10px 0; }
+.piano-roll svg { display: block; }
+.pr-note { cursor: pointer; rx: 1; }
+.pr-note.droite { fill: var(--accent); }
+.pr-note.gauche { fill: color-mix(in srgb, var(--accent) 55%, var(--text)); }
+.pr-note.filtree { fill: var(--surface-2); }
+.pr-note.supprimee { fill: none; stroke: var(--danger, #b3261e); stroke-dasharray: 2 2; }
+.pr-temps { stroke: var(--surface-2); stroke-width: 1; }
+.pr-mesure { stroke: var(--text); stroke-opacity: .45; stroke-width: 1.5; }
+.pr-separation { stroke: var(--accent); stroke-opacity: .35; stroke-dasharray: 6 4; }
+.pr-numero { font-size: 10px; fill: var(--muted, #777); }
+.transcrire .lien { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
+.transcrire .field-inline > span:first-child { white-space: nowrap; }
