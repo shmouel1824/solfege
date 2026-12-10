@@ -1,7 +1,7 @@
 import { Midi } from '@tonejs/midi';
 import { estimerTempo, premierTemps, suivreTemps, tempsDepuisTapes, type NoteBrute } from './pulsation';
 import { positionEnTemps, quantifier, tempoMedian } from './quantifier';
-import { decouper } from './moteur';
+import { decouper, ajouterTranche } from './tranches';
 
 /** Une petite pièce en 4/4 : basse grave sur chaque premier temps, mélodie en noires et croches, à `bpm`, avec un rubato optionnel. */
 function piece(bpm: number, rubato = 0, mesures = 16): { notes: NoteBrute[]; attendu: [number, number][] } {
@@ -75,7 +75,16 @@ describe('quantification', () => {
 });
 
 it('découpage en tranches de 10 s avec 1 s de marge ; chaque instant gardé une seule fois', () => {
-  const s = decouper(25);
-  expect(s.map((x) => [x.debut, x.fin, x.garderDe])).toEqual([[0, 11, 0], [9, 21, 10], [19, 25, 20]]);
+  const s = decouper(45);
+  expect(s.map((x) => [x.debut, x.fin, x.garderDe])).toEqual([[0, 22, 0], [18, 42, 20], [38, 45, 40]]);
   expect(s[2].garderA).toBe(Infinity);
+});
+
+it('une note à la frontière de deux tranches est gardée une seule fois, une note entendue par une seule tranche est gardée', () => {
+  const [a, b] = decouper(45);
+  const n = (debut: number, midi: number) => ({ debut, fin: debut + 0.5, midi, velocite: 70 });
+  const toutes: ReturnType<typeof n>[] = [];
+  ajouterTranche(toutes, a, [n(5, 60), n(19.95, 62), n(21, 64)]);
+  ajouterTranche(toutes, b, [n(19, 59), n(19.98, 62), n(20.1, 67), n(30, 65)]);
+  expect(toutes.map((x) => [x.debut, x.midi])).toEqual([[5, 60], [19.95, 62], [20.1, 67], [30, 65]]);
 });

@@ -156,7 +156,7 @@ export function Transcrire() {
         {url && <audio className="transcrire-audio" controls src={url} aria-label="Écouter l’enregistrement" />}
         {etat.etape === 'pret' && (
           <div className="transcrire-lancer">
-            <p className="muted small">Durée : {Math.floor(duree / 60)} min {String(Math.round(duree % 60)).padStart(2, '0')} s. La transcription prend en général entre une demi-fois et deux fois la durée de l’enregistrement, selon l’ordinateur.{duree > 480 && ' C’est long : pour commencer, essayez plutôt un extrait de quelques minutes.'}</p>
+            <p className="muted small">Durée : {Math.floor(duree / 60)} min {String(Math.round(duree % 60)).padStart(2, '0')} s. La transcription prend en général moins de temps que l’enregistrement lui-même (souvent la moitié), selon l’ordinateur.{duree > 480 && ' C’est long : pour commencer, essayez plutôt un extrait de quelques minutes.'}</p>
             <label className="field-inline"><span>Transcrire</span>
               <select aria-label="Partie à transcrire" value={String(limite)} onChange={(e) => setLimite(Number(e.target.value))}>
                 <option value="30">les 30 premières secondes (essai rapide)</option>
@@ -173,8 +173,8 @@ export function Transcrire() {
               <span className="muted"> · {duree2(Date.now() - etat.debut)} écoulées{restant(etat) ? ` · encore environ ${restant(etat)}` : ''}</span></p>
             <progress max={etat.total} value={etat.fait} aria-label="Progression de la transcription" />
             <button className="btn btn-secondary" onClick={() => { annuler.current = true; }}>Annuler</button>
-            {etat.moteur && etat.moteur !== 'webgl' && (
-              <p className="errors" role="alert">Votre navigateur calcule sans la carte graphique : la transcription sera très lente. Essayez Chrome ou Edge à jour, ou un extrait plus court.</p>
+            {etat.moteur === 'cpu' && (
+              <p className="errors" role="alert">Votre navigateur n’a pas pu utiliser le moteur rapide : la transcription sera très lente. Essayez Chrome, Edge ou Firefox à jour, ou un extrait plus court.</p>
             )}
             {etat.moteur && <p className="muted small">Le calcul se fait en arrière-plan : la page reste utilisable. Gardez simplement cet onglet ouvert.</p>}
           </div>

@@ -1,5 +1,16 @@
 import type { NoteBrute } from './pulsation';
 import type { Sortie } from './oaf.worker';
+import wasmSimple from '@tensorflow/tfjs-backend-wasm/dist/tfjs-backend-wasm.wasm?url';
+import wasmSimd from '@tensorflow/tfjs-backend-wasm/dist/tfjs-backend-wasm-simd.wasm?url';
+import wasmThreads from '@tensorflow/tfjs-backend-wasm/dist/tfjs-backend-wasm-threaded-simd.wasm?url';
+
+const WASM = { 'tfjs-backend-wasm.wasm': wasmSimple, 'tfjs-backend-wasm-simd.wasm': wasmSimd, 'tfjs-backend-wasm-threaded-simd.wasm': wasmThreads };
+/**
+ * Moteur de calcul : « wasm » (le processeur, en code compilé) par défaut. Sur ce modèle il s'est montré
+ * bien plus rapide que la carte graphique (WebGL), pour exactement les mêmes notes. On peut forcer un autre
+ * moteur pour comparer : localStorage « solfege.transcription.moteur » = webgl | cpu | wasm.
+ */
+const moteurVoulu = () => { try { return localStorage.getItem('solfege.transcription.moteur') ?? 'wasm'; } catch { return 'wasm'; } };
 
 /**
  * Transcription audio → notes avec « Onsets and Frames », le modèle de piano de Google Magenta (licence Apache 2.0),
@@ -8,17 +19,8 @@ import type { Sortie } from './oaf.worker';
  */
 export const CHECKPOINT = 'https://storage.googleapis.com/magentadata/js/checkpoints/transcription/onsets_frames_uni';
 
-/** Tranches de 10 s (progression fréquente, annulation rapide), avec 1 s de marge de chaque côté pour ne pas couper une note. */
-export const SEGMENT = 10;
-export const MARGE = 1;
-
-export function decouper(duree: number): { debut: number; fin: number; garderDe: number; garderA: number }[] {
-  const out = [];
-  for (let d = 0; d < duree; d += SEGMENT) {
-    out.push({ debut: Math.max(0, d - MARGE), fin: Math.min(duree, d + SEGMENT + MARGE), garderDe: d, garderA: d + SEGMENT >= duree ? Infinity : d + SEGMENT });
-  }
-  return out;
-}
+export { SEGMENT, MARGE, decouper } from './tranches';
+import { decouper } from './tranches';
 
 /** L'enregistrement ramené à 16 kHz mono (ce qu'attend le modèle), avec le rééchantillonneur du navigateur. */
 export async function en16kMono(audio: AudioBuffer): Promise<Float32Array> {
@@ -52,7 +54,7 @@ export async function transcrire(
         else { clearInterval(surveille); rejeter(new Error(m.message)); }
       };
       worker.onerror = (e) => { clearInterval(surveille); rejeter(new Error(e.message || 'Le calcul de la transcription s’est arrêté.')); };
-      worker.postMessage({ type: 'demarrer', checkpoint: CHECKPOINT, audio: echantillons, tranches }, [echantillons.buffer]);
+      worker.postMessage({ type: 'demarrer', checkpoint: CHECKPOINT, moteur: moteurVoulu(), wasm: WASM, audio: echantillons, tranches }, [echantillons.buffer]);
     });
   } finally {
     worker.terminate();

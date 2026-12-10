@@ -555,7 +555,7 @@ export const SECTIONS: AideSection[] = [
         <h2>1. L’enregistrement</h2>
         <ul>
           <li>Choisissez un fichier, puis <strong>🎹 Transcrire</strong>. Le modèle de reconnaissance (Onsets and Frames, de Google Magenta, environ 60 Mo) est téléchargé la première fois, puis gardé par le navigateur.</li>
-          <li>La transcription prend en général entre une demi-fois et deux fois la durée de l’enregistrement ; pendant ce temps, la page peut réagir lentement. Pour commencer, préférez un extrait de quelques minutes.</li>
+          <li>La transcription prend en général moins de temps que l’enregistrement lui-même (souvent la moitié), selon l’ordinateur. Elle se fait en arrière-plan : la page reste utilisable. Pour un premier essai, transcrivez les 30 premières secondes.</li>
           <li>Les meilleurs résultats : <strong>piano seul</strong>, enregistrement net, peu de réverbération. Une voix, un orchestre ou une batterie font beaucoup d’erreurs.</li>
           <li>La dernière transcription est gardée : le bouton <strong>↩️ Reprendre</strong> la retrouve sans tout recalculer.</li>
         </ul>
