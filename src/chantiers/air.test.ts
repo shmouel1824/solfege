@@ -5,7 +5,7 @@ import { morceauParId } from '../morceaux/reserve';
 it('28 niveaux, numérotés de 0 à 27 ; le catalogue contient les chantiers', () => {
   expect(AIR.niveaux.length).toBe(28);
   AIR.niveaux.forEach((n, i) => expect(n.numero).toBe(i));
-  expect(CHANTIERS.map((c) => c.id)).toEqual(['passacaille-haendel', 'air-bach', 'anges-gloria']);
+  expect(CHANTIERS.map((c) => c.id)).toEqual(['passacaille-haendel', 'air-bach', 'anges-gloria', 'anges-fa-grande-version']);
   expect(chantierParId('air-bach')).toBe(AIR);
 });
 

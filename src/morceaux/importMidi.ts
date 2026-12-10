@@ -25,6 +25,31 @@ export interface OptionsImport {
   melodie?: boolean;
   /** Combler les petits silences (en unités de grille) laissés par un jeu détaché : la note précédente est prolongée. */
   combler?: number;
+  /**
+   * Arrêter chaque note à l'attaque suivante de la même main (fichiers transcrits d'un enregistrement :
+   * la pédale y allonge les notes, ce qui cache la mélodie quand on ne garde que la voix du dessus).
+   */
+  couper?: boolean;
+}
+
+/** Les toniques des gammes majeures qui s'écrivent avec des bémols : Fa, Si♭, Mi♭, La♭, Ré♭, Sol♭. */
+const TONIQUES_BEMOLS = new Set([5, 10, 3, 8, 1, 6]);
+const MAJEURE = [0, 2, 4, 5, 7, 9, 11];
+
+/**
+ * La gamme majeure (tonique, de 0 = Do à 11 = Si) qui contient le plus de notes du morceau, pondérées par leur durée.
+ * Une tonalité mineure tombe sur sa relative majeure, qui a la même armure : c'est tout ce qu'il faut pour écrire les altérations.
+ */
+export function toniqueProbable(notes: { midi: number; duree: number }[]): number {
+  const poids = Array.from({ length: 12 }, () => 0);
+  for (const n of notes) poids[((n.midi % 12) + 12) % 12] += Math.max(0.05, n.duree);
+  let meilleure = 0, score = -1;
+  // ordre du cercle des quintes à partir de Do : à égalité, l'armure la plus simple l'emporte
+  for (const t of [0, 7, 5, 2, 10, 9, 3, 4, 8, 11, 1, 6]) {
+    const s = MAJEURE.reduce((acc, d) => acc + poids[(t + d) % 12], 0);
+    if (s > score + 1e-9) { score = s; meilleure = t; }
+  }
+  return meilleure;
 }
 
 const GEREES: Chiffrage[] = ['2/4', '3/4', '4/4', '3/8', '6/8'];
@@ -53,7 +78,9 @@ export function analyserMidi(data: ArrayBuffer | Uint8Array): AnalyseMidi {
     }),
     chiffrage: `${sig[0]}/${sig[1]}`,
     tempo: m.header.tempos[0]?.bpm ?? 120,
-    bemols: (m.header.keySignatures[0]?.key ?? 'C').length > 1 && (m.header.keySignatures[0]?.key ?? '').includes('b'),
+    bemols: m.header.keySignatures.length
+      ? (m.header.keySignatures[0].key.length > 1 && m.header.keySignatures[0].key.includes('b')) || (m.header.keySignatures[0].key === 'F' && m.header.keySignatures[0].scale !== 'minor')
+      : TONIQUES_BEMOLS.has(toniqueProbable(m.tracks.flatMap((t) => t.notes.map((n) => ({ midi: n.midi, duree: n.duration }))))),
   };
 }
 
@@ -143,14 +170,22 @@ export function convertirMidi(data: ArrayBuffer | Uint8Array, o: OptionsImport):
   if (droite.length + gauche.length === 0) throw new Error('Aucune note dans les pistes choisies.');
 
   const combler = o.combler ?? 0;
-  let notesD = conv(droite);
+  const couper = (ns: { midi: number; debut: number; fin: number }[]) => {
+    if (!o.couper) return ns;
+    const debuts = [...new Set(ns.map((n) => n.debut))].sort((x, y) => x - y);
+    return ns.map((n) => {
+      const suivant = debuts.find((d) => d > n.debut);
+      return suivant === undefined ? n : { ...n, fin: Math.min(n.fin, suivant) };
+    });
+  };
+  let notesD = couper(conv(droite));
   if (o.melodie) {
     // une note appartient à la mélodie si aucune note plus aiguë ne sonne au moment où elle commence
     notesD = notesD.filter((n) => !notesD.some((m) => m !== n && m.midi > n.midi && m.debut <= n.debut && m.fin > n.debut));
   }
   const mesure = Math.round((measureBeats(chiffrage) * 4) / facteur); // en unités de grille
   const evD = voix(notesD, combler, mesure);
-  const evG = voix(conv(gauche), combler, mesure);
+  const evG = voix(couper(conv(gauche)), combler, mesure);
   const fin = Math.max(...[...evD, ...evG].map((e) => e.fin));
   const nbMesures = Math.max(1, Math.ceil(fin / mesure));
   const prefer = a.bemols ? 'flat' : 'sharp';

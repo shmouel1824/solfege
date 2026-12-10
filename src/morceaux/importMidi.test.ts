@@ -1,5 +1,5 @@
 import { Midi } from '@tonejs/midi';
-import { analyserMidi, convertirMidi, decomposer } from './importMidi';
+import { analyserMidi, convertirMidi, decomposer, toniqueProbable } from './importMidi';
 import { dureesMesures, parseVoix } from './notation';
 import { measureBeats } from '../theory/duration';
 import { pitchToMidi } from '../theory/pitch';
@@ -117,4 +117,34 @@ it('mélodie seule : une note brève suivie d’une note plus grave n’efface p
   const data = fichier([[[76, 0, 0.5], [72, 0.5, 0.5], [69, 1, 1]]]);
   const { morceau } = convertirMidi(data, { droite: 0, gauche: null, grille: 'dc', melodie: true, combler: 1 });
   expect(notes(morceau.mainDroite, '4/4')).toEqual([[76], [72], [69]]);
+});
+
+describe('altérations : bémols ou dièses quand le fichier n’a pas d’armure', () => {
+  const gamme = (t: number, mode: number[] = [0, 2, 4, 5, 7, 9, 11]) => mode.map((d) => ({ midi: 60 + ((t + d) % 12), duree: 1 }));
+  it('la gamme la plus probable', () => {
+    expect(toniqueProbable(gamme(5))).toBe(5); // fa majeur
+    expect(toniqueProbable(gamme(7))).toBe(7); // sol majeur
+    expect(toniqueProbable(gamme(9, [0, 2, 3, 5, 7, 8, 10]))).toBe(0); // la mineur → do majeur (même armure)
+    expect(toniqueProbable([])).toBe(0);
+  });
+  it('fa majeur sans armure : Si♭ et non La♯', () => {
+    const data = fichier([[[65, 0, 1], [69, 1, 1], [70, 2, 1], [72, 3, 1], [70, 4, 1], [69, 5, 1], [67, 6, 1], [65, 7, 1]]], { sig: [4, 4] });
+    expect(analyserMidi(data).bemols).toBe(true);
+    const { morceau } = convertirMidi(data, { droite: 0, gauche: null, grille: 'dc' });
+    expect(morceau.mainDroite).toMatch(/Si♭3/);
+    expect(morceau.mainDroite).not.toMatch(/La♯|La#/);
+  });
+  it('sol majeur sans armure : Fa♯', () => {
+    const data = fichier([[[67, 0, 1], [71, 1, 1], [74, 2, 1], [66, 3, 1], [67, 4, 2]]], { sig: [4, 4] });
+    expect(analyserMidi(data).bemols).toBe(false);
+  });
+});
+
+it('« couper » : une note allongée par la pédale s’arrête à la note suivante, et la mélodie réapparaît', () => {
+  // accords Do–Mi–Sol avec, en haut, Do4 tenu (pédale) pendant que la mélodie descend Si♭3, La3
+  const data = fichier([[[72, 0, 4], [64, 0, 1.5], [67, 0, 1.5], [70, 1.5, 0.5], [69, 2, 2], [65, 2, 2]]], { sig: [4, 4] });
+  const sans = convertirMidi(data, { droite: 0, gauche: null, grille: 'dc', melodie: true }).morceau;
+  const avec = convertirMidi(data, { droite: 0, gauche: null, grille: 'dc', melodie: true, couper: true }).morceau;
+  expect(notes(sans.mainDroite, '4/4')).toEqual([[72]]);
+  expect(notes(avec.mainDroite, '4/4')).toEqual([[72], [70], [69]]);
 });

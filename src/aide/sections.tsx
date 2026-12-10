@@ -531,7 +531,7 @@ export const SECTIONS: AideSection[] = [
           <li>un <strong>« Le saviez-vous ? »</strong> raconte l’œuvre, son histoire et ce qui la rend belle.</li>
         </ul>
         <p>Les notes trop graves ou trop aiguës pour un clavier de 61 touches (comme le Korg Pa700) sont jouées une octave plus haut ou plus bas.</p>
-        <p>Chantiers disponibles : <strong>la Passacaille</strong> de Haendel (15 niveaux) <strong>l’Air</strong> de Bach (28 niveaux, phrase par phrase : basse, mélodie, deux mains allégées, vraie partition) et <strong>Les Anges dans nos campagnes</strong> (20 niveaux, couplets et refrains main par main, puis à deux mains).</p>
+        <p>Chantiers disponibles : <strong>la Passacaille</strong> de Haendel (15 niveaux) <strong>l’Air</strong> de Bach (28 niveaux, phrase par phrase : basse, mélodie, deux mains allégées, vraie partition), <strong>Les Anges dans nos campagnes</strong> (20 niveaux, couplets et refrains main par main, puis à deux mains) et <strong>Les Anges — la grande version</strong> en fa majeur (20 niveaux : un tour complet appris à fond, puis les trois autres tours et leurs variantes).</p>
         <h2>Passer au niveau suivant</h2>
         <p>
           Chaque niveau indique son <strong>critère</strong>, par exemple « 90 % de réussite, deux mains, mode Rythme, tempo 70 % ». Dès qu’une partie le remplit, le niveau est réussi

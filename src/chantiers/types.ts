@@ -39,7 +39,7 @@ export interface Chantier {
   fichier: {
     explication: string;
     /** Comment lire le fichier MIDI. */
-    import: { grille: 'c' | 'dc'; combler?: number };
+    import: { grille: 'c' | 'dc'; combler?: number; couper?: boolean };
     /** Vérifie que le morceau importé a la structure attendue ; renvoie les problèmes. */
     verifier: (m: Morceau) => string[];
   };
