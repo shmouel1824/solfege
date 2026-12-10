@@ -19,6 +19,11 @@ export interface ReglagesQuantification {
   dureeMin: number;
   /** Indices des notes supprimées à la main. */
   exclues: Set<number>;
+  /**
+   * « partition » (par défaut) : chaque note s'arrête à l'attaque suivante de la même main, comme on l'écrirait
+   * (le modèle entend la pédale et prolonge les notes bien au-delà) ; « jouees » : durées entendues.
+   */
+  durees?: 'partition' | 'jouees';
 }
 
 const PPQ = 480;
@@ -36,12 +41,17 @@ export function positionEnTemps(t: number, temps: number[]): number {
   return lo + (t - temps[lo]) / (temps[lo + 1] - temps[lo]);
 }
 
-/** Tempo médian des temps, en noires par minute. */
+/**
+ * Tempo des temps, en noires par minute : moyenne des écarts, sans les 10 % les plus courts ni les 10 % les plus longs.
+ * (La médiane sautait d'une valeur à l'autre : le modèle ne situe les attaques qu'au 1/30 de seconde près.)
+ */
 export function tempoMedian(temps: number[], c: ChiffrageTranscription): number {
   const ecarts = temps.slice(1).map((t, i) => t - temps[i]).sort((a, b) => a - b);
   if (!ecarts.length) return 90;
-  const med = ecarts[Math.floor(ecarts.length / 2)];
-  return (60 / med) * (c === '6/8' ? 1.5 : 1);
+  const coupe = Math.floor(ecarts.length / 10);
+  const garde = ecarts.slice(coupe, ecarts.length - coupe);
+  const moy = garde.reduce((s, x) => s + x, 0) / garde.length;
+  return (60 / moy) * (c === '6/8' ? 1.5 : 1);
 }
 
 /** Les notes gardées après filtres et suppressions. */
@@ -73,12 +83,24 @@ export function quantifier(notes: NoteBrute[], r: ReglagesQuantification): { dat
   const gauche = midi.addTrack();
   gauche.name = 'Main gauche';
   let finMax = 0;
-  for (const i of gardees) {
+  const places = gardees.map((i) => {
     const n = notes[i];
     const debut = Math.max(0, enTicks(n.debut));
-    const fin = Math.max(debut + pas, enTicks(n.fin));
+    return { n, debut, fin: Math.max(debut + pas, enTicks(n.fin)), droite: n.midi >= r.separation };
+  });
+  if ((r.durees ?? 'partition') === 'partition') {
+    for (const main of [true, false]) {
+      const debuts = [...new Set(places.filter((x) => x.droite === main).map((x) => x.debut))].sort((a, b) => a - b);
+      for (const x of places) {
+        if (x.droite !== main) continue;
+        const suivant = debuts.find((d) => d > x.debut);
+        if (suivant !== undefined) x.fin = Math.min(x.fin, suivant);
+      }
+    }
+  }
+  for (const { n, debut, fin, droite: d } of places) {
     finMax = Math.max(finMax, fin);
-    (n.midi >= r.separation ? droite : gauche).addNote({ midi: n.midi, ticks: debut, durationTicks: fin - debut, velocity: Math.min(1, Math.max(0.1, n.velocite / 127)) });
+    (d ? droite : gauche).addNote({ midi: n.midi, ticks: debut, durationTicks: fin - debut, velocity: Math.min(1, Math.max(0.1, n.velocite / 127)) });
   }
   return { data: midi.toArray(), tempo: Math.round(tempoMedian(r.temps, r.chiffrage)), mesures: Math.ceil(finMax / (tpt * parMesure)) };
 }

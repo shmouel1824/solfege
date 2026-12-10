@@ -70,33 +70,64 @@ export function estimerTempo(notes: NoteBrute[]): number {
 }
 
 /**
- * Suit les temps un par un : chaque temps attendu se cale sur une attaque proche s'il y en a une,
- * et le tempo s'ajuste doucement (rubato). Renvoie les instants des temps, du premier son à la fin.
+ * Les temps, du premier son à la fin, choisis tous ensemble (programmation dynamique, méthode d'Ellis) :
+ * la suite de temps qui tombe le plus souvent sur des attaques fortes, en gardant un tempo régulier
+ * qui peut varier doucement (rubato). Une erreur locale ne fait pas dérailler la suite.
  */
 export function suivreTemps(notes: NoteBrute[], bpm: number): number[] {
   const a = attaques(notes);
   if (!a.length) return [];
   const fin = Math.max(...notes.map((n) => n.fin));
-  let p = 60 / bpm;
-  const { phase } = scorePeriode(a, p);
-  // premier temps : la première attaque proche de la grille
-  let t = a[0].t;
-  const ecart = ((((t - phase) % p) + p) % p);
-  if (Math.min(ecart, p - ecart) > p / 4) t = a[0].t; // pas de meilleur repère : on part de la première note
-  const temps = [t];
-  while (t < fin) {
-    const attendu = t + p;
-    const fenetre = a.filter((x) => Math.abs(x.t - attendu) <= 0.3 * p);
-    let suivant = attendu;
-    if (fenetre.length) {
-      const choix = fenetre.reduce((m, x) => (x.poids / (1 + Math.abs(x.t - attendu) * 20) > m.poids / (1 + Math.abs(m.t - attendu) * 20) ? x : m));
-      suivant = choix.t;
-    }
-    p = Math.min(60 / 30, Math.max(60 / 240, 0.7 * p + 0.3 * (suivant - t)));
-    t = suivant;
-    temps.push(t);
+  const P = 60 / bpm;
+  const dt = 0.01;
+  const N = Math.ceil((fin + P) / dt) + 1;
+  // force des attaques, à 10 ms près (étalée sur ± 30 ms)
+  const force = new Float64Array(N);
+  for (const [j, x] of a.entries()) {
+    const i0 = Math.round(x.t / dt);
+    // une note suivie d'un long silence d'attaques (accent de durée) tombe souvent sur un temps
+    const apres = (a[j + 1]?.t ?? x.t + P) - x.t;
+    const agogique = 1 + Math.min(1, apres / P);
+    for (let k = -3; k <= 3; k++) { const i = i0 + k; if (i >= 0 && i < N) force[i] += x.poids * agogique * Math.exp(-(k * k) / 4); }
   }
-  return temps;
+  const score = new Float64Array(N);
+  const prec = new Int32Array(N).fill(-1);
+  const moyenne = a.reduce((s, x) => s + x.poids, 0) / a.length;
+  const raideur = 5 * moyenne; // pénalité quand l'écart entre deux temps s'éloigne de la période
+  const debut = Math.round(a[0].t / dt);
+  const cout = 0.3 * moyenne; // chaque temps « coûte » : pas de temps ajouté sans attaque qui le justifie
+  for (let i = 0; i < N; i++) {
+    const p = P / dt;
+    let best = 0, arg = -1;
+    for (let j = Math.round(i - 1.4 * p); j <= Math.round(i - 0.7 * p); j++) {
+      if (j < debut || j < 0) continue;
+      const r = Math.log((i - j) / p);
+      const s = score[j] - raideur * r * r;
+      if (arg < 0 || s > best) { best = s; arg = j; }
+    }
+    if (arg >= 0 && i * dt - a[0].t > 0.7 * p * dt) { score[i] = force[i] - cout + best; prec[i] = arg; } else score[i] = i >= debut - 3 ? force[i] : -1e9;
+  }
+  // le dernier temps : le meilleur score dans la dernière période
+  const pf = P / dt;
+  const iFin = Math.min(N - 1, Math.round(fin / dt));
+  let i = iFin;
+  for (let j = Math.max(0, Math.round(iFin - pf)); j <= iFin; j++) if (score[j] > score[i]) i = j;
+  const temps: number[] = [];
+  while (i >= 0) { temps.push(i * dt); i = prec[i]; }
+  temps.reverse();
+  // à la toute fin, la suite choisie tend à ajouter un temps pour gagner une dernière attaque : on refait
+  // les deux derniers temps pas à pas, à la période locale, en se calant sur l'attaque la plus proche
+  if (temps.length > 4) temps.length -= 2;
+  while (temps[temps.length - 1] < fin) {
+    const n = temps.length;
+    const ecarts = temps.slice(Math.max(1, n - 4)).map((x, k) => x - temps[Math.max(1, n - 4) + k - 1]).sort((u, v) => u - v);
+    const p = Math.min(1.4 * P, Math.max(0.7 * P, ecarts[Math.floor(ecarts.length / 2)] ?? P));
+    const attendu = temps[n - 1] + p;
+    const proche = a.filter((x) => Math.abs(x.t - attendu) <= 0.25 * p).sort((x, y) => Math.abs(x.t - attendu) - Math.abs(y.t - attendu))[0];
+    temps.push(proche ? proche.t : attendu);
+  }
+  // recaler chaque temps sur l'attaque toute proche (précision des 10 ms)
+  return temps.map((t) => { const x = a.find((y) => Math.abs(y.t - t) < 0.025); return x ? x.t : t; });
 }
 
 /** Les tapes de l'utilisateur, recalées sur l'attaque la plus proche (à 80 ms près). */
@@ -109,14 +140,61 @@ export function tempsDepuisTapes(tapes: number[], notes: NoteBrute[]): number[] 
   });
 }
 
-/** Le temps qui commence la mesure : celui où la basse frappe le plus souvent (parmi les `parMesure` possibles). */
+/**
+ * Pour chaque temps : a-t-il l'air d'un premier temps de mesure ? La note la plus grave des environs y tombe
+ * (`fenetre` temps de part et d'autre), et la basse y change par rapport au temps précédent.
+ */
+export function forceDesTemps(notes: NoteBrute[], temps: number[], fenetre: number): number[] {
+  const tri = [...notes].sort((a, b) => a.debut - b.debut);
+  const basses = temps.map((t, i) => {
+    const fin = temps[i + 1] ?? t + (t - (temps[i - 1] ?? t - 0.5));
+    let b = Infinity;
+    for (const n of tri) { if (n.debut >= fin - 0.04) break; if (n.debut >= t - 0.04) b = Math.min(b, n.midi); }
+    return b;
+  });
+  return temps.map((_, i) => {
+    const b = basses[i];
+    if (!Number.isFinite(b)) return 0;
+    const autour = basses.slice(Math.max(0, i - fenetre + 1), i + fenetre);
+    const minimum = Math.min(...autour);
+    let s = b === minimum ? 1 : b - minimum <= 2 ? 0.5 : 0;
+    const avant = basses.slice(Math.max(0, i - fenetre), i).filter(Number.isFinite).pop();
+    if (avant !== undefined && avant % 12 !== b % 12) s += 0.5;
+    return s;
+  });
+}
+
+function phases(force: number[], parMesure: number): number[] {
+  const somme = Array.from({ length: parMesure }, () => 0);
+  const nb = Array.from({ length: parMesure }, () => 0);
+  force.forEach((s, i) => { somme[i % parMesure] += s; nb[i % parMesure]++; });
+  return somme.map((s, k) => s / Math.max(1, nb[k]));
+}
+
+/** Le temps qui commence la mesure (parmi les `parMesure` possibles). */
 export function premierTemps(notes: NoteBrute[], temps: number[], parMesure: number): number {
   if (parMesure <= 1 || temps.length < parMesure) return 0;
-  const a = attaques(notes);
-  const scores = Array.from({ length: parMesure }, () => 0);
-  temps.forEach((t, i) => {
-    const x = a.find((y) => Math.abs(y.t - t) < 0.06);
-    if (x) scores[i % parMesure] += x.poids * (x.grave < 60 ? 2 : 1) * (x.grave < 52 ? 1.5 : 1);
-  });
-  return scores.indexOf(Math.max(...scores));
+  const p = phases(forceDesTemps(notes, temps, parMesure), parMesure);
+  return p.indexOf(Math.max(...p));
+}
+
+/**
+ * Tout en une fois : tempo (noires par minute), temps, mesure et premier temps.
+ * La mesure proposée est 3/4 ou 4/4 : la 2/4 se lit très bien en 4/4, et la 6/8 se choisit à la main
+ * (elle ne se distingue pas sûrement d'une 3/4 ou d'une 2/4 rapide à l'écoute des seules attaques).
+ */
+export function analyserPulsation(notes: NoteBrute[], tempo?: number): { chiffrage: '3/4' | '4/4'; bpm: number; temps: number[]; premier: number } {
+  const bpm = tempo ?? estimerTempo(notes);
+  const temps = suivreTemps(notes, bpm);
+  if (temps.length < 8) return { chiffrage: '4/4', bpm, temps, premier: 0 };
+  // la mesure dont le premier temps se distingue le mieux des autres temps
+  const contraste = (L: number) => {
+    const p = phases(forceDesTemps(notes, temps, L), L);
+    const k = p.indexOf(Math.max(...p));
+    const autres = p.filter((_, j) => j !== k);
+    return p[k] - autres.reduce((s, x) => s + x, 0) / autres.length;
+  };
+  const c3 = contraste(3), c4 = contraste(4);
+  const L = c3 >= 0.15 && c3 > 0.8 * c4 ? 3 : 4;
+  return { chiffrage: L === 3 ? '3/4' : '4/4', bpm, temps, premier: premierTemps(notes, temps, L) };
 }

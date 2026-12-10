@@ -562,13 +562,14 @@ export const SECTIONS: AideSection[] = [
         <h2>2. La pulsation et les mesures</h2>
         <ul>
           <li>Un pianiste joue avec souplesse (rubato) : l’application suit les temps un par un et cale les notes dessus.</li>
-          <li>Choisissez la <strong>mesure</strong> (4/4, 3/4, 2/4, 6/8). Si la partition paraît deux fois trop lente ou trop rapide (des noires à la place des croches), utilisez <strong>÷ 2</strong> ou <strong>× 2</strong>.</li>
+          <li>L’application propose elle-même la <strong>mesure</strong> (3/4 ou 4/4) et le premier temps ; pour une 2/4 ou une 6/8, choisissez-la vous-même. Si la partition paraît deux fois trop lente ou trop rapide (des noires à la place des croches), utilisez <strong>÷ 2</strong> ou <strong>× 2</strong>.</li>
           <li>Si les barres de mesure tombent un temps trop tôt ou trop tard, décalez le <strong>premier temps</strong> avec ◀ ▶.</li>
           <li>Le plus sûr : <strong>👆 Taper la pulsation en écoutant</strong>, sur chaque temps, du premier son à la fin (bouton ou barre d’espace). Vos tapes sont recalées sur les notes les plus proches.</li>
         </ul>
         <h2>3. Nettoyer</h2>
         <ul>
           <li>Les curseurs écartent les notes <strong>trop faibles</strong> ou <strong>trop courtes</strong> (souvent des erreurs), et règlent le <strong>partage des mains</strong>.</li>
+          <li><strong>Durées</strong> : « comme sur une partition » arrête chaque note à la note suivante de la même main (le modèle entend la pédale et allonge les notes) ; « comme jouées » garde ce qu’il a entendu.</li>
           <li>Dans le dessin des notes, <strong>cliquez sur une fausse note</strong> pour la supprimer ; cliquez de nouveau pour la remettre.</li>
         </ul>
         <h2>4. Le résultat</h2>

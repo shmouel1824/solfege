@@ -4,7 +4,7 @@ import { convertirMidi } from '../morceaux/importMidi';
 import { garder } from '../morceaux/maReserve';
 import { midiToPitch, pitchName } from '../theory/pitch';
 import { decoderAudio, transcrire } from '../transcription/moteur';
-import { estimerTempo, premierTemps, suivreTemps, tempsDepuisTapes, type NoteBrute } from '../transcription/pulsation';
+import { analyserPulsation, premierTemps, suivreTemps, tempsDepuisTapes, type NoteBrute } from '../transcription/pulsation';
 import { notesGardees, quantifier, tempoMedian, tempsParMesure, type ChiffrageTranscription } from '../transcription/quantifier';
 import { garderDerniere, lireDerniere } from '../transcription/stockage';
 import { MorceauVue } from './Morceau';
@@ -44,6 +44,7 @@ export function Transcrire() {
   const [tapes, setTapes] = useState<number[] | null>(null);
   const [decalage, setDecalage] = useState(0);
   const [grille, setGrille] = useState<'c' | 'dc'>('dc');
+  const [durees, setDurees] = useState<'partition' | 'jouees'>('partition');
   const [separation, setSeparation] = useState(60);
   const [velociteMin, setVelociteMin] = useState(0);
   const [dureeMinMs, setDureeMinMs] = useState(0);
@@ -59,7 +60,9 @@ export function Transcrire() {
 
   const demarrerAvec = (n: NoteBrute[]) => {
     setNotes(n);
-    setBpm(estimerTempo(n));
+    const pulsation = analyserPulsation(n);
+    setBpm(pulsation.bpm);
+    setChiffrage(pulsation.chiffrage);
     setTapes(null); setDecalage(0); setExclues(new Set()); setGarde(null);
     setEtat({ etape: 'fini' });
   };
@@ -111,11 +114,11 @@ export function Transcrire() {
   const resultat = useMemo(() => {
     if (!notes || temps.length < 2) return null;
     try {
-      const q = quantifier(notes, { chiffrage, temps, premier, grille, separation, velociteMin, dureeMin: dureeMinMs / 1000, exclues });
+      const q = quantifier(notes, { chiffrage, temps, premier, grille, separation, velociteMin, dureeMin: dureeMinMs / 1000, exclues, durees });
       const { morceau } = convertirMidi(q.data, { droite: 0, gauche: 1, grille, combler: 1, titre, nomFichier: `${titre}.mid` });
       return { ...q, morceau: { ...morceau, compositeur: 'Transcrit d’un enregistrement', presentation: 'Transcrit automatiquement depuis votre enregistrement. Il reste uniquement dans votre navigateur.' } };
     } catch (e) { return { erreur: (e as Error).message }; }
-  }, [notes, temps, premier, chiffrage, grille, separation, velociteMin, dureeMinMs, exclues, titre]);
+  }, [notes, temps, premier, chiffrage, grille, separation, velociteMin, dureeMinMs, exclues, durees, titre]);
 
   const telecharger = () => {
     if (!resultat || 'erreur' in resultat) return;
@@ -187,8 +190,9 @@ export function Transcrire() {
           <section className="card" aria-labelledby="t-etape2">
             <h2 id="t-etape2" className="section-title">2. La pulsation et les mesures</h2>
             <p className="muted small">
-              {notes.length} notes reconnues. L’application a cherché la pulsation ; si les barres de mesure tombent mal dans la partition plus bas,
-              corrigez ici — ou, plus sûr encore, <strong>tapez la pulsation</strong> en écoutant.
+              {notes.length} notes reconnues. L’application a cherché la pulsation, la mesure (3/4 ou 4/4 ; choisissez vous-même 2/4 ou 6/8)
+              et le premier temps. Si les barres de mesure tombent mal dans la partition plus bas, corrigez ici — ou, plus sûr encore,
+              <strong> tapez la pulsation</strong> en écoutant.
             </p>
             <div className="generateur-reglages">
               <label className="field-inline"><span>Mesure</span>
@@ -206,6 +210,9 @@ export function Transcrire() {
                   <button className="btn btn-secondary" onClick={() => setBpm((b) => Math.max(30, Math.round(b / 2)))}>÷ 2</button>
                   <button className="btn btn-secondary" onClick={() => setBpm((b) => Math.min(240, Math.round(b * 2)))}>× 2</button>
                 </span>
+              )}
+              {!tapes && bpm > 120 && (
+                <p className="muted small transcrire-astuce">Tempo rapide : si la partition plus bas est pleine de doubles croches et que chaque mesure passe en un éclair, essayez <strong>÷ 2</strong>.</p>
               )}
               <span className="field-inline"><span>Premier temps</span>
                 <button className="btn btn-secondary" aria-label="Premier temps plus tôt" onClick={() => setDecalage((d) => d - 1)} disabled={premier === 0}>◀</button>
@@ -233,6 +240,12 @@ export function Transcrire() {
               <label className="field-inline"><span>Notes trop courtes</span>
                 <input aria-label="Durée minimale" type="range" min={0} max={150} step={10} value={dureeMinMs} onChange={(e) => setDureeMinMs(Number(e.target.value))} />
                 <span className="muted small">{dureeMinMs === 0 ? 'toutes gardées' : `sous ${dureeMinMs} ms ignorées`}</span>
+              </label>
+              <label className="field-inline"><span>Durées</span>
+                <select aria-label="Durées" value={durees} onChange={(e) => setDurees(e.target.value as 'partition' | 'jouees')}>
+                  <option value="partition">Comme sur une partition</option>
+                  <option value="jouees">Comme jouées (pédale comprise)</option>
+                </select>
               </label>
               <label className="field-inline"><span>Partage des mains</span>
                 <input aria-label="Partage des mains" type="range" min={48} max={72} value={separation} onChange={(e) => setSeparation(Number(e.target.value))} />

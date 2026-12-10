@@ -20,3 +20,4 @@
 .pr-numero { font-size: 10px; fill: var(--muted, #777); }
 .transcrire .lien { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
 .transcrire .field-inline > span:first-child { white-space: nowrap; }
+.transcrire .transcrire-astuce { flex-basis: 100%; margin: 0; }

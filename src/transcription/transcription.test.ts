@@ -1,5 +1,5 @@
 import { Midi } from '@tonejs/midi';
-import { estimerTempo, premierTemps, suivreTemps, tempsDepuisTapes, type NoteBrute } from './pulsation';
+import { analyserPulsation, estimerTempo, premierTemps, suivreTemps, tempsDepuisTapes, type NoteBrute } from './pulsation';
 import { positionEnTemps, quantifier, tempoMedian } from './quantifier';
 import { decouper, ajouterTranche } from './tranches';
 
@@ -32,6 +32,21 @@ describe('pulsation', () => {
     expect(temps.length).toBeGreaterThanOrEqual(64);
     expect(premierTemps(notes, temps, 4)).toBe(0);
   });
+  it('mesure trouvée seule : 4/4 pour la pièce en 4/4, 3/4 pour une valse (basse sur 1, accords sur 2 et 3)', () => {
+    expect(analyserPulsation(piece(90, 0.08).notes).chiffrage).toBe('4/4');
+    const valse: NoteBrute[] = [];
+    const basses = [43, 38, 45, 40];
+    for (let m = 0; m < 24; m++) {
+      const t0 = 0.3 + m * 1.5;
+      valse.push({ debut: t0, fin: t0 + 1.4, midi: basses[m % 4], velocite: 70 });
+      for (const k of [1, 2]) for (const h of [55, 59, 62]) valse.push({ debut: t0 + k * 0.5, fin: t0 + k * 0.5 + 0.4, midi: h, velocite: 75 });
+      valse.push({ debut: t0, fin: t0 + 1, midi: 74 + (m % 3), velocite: 85 });
+    }
+    const r = analyserPulsation(valse);
+    expect(r.chiffrage).toBe('3/4');
+    expect(Math.abs(r.bpm - 120)).toBeLessThanOrEqual(3);
+    expect(Math.abs(r.temps[r.premier] - 0.3)).toBeLessThan(0.02);
+  });
   it('tapes : recalées sur l’attaque la plus proche', () => {
     const notes: NoteBrute[] = [{ debut: 1, fin: 1.5, midi: 60, velocite: 80 }, { debut: 2, fin: 2.5, midi: 62, velocite: 80 }];
     expect(tempsDepuisTapes([2.05, 0.97, 3.3], notes)).toEqual([1, 2, 3.3]);
@@ -57,6 +72,20 @@ describe('quantification', () => {
     expect(m.tracks[0].notes.every((n) => n.midi >= 60)).toBe(true);
     expect(m.tracks[1].notes.every((n) => n.midi < 60)).toBe(true);
     expect(m.header.timeSignatures[0].timeSignature).toEqual([4, 4]);
+  });
+  it('durées : par défaut, une note prolongée par la pédale s’arrête à l’attaque suivante de la même main', () => {
+    const temps = [0, 0.5, 1, 1.5, 2, 2.5, 3];
+    const notes: NoteBrute[] = [
+      { debut: 0, fin: 2.4, midi: 72, velocite: 80 }, { debut: 0.5, fin: 2.4, midi: 74, velocite: 80 }, { debut: 1, fin: 2.4, midi: 76, velocite: 80 },
+      { debut: 0, fin: 2.4, midi: 48, velocite: 80 },
+    ];
+    const duree = (q: { data: Uint8Array }) => new Midi(q.data).tracks.flatMap((t) => t.notes.map((n) => [n.midi, n.durationTicks / 480]));
+    expect(duree(quantifier(notes, regler(notes, temps)))).toEqual([[72, 1], [74, 1], [76, 2.75], [48, 4.75]]);
+    expect(duree(quantifier(notes, { ...regler(notes, temps), durees: 'jouees' }))).toEqual([[72, 4.75], [74, 3.75], [76, 2.75], [48, 4.75]]);
+  });
+  it('tempo : des écarts qui sautent de 0,48 à 0,512 s (attaques au 1/30 s près) donnent 121, pas 117', () => {
+    const temps = Array.from({ length: 40 }, (_, i) => i * 0.496 + (i % 2) * 0.016);
+    expect(Math.round(tempoMedian(temps, '4/4'))).toBe(121);
   });
   it('filtres : notes faibles, courtes ou supprimées à la main ignorées', () => {
     const notes: NoteBrute[] = [
@@ -87,4 +116,14 @@ it('une note à la frontière de deux tranches est gardée une seule fois, une n
   ajouterTranche(toutes, a, [n(5, 60), n(19.95, 62), n(21, 64)]);
   ajouterTranche(toutes, b, [n(19, 59), n(19.98, 62), n(20.1, 67), n(30, 65)]);
   expect(toutes.map((x) => [x.debut, x.midi])).toEqual([[5, 60], [19.95, 62], [20.1, 67], [30, 65]]);
+});
+
+describe('cas limites', () => {
+  it('très peu de notes : pas de plantage, des temps croissants', () => {
+    const une: NoteBrute[] = [{ debut: 0.2, fin: 0.8, midi: 60, velocite: 80 }];
+    const t1 = suivreTemps(une, 90);
+    expect(t1.length).toBeGreaterThan(0);
+    expect(t1.every((x, i) => i === 0 || x > t1[i - 1])).toBe(true);
+    expect(analyserPulsation(une).chiffrage).toBe('4/4');
+  });
 });
