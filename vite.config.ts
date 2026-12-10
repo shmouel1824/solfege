@@ -2,6 +2,19 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
+
+/**
+ * Magenta (version « esm », utilisée dans le worker de transcription) importe trois modules CommonJS
+ * avec « import * as X » puis appelle X comme une fonction : on remplace par un import par défaut.
+ */
+const magentaCjs = (): Plugin => ({
+  name: 'magenta-cjs',
+  transform(code, id) {
+    if (!/@magenta[\\/]music[\\/]esm[\\/]core[\\/]audio_utils\.js$/.test(id)) return null;
+    return code.replace(/import \* as (FFT|ndarray|resample) from/g, 'import $1 from');
+  },
+});
 
 export default defineConfig({
   base: '/solfege/',
@@ -28,6 +41,7 @@ export default defineConfig({
       },
     }),
   ],
+  worker: { format: 'es', plugins: () => [magentaCjs()] },
   test: {
     environment: 'jsdom',
     setupFiles: './vitest.setup.ts',

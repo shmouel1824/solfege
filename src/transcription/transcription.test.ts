@@ -74,8 +74,8 @@ describe('quantification', () => {
   });
 });
 
-it('découpage en tranches de 30 s avec 1 s de marge ; chaque instant gardé une seule fois', () => {
-  const s = decouper(75);
-  expect(s.map((x) => [x.debut, x.fin, x.garderDe])).toEqual([[0, 31, 0], [29, 61, 30], [59, 75, 60]]);
+it('découpage en tranches de 10 s avec 1 s de marge ; chaque instant gardé une seule fois', () => {
+  const s = decouper(25);
+  expect(s.map((x) => [x.debut, x.fin, x.garderDe])).toEqual([[0, 11, 0], [9, 21, 10], [19, 25, 20]]);
   expect(s[2].garderA).toBe(Infinity);
 });

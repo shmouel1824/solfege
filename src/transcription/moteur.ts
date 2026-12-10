@@ -1,4 +1,5 @@
 import type { NoteBrute } from './pulsation';
+import type { Sortie } from './oaf.worker';
 
 /**
  * Transcription audio → notes avec « Onsets and Frames », le modèle de piano de Google Magenta (licence Apache 2.0),
@@ -7,23 +8,8 @@ import type { NoteBrute } from './pulsation';
  */
 export const CHECKPOINT = 'https://storage.googleapis.com/magentadata/js/checkpoints/transcription/onsets_frames_uni';
 
-type Modele = { initialize(): Promise<void>; transcribeFromAudioBuffer(b: AudioBuffer): Promise<{ notes?: { startTime?: number | null; endTime?: number | null; pitch?: number | null; velocity?: number | null }[] }> };
-let modele: Promise<Modele> | null = null;
-
-export function chargerModele(): Promise<Modele> {
-  if (!modele) {
-    modele = import('@magenta/music/es6/transcription').then(async ({ OnsetsAndFrames }) => {
-      const m = new OnsetsAndFrames(CHECKPOINT) as unknown as Modele;
-      await m.initialize();
-      return m;
-    });
-    modele.catch(() => { modele = null; });
-  }
-  return modele;
-}
-
-/** Morceaux de 30 s, avec 1 s de marge de chaque côté pour ne pas couper une note à la frontière. */
-export const SEGMENT = 30;
+/** Tranches de 10 s (progression fréquente, annulation rapide), avec 1 s de marge de chaque côté pour ne pas couper une note. */
+export const SEGMENT = 10;
 export const MARGE = 1;
 
 export function decouper(duree: number): { debut: number; fin: number; garderDe: number; garderA: number }[] {
@@ -34,39 +20,43 @@ export function decouper(duree: number): { debut: number; fin: number; garderDe:
   return out;
 }
 
-/** Une tranche d'un AudioBuffer, en mono. */
-function tranche(b: AudioBuffer, de: number, a: number): AudioBuffer {
-  const i0 = Math.floor(de * b.sampleRate);
-  const i1 = Math.min(b.length, Math.ceil(a * b.sampleRate));
-  const out = new AudioBuffer({ length: Math.max(1, i1 - i0), numberOfChannels: 1, sampleRate: b.sampleRate });
-  const dest = out.getChannelData(0);
-  for (let c = 0; c < b.numberOfChannels; c++) {
-    const src = b.getChannelData(c);
-    for (let i = i0; i < i1; i++) dest[i - i0] += src[i] / b.numberOfChannels;
-  }
-  return out;
+/** L'enregistrement ramené à 16 kHz mono (ce qu'attend le modèle), avec le rééchantillonneur du navigateur. */
+export async function en16kMono(audio: AudioBuffer): Promise<Float32Array> {
+  const ctx = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+  const src = ctx.createBufferSource();
+  src.buffer = audio;
+  src.connect(ctx.destination);
+  src.start();
+  return (await ctx.startRendering()).getChannelData(0);
 }
 
+/**
+ * Transcrit l'enregistrement dans un worker (la page reste fluide), tranche par tranche.
+ * `limite` : ne transcrire que les N premières secondes (essai rapide).
+ */
 export async function transcrire(
   audio: AudioBuffer,
-  o: { onProgres?: (fait: number, total: number) => void; annule?: () => boolean } = {},
+  o: { onProgres?: (fait: number, total: number) => void; annule?: () => boolean; onModelePret?: (moteur: string) => void; limite?: number } = {},
 ): Promise<NoteBrute[]> {
-  const m = await chargerModele();
-  const segments = decouper(audio.duration);
-  const notes: NoteBrute[] = [];
-  for (let k = 0; k < segments.length; k++) {
-    if (o.annule?.()) throw new Error('Transcription annulée.');
-    o.onProgres?.(k, segments.length);
-    const s = segments[k];
-    const ns = await m.transcribeFromAudioBuffer(tranche(audio, s.debut, s.fin));
-    for (const n of ns.notes ?? []) {
-      const debut = (n.startTime ?? 0) + s.debut;
-      if (debut < s.garderDe || debut >= s.garderA) continue;
-      notes.push({ debut, fin: (n.endTime ?? 0) + s.debut, midi: n.pitch ?? 60, velocite: n.velocity ?? 80 });
-    }
+  const echantillons = await en16kMono(audio);
+  const tranches = decouper(Math.min(audio.duration, o.limite ?? Infinity));
+  const worker = new Worker(new URL('./oaf.worker.ts', import.meta.url), { type: 'module' });
+  try {
+    return await new Promise<NoteBrute[]>((resoudre, rejeter) => {
+      const surveille = setInterval(() => { if (o.annule?.()) { worker.postMessage({ type: 'annuler' }); } }, 300);
+      worker.onmessage = (e: MessageEvent<Sortie>) => {
+        const m = e.data;
+        if (m.type === 'modele') o.onModelePret?.(m.moteur);
+        else if (m.type === 'progres') o.onProgres?.(m.fait, m.total);
+        else if (m.type === 'fini') { clearInterval(surveille); resoudre(m.notes); }
+        else { clearInterval(surveille); rejeter(new Error(m.message)); }
+      };
+      worker.onerror = (e) => { clearInterval(surveille); rejeter(new Error(e.message || 'Le calcul de la transcription s’est arrêté.')); };
+      worker.postMessage({ type: 'demarrer', checkpoint: CHECKPOINT, audio: echantillons, tranches }, [echantillons.buffer]);
+    });
+  } finally {
+    worker.terminate();
   }
-  o.onProgres?.(segments.length, segments.length);
-  return notes.sort((a, b) => a.debut - b.debut || a.midi - b.midi);
 }
 
 /** Décode un fichier audio (mp3, wav, m4a, ogg…) avec le navigateur. */

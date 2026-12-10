@@ -12,12 +12,18 @@ import '../morceaux/morceaux.css';
 import '../transcription/transcrire.css';
 
 const nom = (m: number) => pitchName(midiToPitch(m));
+const duree2 = (ms: number) => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
+/** Temps restant estimé, d'après la vitesse des tranches déjà écoutées. */
+function restant(e: { fait: number; total: number; debutEcoute: number | null }): string | null {
+  if (!e.debutEcoute || e.fait < 1) return null;
+  return duree2(((Date.now() - e.debutEcoute) / e.fait) * (e.total - e.fait));
+}
 const CHIFFRAGES: ChiffrageTranscription[] = ['4/4', '3/4', '2/4', '6/8'];
 
 type Etat =
   | { etape: 'vide' }
   | { etape: 'pret'; audio: AudioBuffer }
-  | { etape: 'calcul'; audio: AudioBuffer; fait: number; total: number }
+  | { etape: 'calcul'; audio: AudioBuffer; fait: number; total: number; moteur: string | null; debut: number; debutEcoute: number | null }
   | { etape: 'fini' };
 
 export function Transcrire() {
@@ -28,6 +34,8 @@ export function Transcrire() {
   const [notes, setNotes] = useState<NoteBrute[] | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const annuler = useRef(false);
+  const [limite, setLimite] = useState<number>(Infinity);
+  const [, setTic] = useState(0);
   const derniere = useMemo(() => lireDerniere(), []);
 
   // réglages de pulsation et de nettoyage
@@ -43,6 +51,11 @@ export function Transcrire() {
   const [garde, setGarde] = useState<string | null>(null);
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  useEffect(() => {
+    if (etat.etape !== 'calcul') return;
+    const id = setInterval(() => setTic((x) => x + 1), 1000);
+    return () => clearInterval(id);
+  }, [etat.etape]);
 
   const demarrerAvec = (n: NoteBrute[]) => {
     setNotes(n);
@@ -68,13 +81,22 @@ export function Transcrire() {
     const audio = etat.audio;
     annuler.current = false;
     setErreur(null);
-    setEtat({ etape: 'calcul', audio, fait: 0, total: 1 });
+    const debut = Date.now();
+    let moteur: string | null = null;
+    let debutEcoute: number | null = null;
+    setEtat({ etape: 'calcul', audio, fait: 0, total: 1, moteur, debut, debutEcoute });
     try {
-      const n = await transcrire(audio, { onProgres: (fait, total) => setEtat({ etape: 'calcul', audio, fait, total }), annule: () => annuler.current });
+      const n = await transcrire(audio, {
+        limite,
+        onModelePret: (mo) => { moteur = mo; debutEcoute = Date.now(); setEtat({ etape: 'calcul', audio, fait: 0, total: 1, moteur, debut, debutEcoute }); },
+        onProgres: (fait, total) => setEtat({ etape: 'calcul', audio, fait, total, moteur, debut, debutEcoute }),
+        annule: () => annuler.current,
+      });
       if (!n.length) throw new Error('Aucune note n’a été reconnue. Est-ce bien un enregistrement de piano ?');
       garderDerniere({ titre, duree: audio.duration, notes: n, date: new Date().toISOString() });
       demarrerAvec(n);
     } catch (e) {
+      console.warn('Transcription :', e);
       setErreur((e as Error).message.includes('fetch') ? 'Le modèle n’a pas pu être téléchargé : vérifiez votre connexion Internet, puis réessayez.' : (e as Error).message);
       setEtat({ etape: 'pret', audio });
     }
@@ -135,14 +157,26 @@ export function Transcrire() {
         {etat.etape === 'pret' && (
           <div className="transcrire-lancer">
             <p className="muted small">Durée : {Math.floor(duree / 60)} min {String(Math.round(duree % 60)).padStart(2, '0')} s. La transcription prend en général entre une demi-fois et deux fois la durée de l’enregistrement, selon l’ordinateur.{duree > 480 && ' C’est long : pour commencer, essayez plutôt un extrait de quelques minutes.'}</p>
+            <label className="field-inline"><span>Transcrire</span>
+              <select aria-label="Partie à transcrire" value={String(limite)} onChange={(e) => setLimite(Number(e.target.value))}>
+                <option value="30">les 30 premières secondes (essai rapide)</option>
+                <option value="60">la première minute</option>
+                <option value="Infinity">tout l’enregistrement</option>
+              </select>
+            </label>
             <button className="btn" onClick={lancer}>🎹 Transcrire</button>
           </div>
         )}
         {etat.etape === 'calcul' && (
           <div className="transcrire-progres" role="status">
-            <p>{etat.fait === 0 ? 'Chargement du modèle et premier passage… (le premier lancement télécharge environ 60 Mo)' : `Écoute en cours : ${Math.round((etat.fait / etat.total) * 100)} %`}</p>
+            <p>{!etat.moteur ? 'Téléchargement du modèle (environ 60 Mo la première fois, puis gardé par le navigateur)…' : `Écoute en cours : ${Math.round((etat.fait / etat.total) * 100)} %`}
+              <span className="muted"> · {duree2(Date.now() - etat.debut)} écoulées{restant(etat) ? ` · encore environ ${restant(etat)}` : ''}</span></p>
             <progress max={etat.total} value={etat.fait} aria-label="Progression de la transcription" />
             <button className="btn btn-secondary" onClick={() => { annuler.current = true; }}>Annuler</button>
+            {etat.moteur && etat.moteur !== 'webgl' && (
+              <p className="errors" role="alert">Votre navigateur calcule sans la carte graphique : la transcription sera très lente. Essayez Chrome ou Edge à jour, ou un extrait plus court.</p>
+            )}
+            {etat.moteur && <p className="muted small">Le calcul se fait en arrière-plan : la page reste utilisable. Gardez simplement cet onglet ouvert.</p>}
           </div>
         )}
         {erreur && <p className="errors" role="alert">{erreur}</p>}
