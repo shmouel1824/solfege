@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Staff, type StaffNote } from '../components/Staff/Staff';
 import type { Letter } from '../theory/pitch';
+import { AstuceDuJour } from '../ui/Astuces';
 
 const SCALE: StaffNote[] = [0, 1, 2, 3, 4, 5, 6, 0].map((l, i) => ({
   id: `g${i}`,
@@ -22,6 +23,7 @@ export function Home() {
           <Staff layout="sol" width={640} notes={SCALE} />
         </div>
       </section>
+      <AstuceDuJour />
       <div className="grid-cards">
         <Link to="/lecture" className="card feature-card">
           <div className="icon" aria-hidden>🎹</div>

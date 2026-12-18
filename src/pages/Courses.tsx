@@ -4,6 +4,7 @@ import { LESSONS, LEVELS } from '../cours/content';
 import { getLessonProgress } from '../storage/db';
 import type { LessonProgress } from '../cours/scoring';
 import '../cours/cours.css';
+import { Conseils, PremiereVisite } from '../ui/Astuces';
 
 const ETAT_LABEL: Record<LessonProgress['etat'], string> = { 'a-faire': 'À faire', commencee: 'En cours', terminee: 'Terminée', acquise: 'Acquise' };
 
@@ -17,6 +18,12 @@ export function Courses() {
         <h1>Cours de théorie</h1>
         <p className="muted">Chaque leçon se pratique au piano. Suivez l’ordre conseillé ou piochez librement.</p>
       </header>
+      <PremiereVisite id="cours" titre="Les cours, pas à pas" lignes={[
+        'Suivez l’ordre conseillé : chaque leçon s’appuie sur la précédente.',
+        'Chaque cours se termine par un exercice au piano : faites-le tout de suite.',
+        '« En savoir plus » approfondit la notion quand vous êtes prêt.',
+      ]} />
+      <Conseils sujets={['cours', 'rythme']} />
       {LEVELS.map((lv) => (
         <section key={lv.niveau} className="level">
           <div className="level-head">

@@ -31,8 +31,8 @@ export default defineConfig({
         start_url: '/solfege/',
         scope: '/solfege/',
         display: 'standalone',
-        background_color: '#f6f3ee',
-        theme_color: '#b5562a',
+        background_color: '#f6f2f7',
+        theme_color: '#6e2b6c',
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {

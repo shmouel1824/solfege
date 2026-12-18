@@ -41,6 +41,8 @@ export interface Jeu {
   fini: boolean;
   statuts: Record<string, 'ok' | 'err'>;
   parNote: Record<number, { ok: number; err: number }>;
+  /** Fautes (fausses notes et notes manquées) par étape, repérée par la première tête de note du moment. */
+  fautes?: Record<string, number>;
   dernier?: { midi: number; juste: boolean; attendu?: number };
   seq: number;
 }
@@ -96,6 +98,11 @@ function compter(j: Jeu, midi: number, ok: boolean): Record<number, { ok: number
 }
 
 /** L'étape en cours est terminée (ou abandonnée) : on note les manquées et on passe à la suivante. */
+function fauter(j: Jeu, n = 1): Record<string, number> {
+  const cle = j.etapes[j.index]?.tousIds[0];
+  return cle === undefined || n <= 0 ? j.fautes ?? {} : { ...j.fautes, [cle]: (j.fautes?.[cle] ?? 0) + n };
+}
+
 function cloturer(j: Jeu, manquer: boolean): Jeu {
   const e = j.etapes[j.index];
   let s = j;
@@ -104,7 +111,7 @@ function cloturer(j: Jeu, manquer: boolean): Jeu {
     const statuts = { ...s.statuts };
     let parNote = s.parNote;
     for (const r of restants) { statuts[r.id] = 'err'; parNote = compter({ ...s, parNote }, r.midi, false); }
-    s = { ...s, statuts, parNote, manquees: s.manquees + restants.length };
+    s = { ...s, statuts, parNote, manquees: s.manquees + restants.length, fautes: fauter(s, restants.length) };
   }
   const index = s.mode === 'attente' ? prochaine(s.etapes, s.index + 1) : s.index + 1;
   return { ...s, index, joues: [], fini: index >= s.etapes.length };
@@ -159,7 +166,7 @@ export function jeuReducer(j: Jeu, a: ActionJeu): Jeu {
       }
       const attendu = e.attendus.find((m) => !s.joues.includes(m));
       return {
-        ...s, erreurs: s.erreurs + 1, parNote: attendu !== undefined ? compter(s, attendu, false) : s.parNote,
+        ...s, erreurs: s.erreurs + 1, parNote: attendu !== undefined ? compter(s, attendu, false) : s.parNote, fautes: fauter(s),
         dernier: { midi: a.midi, juste: false, attendu }, seq: s.seq + 1,
       };
     }

@@ -17,8 +17,8 @@
 .niveaux li.courant { background: var(--accent-soft); font-weight: 600; }
 .niveaux li.ferme { opacity: .6; }
 .pastille { display: inline-grid; place-items: center; min-width: 28px; height: 28px; border-radius: 999px; background: var(--surface-2); font-size: .85rem; font-weight: 700; }
-.niveaux li.reussi .pastille { background: var(--ok); color: #fff; }
-.niveaux li.courant .pastille { background: var(--accent); color: #fff; }
+.niveaux li.reussi .pastille { background: var(--ok); color: var(--on-accent); }
+.niveaux li.courant .pastille { background: var(--accent); color: var(--on-accent); }
 .grille { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
 .grille li { background: var(--surface-2); border-radius: 8px; padding: 4px 10px; margin: 0; }
 .fiche-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }

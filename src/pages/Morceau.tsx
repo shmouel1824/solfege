@@ -9,6 +9,7 @@ import { miseEnPage, LARGEUR_LIGNE } from '../morceaux/mise-en-page';
 import { creerJeu, jeuReducer, momentDe, resultat, type Jeu, type Mains, type ModeJeu, type Resultat } from '../morceaux/jeu';
 import { cleResultat, enregistrerResultat } from '../morceaux/progression';
 import { debutsDesLignes, positionAuTemps, tempsALaPosition } from '../morceaux/defilement';
+import { mesuresAFaire, prochainPas } from '../morceaux/bilan';
 import type { Morceau as MorceauT, Version } from '../morceaux/types';
 import { lierVideo, persoParId, retirer } from '../morceaux/maReserve';
 import { LIBELLES, REGLES_FACILE, REGLES_TRES_FACILE, simplifier, type Regles } from '../morceaux/simplifier';
@@ -17,6 +18,7 @@ import { useNavigate } from 'react-router-dom';
 import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName } from '../theory/pitch';
 import { NIVEAUX_MORCEAUX } from './Morceaux';
 import '../morceaux/morceaux.css';
+import { Conseils } from '../ui/Astuces';
 
 const CLE_VERSION = 'solfege.morceaux.version';
 const CLE_TEMPO = 'solfege.morceaux.tempo';
@@ -150,7 +152,7 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
   const defileRef = useRef(false);
   defileRef.current = defile;
   const [jeu, setJeu] = useState<Jeu | null>(null);
-  const [bilan, setBilan] = useState<(Resultat & { record: boolean; jeu: Jeu }) | null>(null);
+  const [bilan, setBilan] = useState<(Resultat & { record: boolean; jeu: Jeu; mesures: number[] }) | null>(null);
   const [marques, setMarques] = useState<Map<number, KeyMark>>(new Map());
   const minuteries = useRef<number[]>([]);
   const sonnantes = useRef<Set<number>>(new Set());
@@ -245,7 +247,7 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
     if (jeu.fini && !bilan) {
       const r = resultat(jeu, performance.now());
       const record = enregistrerResultat(cleResultat(m.id, version, jeu.mode, mains), r);
-      setBilan({ ...r, record, jeu });
+      setBilan({ ...r, record, jeu, mesures: mesuresAFaire(jeu.fautes ?? {}, partition.moments) });
       onPartie?.({ precision: r.precision, tempoPct, mode: jeu.mode, mains, facile: facile.mode !== 'original' });
       setJeu(null);
       minuteries.current.forEach((t) => window.clearTimeout(t));
@@ -473,8 +475,10 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
         </div>
       </div>
 
+      {entete && retour && !jeuOuvert && <Conseils sujets={['morceaux', 'rythme', 'travail']} />}
+
       {bilan && (
-        <section className="card jeu-bilan" aria-label="Résultat">
+        <section className="card jeu-bilan" aria-label="Résultat" ref={(el) => { if (el && !el.dataset.vu) { el.dataset.vu = '1'; el.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); } }}>
           <p className="stars" aria-label={`${bilan.etoiles} étoile(s) sur 3`}>{'★'.repeat(bilan.etoiles)}{'☆'.repeat(3 - bilan.etoiles)}</p>
           <h2>{bilan.etoiles === 3 ? 'Magnifique !' : bilan.etoiles === 2 ? 'Très bien !' : bilan.etoiles === 1 ? 'Bon travail !' : 'Continuez, ça vient !'}</h2>
           {bilan.record && bilan.precision > 0 && <p className="record">🏆 Nouveau meilleur résultat sur ce morceau !</p>}
@@ -484,7 +488,12 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
             <div><span className="muted">Durée</span><strong>{(bilan.dureeMs / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} s</strong></div>
           </div>
           <p className="muted">{bilan.jeu.justes} justes · {bilan.jeu.erreurs} erreurs · {bilan.jeu.manquees} manquées</p>
-          {bilan.faibles.length > 0 && <p>À retravailler : {bilan.faibles.map((f) => <strong key={f.midi} className="faible">{nom(f.midi)}</strong>)}</p>}
+          {bilan.faibles.length > 0 && <p>Notes à retravailler : {bilan.faibles.map((f) => <strong key={f.midi} className="faible">{nom(f.midi)}</strong>)}</p>}
+          {bilan.mesures.length > 0 && bilan.precision < 1 && <p>Mesures où se trouvent les fautes : {bilan.mesures.map((x) => <strong key={x} className="faible">{x}</strong>)}</p>}
+          <div className="bilan-conseil" aria-label="Prochain pas">
+            {prochainPas({ precision: bilan.precision, rythme: bilan.rythme, mode: bilan.jeu.mode, tempoPct, mains, facile: facile.mode !== 'original', mesures: bilan.mesures })
+              .map((x) => <p key={x}>👉 {x}</p>)}
+          </div>
           <div className="setup-actions">
             <button className="btn btn-primary" onClick={commencer}>↻ Rejouer</button>
             <button className="btn" onClick={() => setBilan(null)}>Fermer</button>

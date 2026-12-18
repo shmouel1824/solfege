@@ -7,6 +7,7 @@ import type { Morceau, Version } from '../morceaux/types';
 import { lireMaReserve } from '../morceaux/maReserve';
 import { midiToPitch, pitchName } from '../theory/pitch';
 import '../morceaux/morceaux.css';
+import { Conseils, PremiereVisite } from '../ui/Astuces';
 
 export const NIVEAUX_MORCEAUX: Record<number, { titre: string; texte: string }> = {
   1: { titre: 'Premiers morceaux', texte: 'Moins d’une octave, noires et blanches.' },
@@ -66,6 +67,12 @@ export function Morceaux() {
           en clé de sol seule ou avec la main gauche, et vous pourrez l’écouter avant de le jouer.
         </p>
       </header>
+      <PremiereVisite id="morceaux" titre="Bienvenue dans les Morceaux" lignes={[
+        'Choisissez un morceau de votre niveau, écoutez-le avec 🔊 Écouter.',
+        'Cliquez sur 🎹 Jouer : « Attendre ma note » pour déchiffrer, « En rythme » quand les notes sont sûres.',
+        'Avec votre vrai clavier branché, masquez le piano virtuel et faites défiler la partition (📜).',
+      ]} />
+      <Conseils sujets={['morceaux', 'piano']} />
       <section className="card morceaux-filtres" aria-label="Filtres">
         <strong>Trouver un morceau à ma portée</strong>
         <label className="field-inline">

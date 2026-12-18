@@ -108,6 +108,20 @@ describe('jouer le morceau', () => {
     await act(async () => { fireEvent.pointerDown(touche(65), { pointerId: 2 }); fireEvent.pointerUp(touche(65), { pointerId: 2 }); });
     expect(screen.getByText('Erreurs').querySelector('strong')!.textContent).toBe('1');
   });
+  it('bilan : les mesures où se trouvent les fautes et le prochain pas', async () => {
+    const { container } = at('/morceaux/au-clair-de-la-lune');
+    fireEvent.change(screen.getByLabelText('Extrait'), { target: { value: '8' } });
+    ouvrir();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /commencer/i })); });
+    // une fausse note au début de la mesure 2 (la 5e note), le reste juste
+    for (const [i, midi] of [60, 60, 60, 62, 65, 64, 62, 60, 64].entries()) {
+      const k = container.querySelector(`.jeu-piano [data-midi="${midi}"]`)!;
+      await act(async () => { fireEvent.pointerDown(k, { pointerId: 30 + i }); fireEvent.pointerUp(k, { pointerId: 30 + i }); });
+    }
+    const bilan = screen.getByRole('region', { name: /résultat/i });
+    expect(bilan).toHaveTextContent('Mesures où se trouvent les fautes : 2');
+    expect(bilan).toHaveTextContent(/En rythme|Presque/);
+  });
   it('extrait de 8 notes jouées sans faute : bilan, 3 étoiles, résultat retenu', async () => {
     const { container } = at('/morceaux/au-clair-de-la-lune');
     fireEvent.change(screen.getByLabelText('Extrait'), { target: { value: '8' } });

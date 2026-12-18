@@ -6,6 +6,7 @@ import type { Anecdote, Ecoute, Famille, Question, Source, Statut } from '../cul
 import { morceauParId } from '../morceaux/reserve';
 import '../culture/culture.css';
 import { MotsDuGlossaire } from './Glossaire';
+import { Conseils } from '../ui/Astuces';
 
 const CHRONO = trierParNaissance(COMPOSITEURS);
 const youtube = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
@@ -30,6 +31,7 @@ export function Culture() {
         <h1>🎻 Culture musicale</h1>
         <p className="muted">Un grand musicien chaque jour — sa vie, ses combats, ses œuvres — et l’histoire de la musique en cartes de 5 minutes.</p>
       </header>
+      <Conseils sujets={['culture', 'oreille']} titre="Le savais-tu ?" />
 
       <section className="card du-jour" aria-label="Compositeur du jour">
         <p className="eyebrow">Le compositeur du jour</p>

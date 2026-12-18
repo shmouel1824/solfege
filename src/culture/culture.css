@@ -19,7 +19,7 @@
 .frise-noms a { font-size: .82rem; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--text); text-decoration: none; }
 .filtres-culture { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .chip { border: 1px solid var(--key-border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
-.chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .compositeur-carte h3 { margin: 0 0 4px; font-size: 1.1rem; }
 .compositeur-carte .lu { color: var(--ok); }
 .compositeur-carte p:last-child { color: var(--text); margin-top: 6px; font-size: .93rem; }

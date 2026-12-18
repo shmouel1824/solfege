@@ -1,0 +1,18 @@
+.astuce-jour { margin: 0 0 24px; position: relative; overflow: hidden; background: linear-gradient(140deg, var(--surface) 55%, var(--gold-soft)); border-color: color-mix(in srgb, var(--gold) 35%, var(--border)); }
+.astuce-jour h2 { margin: 2px 0 6px; font-size: 1.3rem; }
+.astuce-jour p { margin: 0 0 10px; max-width: 70ch; }
+.astuce-eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: .75rem; font-weight: 700; color: var(--gold); margin: 0 0 4px; }
+.conseil { display: flex; gap: 12px; align-items: flex-start; background: color-mix(in srgb, var(--gold-soft) 70%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--border)); border-left: 4px solid var(--gold); border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
+.conseil p { margin: 0; }
+.conseil .conseil-titre { margin-bottom: 2px; }
+.conseil-icone { font-size: 1.3rem; line-height: 1.2; }
+.conseil > div { flex: 1; }
+.conseil-suivant { border: none; background: var(--surface); color: var(--text); border-radius: 999px; width: 32px; height: 32px; font-size: 1.2rem; cursor: pointer; flex: none; box-shadow: var(--shadow); }
+.conseil-suivant:hover { background: var(--accent-soft); }
+.premiere-visite { background: var(--hero-grad); color: var(--on-hero); border-radius: var(--radius); padding: 20px 24px; margin: 0 0 20px; box-shadow: 0 10px 30px rgba(110, 43, 108, .25); }
+.premiere-visite .astuce-eyebrow { color: var(--gold); }
+.premiere-visite h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.premiere-visite ol { margin: 0 0 14px; padding-left: 1.3em; }
+.premiere-visite li { margin: 3px 0; }
+.premiere-visite .btn-primary { background: var(--on-hero); color: #5b2259; box-shadow: none; }
+.lien { background: none; border: none; color: var(--accent); font-weight: 600; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }

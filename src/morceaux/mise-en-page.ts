@@ -31,6 +31,8 @@ export interface Moment {
   ligne: number;
   /** Note liée à la suivante : on ne la rejoue pas. */
   lieeAvant: boolean;
+  /** Numéro de la mesure, comme sur la partition (0 pour une levée). */
+  mesure: number;
 }
 
 export interface Partition {
@@ -133,6 +135,7 @@ export function miseEnPage(m: Morceau, version: Version, opts: Options = {}): Pa
         moments.push({
           temps: e.temps, duree: beats(e.duree), midis: e.notes.map(pitchToMidi), ids, ligne: li,
           lieeAvant: i > 0 && v.ev[i - 1].lie,
+          mesure: e.mesure + (m.levee ? 0 : 1) + ((m.numeroPremiereMesure ?? 1) - 1),
         });
       }
     });

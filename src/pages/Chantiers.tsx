@@ -11,6 +11,7 @@ import type { Morceau } from '../morceaux/types';
 import { MorceauVue, type PartieJouee } from './Morceau';
 import { MotsDuGlossaire } from './Glossaire';
 import '../chantiers/chantiers.css';
+import { Conseils, PremiereVisite } from '../ui/Astuces';
 
 const AUCUNE: Regles = { transposer: false, mainGauche: false, accords: false, zone: false, pointes: false, doubles: false, repetees: false };
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -53,6 +54,12 @@ export function ChantiersListe() {
         <h1>🏗️ Mes chantiers</h1>
         <p className="muted">Une œuvre que vous voulez vraiment maîtriser, apprise niveau par niveau, du tout premier pas jusqu’au concert.</p>
       </header>
+      <PremiereVisite id="chantiers" titre="Un chantier, comment ça marche ?" lignes={[
+        'Un chantier fait apprendre une grande œuvre en une vingtaine de niveaux, du premier pas au concert.',
+        'Chaque niveau a sa fiche (nouveau, échauffement, marche à suivre, pièges) et un critère pour passer au suivant.',
+        'Comptez une séance d’environ 25 minutes par jour : le carnet de bord vous dit quoi faire.',
+      ]} />
+      <Conseils sujets={['chantiers', 'travail']} />
       <div className="grid-cards">
         {CHANTIERS.map((c) => {
           const e = lireEtat(c.id);

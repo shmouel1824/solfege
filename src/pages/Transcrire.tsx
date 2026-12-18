@@ -10,6 +10,7 @@ import { garderDerniere, lireDerniere } from '../transcription/stockage';
 import { MorceauVue } from './Morceau';
 import '../morceaux/morceaux.css';
 import '../transcription/transcrire.css';
+import { Conseils, PremiereVisite } from '../ui/Astuces';
 
 const nom = (m: number) => pitchName(midiToPitch(m));
 const duree2 = (ms: number) => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
@@ -142,6 +143,12 @@ export function Transcrire() {
           une seule fois. Pour un usage personnel, avec des enregistrements de <strong>piano seul</strong>.
         </p>
       </header>
+      <PremiereVisite id="transcrire" titre="De l’enregistrement à la partition" lignes={[
+        'Choisissez un enregistrement de piano seul, puis essayez d’abord les 30 premières secondes.',
+        'Vérifiez la pulsation et la mesure ; en cas de doute, tapez la pulsation en écoutant.',
+        'Nettoyez les notes parasites, puis gardez la partition dans votre réserve ou téléchargez le MIDI.',
+      ]} />
+      <Conseils sujets={['transcrire']} />
 
       <section className="card" aria-labelledby="t-etape1">
         <h2 id="t-etape1" className="section-title">1. L’enregistrement</h2>

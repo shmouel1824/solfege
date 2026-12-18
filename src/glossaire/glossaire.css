@@ -10,7 +10,7 @@
 .recherche input[type=search] { font: inherit; font-size: 1.05rem; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--key-border); background: var(--surface); color: var(--text); }
 .alphabet { display: flex; flex-wrap: wrap; gap: 4px; }
 .alphabet button { font: inherit; font-size: .85rem; min-width: 30px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--key-border); background: var(--surface); color: var(--text); cursor: pointer; }
-.alphabet button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.alphabet button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .filtres-glossaire { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .filtres-glossaire select { font: inherit; padding: 6px 10px; border-radius: 8px; }
 .liste-termes { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }

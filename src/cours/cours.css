@@ -7,7 +7,7 @@
 .ecoute-btn { align-self: flex-start; background: var(--accent-soft); color: var(--accent); }
 .defi { display: flex; flex-direction: column; gap: 10px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; border-left: 4px solid var(--accent); }
 .defi-consigne { margin: 0; font-size: 1.1rem; font-weight: 600; }
-.defi-badge { display: inline-block; background: var(--accent); color: #fff; border-radius: 999px; padding: 2px 10px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; vertical-align: 2px; }
+.defi-badge { display: inline-block; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 2px 10px; font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; margin-right: 6px; vertical-align: 2px; }
 .defi-message { margin: 0; min-height: 1.4em; font-weight: 600; color: var(--muted); }
 .defi-message.ok { color: var(--ok); }
 .defi-message.err { color: var(--err); }

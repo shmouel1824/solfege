@@ -1,7 +1,7 @@
 .session-settings {
   position: fixed; top: 80px; right: 16px; bottom: 16px; z-index: 50;
   width: min(360px, calc(100vw - 32px)); overflow-y: auto;
-  box-shadow: 0 12px 40px rgba(40, 30, 20, .22);
+  box-shadow: 0 12px 40px rgba(60, 25, 70, .24);
 }
 .session-settings-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
 .session-settings-head .section-title { margin: 0; }

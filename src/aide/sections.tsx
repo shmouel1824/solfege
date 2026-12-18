@@ -26,6 +26,13 @@ export const SECTIONS: AideSection[] = [
           Solfège vous apprend à <strong>lire les notes</strong> sur la portée et à les retrouver sur le piano, sur toute l’étendue du clavier,
           et vous enseigne la <strong>théorie musicale</strong> leçon par leçon. Tout est en français, avec les noms Do, Ré, Mi, Fa, Sol, La, Si.
         </p>
+        <h2>Astuces et conseils</h2>
+        <p>
+          Chaque jour, l’Accueil propose une <strong>💡 astuce du jour</strong> (« Une autre astuce » en montre d’autres). Dans chaque rubrique, un encadré doré
+          donne un <strong>conseil</strong> adapté (la flèche › en propose un autre). À la première visite d’une rubrique, un encadré <strong>👋 Pour bien démarrer</strong>
+          résume l’essentiel en trois lignes ; il disparaît après « J’ai compris ». Après chaque partie d’un morceau, le résultat indique les <strong>mesures où se
+          trouvent les fautes</strong> et le <strong>prochain pas</strong> conseillé.
+        </p>
         <h2>Les rubriques</h2>
         <p>Le menu en haut de chaque page donne accès à :</p>
         <ul>

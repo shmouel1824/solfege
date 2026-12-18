@@ -11,6 +11,7 @@ import { loadPiano, unlockAudio } from '../audio/piano';
 import { weakNoteWeights } from '../storage/db';
 import { NotePicker } from '../components/NotePicker/NotePicker';
 import './reading.css';
+import { Conseils, PremiereVisite } from '../ui/Astuces';
 
 const NOTE_OPTIONS = Array.from({ length: MIDI_MAX - MIDI_MIN + 1 }, (_, i) => MIDI_MIN + i).map((m) => ({
   value: m,
@@ -41,6 +42,12 @@ export function ReadingSetup() {
         <h1>Lecture de notes</h1>
         <p className="muted">Une note s’affiche sur la portée : jouez-la au piano le plus vite possible. <Link to="/aide/reglages">Tous les réglages expliqués →</Link></p>
       </header>
+      <PremiereVisite id="lecture" titre="La lecture de notes, en 3 temps" lignes={[
+        'Choisissez quelques notes (le choix visuel sur la portée est le plus simple) et la clé.',
+        'Lancez la séance : une note s’affiche, jouez-la au piano virtuel, au clavier d’ordinateur ou sur votre clavier branché.',
+        'Regardez vos résultats : les notes les plus difficiles reviennent plus souvent.',
+      ]} />
+      <Conseils sujets={['lecture']} />
 
       <section aria-labelledby="presets-title">
         <h2 id="presets-title" className="section-title">Niveaux</h2>

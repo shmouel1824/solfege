@@ -7,6 +7,7 @@ import { CLEF_LABELS } from '../theory/clef';
 import { midiToPitch, pitchName } from '../theory/pitch';
 import { Piano } from '../components/Piano/Piano';
 import './reading.css';
+import { Conseils } from '../ui/Astuces';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const note = (m: number) => pitchName(midiToPitch(m));
@@ -70,6 +71,7 @@ export function Stats() {
         <h1>Statistiques</h1>
         <p className="muted">Votre progression est enregistrée dans ce navigateur.</p>
       </header>
+      <Conseils sujets={['travail']} />
 
       {sessions.length === 0 ? (
         <div className="card">

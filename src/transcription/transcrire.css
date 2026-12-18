@@ -13,11 +13,11 @@
 .pr-note.droite { fill: var(--accent); }
 .pr-note.gauche { fill: color-mix(in srgb, var(--accent) 55%, var(--text)); }
 .pr-note.filtree { fill: var(--surface-2); }
-.pr-note.supprimee { fill: none; stroke: var(--danger, #b3261e); stroke-dasharray: 2 2; }
+.pr-note.supprimee { fill: none; stroke: var(--err); stroke-dasharray: 2 2; }
 .pr-temps { stroke: var(--surface-2); stroke-width: 1; }
 .pr-mesure { stroke: var(--text); stroke-opacity: .45; stroke-width: 1.5; }
 .pr-separation { stroke: var(--accent); stroke-opacity: .35; stroke-dasharray: 6 4; }
-.pr-numero { font-size: 10px; fill: var(--muted, #777); }
+.pr-numero { font-size: 10px; fill: var(--muted); }
 .transcrire .lien { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font: inherit; }
 .transcrire .field-inline > span:first-child { white-space: nowrap; }
 .transcrire .transcrire-astuce { flex-basis: 100%; margin: 0; }
