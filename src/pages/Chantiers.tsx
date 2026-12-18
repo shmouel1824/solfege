@@ -40,6 +40,12 @@ export function morceauDuNiveau(c: Chantier, source: Morceau, nv: NiveauChantier
   };
 }
 
+/** La partition du chantier : celle qu'il fournit lui-même, sinon celle que l'utilisateur a importée. */
+export function sourceDuChantier(c: Chantier, e: EtatChantier): { source?: Morceau; melodie?: Morceau } {
+  if (c.partition) return { source: c.partition.morceau, melodie: c.partition.melodie };
+  return { source: e.source, melodie: e.melodie };
+}
+
 export function ChantiersListe() {
   return (
     <div className="chantiers">
@@ -74,9 +80,9 @@ function Importer({ c, onFait }: { c: Chantier; onFait: (e: EtatChantier) => voi
     try {
       const data = new Uint8Array(await f.arrayBuffer());
       const a = analyserMidi(data);
-      const options = { ...pistesAuto(a), ...c.fichier.import, nomFichier: f.name, titre: c.titre };
+      const options = { ...pistesAuto(a), ...c.fichier!.import, nomFichier: f.name, titre: c.titre };
       const { morceau } = convertirMidi(data, options);
-      const pb = c.fichier.verifier(morceau);
+      const pb = c.fichier!.verifier(morceau);
       if (pb.length) { setErreur(pb); return; }
       const avecMelodie = c.niveaux.some((n) => n.alleger?.droite === 'melodie');
       onFait(garderSource(c.id, morceau, avecMelodie ? convertirMidi(data, { ...options, melodie: true }).morceau : undefined));
@@ -87,7 +93,7 @@ function Importer({ c, onFait }: { c: Chantier; onFait: (e: EtatChantier) => voi
   return (
     <section className="card importer" aria-label="Importer la partition">
       <h2>📥 Votre partition</h2>
-      <p>{c.fichier.explication}</p>
+      <p>{c.fichier?.explication}</p>
       <label className="btn btn-primary">
         Choisir le fichier MIDI…
         <input type="file" accept=".mid,.midi,audio/midi" hidden aria-label="Fichier MIDI du chantier" onChange={(e) => { const f = e.target.files?.[0]; if (f) void lireFichier(f); e.target.value = ''; }} />
@@ -119,7 +125,7 @@ export function ChantierAccueil() {
         <p className="muted">{c.sousTitre}</p>
       </header>
 
-      {!etat.source ? <Importer c={c} onFait={setEtat} /> : (
+      {!sourceDuChantier(c, etat).source ? <Importer c={c} onFait={setEtat} /> : (
         <section className="card carnet" aria-label="Carnet de bord">
           <h2>📒 Carnet de bord</h2>
           <div className="barre"><span style={{ width: `${(100 * fait) / c.niveaux.length}%` }} /></div>
@@ -146,7 +152,7 @@ export function ChantierAccueil() {
               </table>
             </details>
           )}
-          <p className="muted petit">Partition importée : {etat.source.source.replace(/ — notes.*$/, '')} <button className="lien" onClick={() => { if (window.confirm('Retirer la partition importée ? Votre progression est gardée.')) setEtat(oublierSource(c.id)); }}>Retirer</button></p>
+          {c.partition ? <p className="muted petit">Partition : {c.partition.morceau.source}</p> : etat.source && <p className="muted petit">Partition importée : {etat.source.source.replace(/ — notes.*$/, '')} <button className="lien" onClick={() => { if (window.confirm('Retirer la partition importée ? Votre progression est gardée.')) setEtat(oublierSource(c.id)); }}>Retirer</button></p>}
         </section>
       )}
 
@@ -193,7 +199,11 @@ export function ChantierNiveau() {
   const [etat, setEtat] = useState(() => (c ? lireEtat(c.id) : null));
   const [derniere, setDerniere] = useState<{ p: PartieJouee; reussi: boolean } | null>(null);
   useEffect(() => { try { window.scrollTo(0, 0); } catch { /* jsdom */ } setDerniere(null); }, [id, n]);
-  const morceau = useMemo(() => (c && nv && etat?.source ? morceauDuNiveau(c, etat.source, nv, etat.melodie) : null), [c, nv, etat?.source, etat?.melodie]);
+  const morceau = useMemo(() => {
+    if (!c || !nv || !etat) return null;
+    const { source, melodie } = sourceDuChantier(c, etat);
+    return source ? morceauDuNiveau(c, source, nv, melodie) : null;
+  }, [c, nv, etat]);
   if (!c || !nv || !etat) return <div className="card"><h1>Niveau introuvable</h1><Link className="btn" to="/chantiers">Mes chantiers</Link></div>;
   const reussi = etat.reussis.includes(nv.numero);
   const suivant = c.niveaux[nv.numero + 1];
@@ -237,7 +247,7 @@ export function ChantierNiveau() {
           : <p role="status">Partie notée : {pct(derniere.p.precision)} à {derniere.p.tempoPct} %{derniere.p.facile ? ' (version facile : elle ne compte pas pour passer)' : ''}. {nv.critere && derniere.p.precision >= nv.critere.precision && derniere.p.tempoPct < nv.critere.tempoPct ? `Montez le tempo à ${nv.critere.tempoPct} %.` : 'Encore un effort !'}</p>)}
       </section>
 
-      {!etat.source && <p className="card avertir">📥 Importez d’abord votre fichier MIDI sur la <Link to={`/chantiers/${c.id}`}>page du chantier</Link> : la partition de chaque niveau en est tirée.</p>}
+      {!sourceDuChantier(c, etat).source && <p className="card avertir">📥 Importez d’abord votre fichier MIDI sur la <Link to={`/chantiers/${c.id}`}>page du chantier</Link> : la partition de chaque niveau en est tirée.</p>}
       {morceau && (
         <MorceauVue key={`${c.id}-${nv.numero}`} m={morceau} retour={false} entete={false}
           depart={{ version: 'sol-fa', mains: nv.depart.mains, mode: nv.depart.mode, tempoPct: nv.depart.tempoPct }}

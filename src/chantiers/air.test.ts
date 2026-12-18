@@ -5,7 +5,7 @@ import { morceauParId } from '../morceaux/reserve';
 it('28 niveaux, numérotés de 0 à 27 ; le catalogue contient les chantiers', () => {
   expect(AIR.niveaux.length).toBe(28);
   AIR.niveaux.forEach((n, i) => expect(n.numero).toBe(i));
-  expect(CHANTIERS.map((c) => c.id)).toEqual(['passacaille-haendel', 'air-bach', 'anges-gloria', 'anges-fa-grande-version']);
+  expect(CHANTIERS.map((c) => c.id)).toEqual(['passacaille-haendel', 'air-bach', 'anges-gloria', 'anges-fa-grande-version', 'menuet-sol']);
   expect(chantierParId('air-bach')).toBe(AIR);
 });
 
@@ -30,7 +30,7 @@ it('chaque phrase en 4 marches : basse, mélodie, deux mains allégées, vraie p
 });
 
 it('vérification du fichier : refuse un autre morceau ; import à la double croche, petits silences comblés', () => {
-  expect(AIR.fichier.verifier(morceauParId('menuet-en-sol')!).length).toBeGreaterThan(0);
-  expect(AIR.fichier.import).toEqual({ grille: 'dc', combler: 1 });
+  expect(AIR.fichier!.verifier(morceauParId('menuet-en-sol')!).length).toBeGreaterThan(0);
+  expect(AIR.fichier!.import).toEqual({ grille: 'dc', combler: 1 });
   expect(AIR.clavier).toEqual({ de: 36, a: 96 });
 });

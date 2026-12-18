@@ -17,5 +17,5 @@ it('15 niveaux numérotés, passages dans les 74 mesures, critères cohérents',
 });
 
 it('vérification du fichier : refuse un autre morceau', () => {
-  expect(PASSACAILLE.fichier.verifier(morceauParId('ode-a-la-joie')!).length).toBeGreaterThan(0);
+  expect(PASSACAILLE.fichier!.verifier(morceauParId('ode-a-la-joie')!).length).toBeGreaterThan(0);
 });

@@ -36,7 +36,12 @@ export interface Chantier {
   plan: { mesures: string; contenu: string }[];
   /** Étendue du clavier : les notes en dehors sont ramenées d'une octave (ou plus). */
   clavier?: { de: number; a: number };
-  fichier: {
+  /**
+   * La partition est fournie par le chantier lui-même (œuvre du domaine public, écrite dans l'application) :
+   * rien à importer. Sinon, c'est `fichier` qui dit comment lire le fichier MIDI de l'utilisateur.
+   */
+  partition?: { morceau: Morceau; melodie?: Morceau };
+  fichier?: {
     explication: string;
     /** Comment lire le fichier MIDI. */
     import: { grille: 'c' | 'dc'; combler?: number; couper?: boolean };

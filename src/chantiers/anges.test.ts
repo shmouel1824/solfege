@@ -24,6 +24,6 @@ it('progression : passages dans les 37 mesures, critères de plus en plus exigea
 });
 
 it('vérification du fichier : refuse un autre morceau ; import à la double croche', () => {
-  expect(ANGES.fichier.verifier(morceauParId('menuet-en-sol')!).length).toBeGreaterThan(0);
-  expect(ANGES.fichier.import).toEqual({ grille: 'dc', combler: 1 });
+  expect(ANGES.fichier!.verifier(morceauParId('menuet-en-sol')!).length).toBeGreaterThan(0);
+  expect(ANGES.fichier!.import).toEqual({ grille: 'dc', combler: 1 });
 });

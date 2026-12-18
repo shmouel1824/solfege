@@ -31,6 +31,6 @@ it('progression : passages dans les 89 mesures, critères qui montent, concert �
 });
 
 it('vérification du fichier : refuse un autre morceau ; import à la double croche', () => {
-  expect(ANGES_FA.fichier.verifier(morceauParId('menuet-en-sol')!).length).toBeGreaterThan(0);
-  expect(ANGES_FA.fichier.import).toEqual({ grille: 'dc', combler: 1, couper: true });
+  expect(ANGES_FA.fichier!.verifier(morceauParId('menuet-en-sol')!).length).toBeGreaterThan(0);
+  expect(ANGES_FA.fichier!.import).toEqual({ grille: 'dc', combler: 1, couper: true });
 });

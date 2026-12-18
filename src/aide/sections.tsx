@@ -521,6 +521,7 @@ export const SECTIONS: AideSection[] = [
         <p>
           Sur la page du chantier, cliquez sur <strong>Choisir le fichier MIDI…</strong> et choisissez le fichier indiqué. L’application vérifie qu’il a bien la structure attendue
           (nombre de mesures, premières notes) ; sinon elle explique ce qui ne va pas. Les notes restent uniquement dans votre navigateur.
+          Pour une œuvre du domaine public comme le Menuet en sol, la partition est déjà dans le chantier : il n’y a rien à importer.
         </p>
         <h2>Une fiche par niveau</h2>
         <ul>
@@ -531,7 +532,7 @@ export const SECTIONS: AideSection[] = [
           <li>un <strong>« Le saviez-vous ? »</strong> raconte l’œuvre, son histoire et ce qui la rend belle.</li>
         </ul>
         <p>Les notes trop graves ou trop aiguës pour un clavier de 61 touches (comme le Korg Pa700) sont jouées une octave plus haut ou plus bas.</p>
-        <p>Chantiers disponibles : <strong>la Passacaille</strong> de Haendel (15 niveaux) <strong>l’Air</strong> de Bach (28 niveaux, phrase par phrase : basse, mélodie, deux mains allégées, vraie partition), <strong>Les Anges dans nos campagnes</strong> (20 niveaux, couplets et refrains main par main, puis à deux mains) et <strong>Les Anges — la grande version</strong> en fa majeur (20 niveaux : un tour complet appris à fond, puis les trois autres tours et leurs variantes).</p>
+        <p>Chantiers disponibles : <strong>la Passacaille</strong> de Haendel (15 niveaux), <strong>l’Air</strong> de Bach (28 niveaux, phrase par phrase : basse, mélodie, deux mains allégées, vraie partition), <strong>Les Anges dans nos campagnes</strong> (20 niveaux, couplets et refrains main par main, puis à deux mains), <strong>Les Anges — la grande version</strong> en fa majeur (20 niveaux : un tour complet appris à fond, puis les trois autres tours et leurs variantes) et le <strong>Menuet en sol</strong> (20 niveaux, phrase par phrase ; sa partition originale est intégrée : rien à importer).</p>
         <h2>Passer au niveau suivant</h2>
         <p>
           Chaque niveau indique son <strong>critère</strong>, par exemple « 90 % de réussite, deux mains, mode Rythme, tempo 70 % ». Dès qu’une partie le remplit, le niveau est réussi
