@@ -87,3 +87,5 @@
 .jeu-piano--compact .jeu-outils { margin: 0; }
 .bilan-conseil { max-width: 620px; margin: 12px auto; padding: 12px 16px; text-align: left; background: var(--accent-soft); border-radius: 12px; }
 .bilan-conseil p { margin: 4px 0; }
+.btn-on { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.attente-note { font-weight: 600; color: var(--accent); }

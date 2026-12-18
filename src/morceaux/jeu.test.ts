@@ -1,4 +1,4 @@
-import { creerJeu, jeuReducer, etapesDe, resultat, type Jeu } from './jeu';
+import { creerJeu, jeuReducer, etapesDe, momentDe, resultat, type Jeu } from './jeu';
 import { miseEnPage } from './mise-en-page';
 import { morceauParId } from './reserve';
 
@@ -95,5 +95,47 @@ describe('en rythme', () => {
     expect(j.fini).toBe(true);
     expect(j.manquees).toBe(8);
     expect(resultat(j, 9000).precision).toBe(0);
+  });
+});
+
+describe('en rythme, « m’attendre si je me trompe »', () => {
+  const msNoire = 600;
+  const debut = () => jeuReducer(creerJeu(partition('au-clair-de-la-lune', 'sol', 8), 'deux', 'rythme', msNoire, true), { type: 'demarrer', now: 0 });
+  it('en retard : le jeu s’arrête au lieu de compter la note manquée, puis repart au tempo dès la bonne note', () => {
+    let j = debut();
+    j = jeuReducer(j, { type: 'tick', now: 2400 + 400 });
+    expect(j.enPause).toBe(true);
+    expect(j.manquees).toBe(0);
+    expect(j.index).toBe(0);
+    j = jeuReducer(j, { type: 'tick', now: 9000 }); // le temps passe : rien ne bouge
+    expect(j.index).toBe(0);
+    j = jouer(j, 60, 9000);
+    expect(j.enPause).toBe(false);
+    expect(j.justes).toBe(1);
+    // la note suivante est attendue une noire plus tard
+    expect(momentDe(j, j.index)).toBe(9000 + msNoire);
+    j = jouer(j, 60, 9600);
+    expect(j.justes).toBe(2);
+    expect(j.alHeure).toBe(1);
+  });
+  it('mauvaise note : erreur comptée et arrêt ; une autre mauvaise note ne fait pas repartir', () => {
+    let j = debut();
+    j = jouer(j, 65, 2400);
+    expect(j.erreurs).toBe(1);
+    expect(j.enPause).toBe(true);
+    j = jeuReducer(j, { type: 'tick', now: 5000 });
+    expect(j.manquees).toBe(0);
+    j = jouer(j, 64, 5000);
+    expect(j.erreurs).toBe(2);
+    expect(j.enPause).toBe(true);
+    j = jouer(j, 60, 6000);
+    expect(j.enPause).toBe(false);
+    expect(j.index).toBe(1);
+  });
+  it('sans l’option : comportement habituel (la note manquée est comptée)', () => {
+    let j = jeuReducer(creerJeu(partition('au-clair-de-la-lune', 'sol', 8), 'deux', 'rythme', msNoire), { type: 'demarrer', now: 0 });
+    j = jeuReducer(j, { type: 'tick', now: 2400 + 400 });
+    expect(j.enPause).toBeFalsy();
+    expect(j.manquees).toBe(1);
   });
 });

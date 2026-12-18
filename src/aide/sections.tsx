@@ -464,6 +464,13 @@ export const SECTIONS: AideSection[] = [
           Le défilement part de l’endroit où vous êtes : remontez au début avant de lancer. Si vous faites défiler à la main, il repart de là. Hors du jeu, le bouton
           <strong> 📜 Faire défiler la partition</strong> ouvre la même barre, pour lire en jouant librement.
         </p>
+        <h2>✋ M’attendre si je me trompe</h2>
+        <p>
+          Dans la barre du bas, l’interrupteur <strong>✋ M’attendre si je me trompe</strong> (à régler avant <strong>Commencer ▶</strong>) fait patienter l’application :
+          sur une fausse note, ou si vous n’avez pas encore joué la note quand la partition y arrive, le défilement s’arrête et la note à jouer reste en orange.
+          Dès que vous jouez la bonne note, tout repart. En mode <strong>En rythme</strong>, le métronome et la main jouée par l’application s’arrêtent aussi, puis repartent
+          au tempo à partir de votre note (les fausses notes comptent toujours comme erreurs, mais rien n’est compté « manqué »). Sur « non », le défilement ne vous attend jamais.
+        </p>
         <h2>Le résultat</h2>
         <p>
           À la fin : les étoiles (95, 80 et 60 % de précision, comme la lecture de notes), la précision (justes divisées par justes + erreurs + manquées),

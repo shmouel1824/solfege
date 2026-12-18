@@ -43,6 +43,10 @@ export interface Jeu {
   parNote: Record<number, { ok: number; err: number }>;
   /** Fautes (fausses notes et notes manquées) par étape, repérée par la première tête de note du moment. */
   fautes?: Record<string, number>;
+  /** En rythme : « m'attendre si je me trompe » — une faute ou un retard met le jeu en pause jusqu'à la bonne note. */
+  attendre?: boolean;
+  /** En pause (option `attendre`) : le temps est arrêté, rien n'est compté comme manqué. */
+  enPause?: boolean;
   dernier?: { midi: number; juste: boolean; attendu?: number };
   seq: number;
 }
@@ -78,14 +82,14 @@ const prochaine = (etapes: Etape[], from: number) => {
   return i;
 };
 
-export function creerJeu(p: Partition, mains: Mains, mode: ModeJeu, msParNoire: number): Jeu {
+export function creerJeu(p: Partition, mains: Mains, mode: ModeJeu, msParNoire: number, attendre = false): Jeu {
   const etapes = etapesDe(p, mains);
   const chiffrage = p.lignes[0]?.chiffrage ?? '4/4';
   const index = mode === 'attente' ? prochaine(etapes, 0) : 0;
   return {
     mode, msParNoire, decompteMs: measureBeats(chiffrage) * msParNoire, etapes, index, joues: [],
     justes: 0, erreurs: 0, manquees: 0, alHeure: 0, fini: index >= etapes.length,
-    statuts: {}, parNote: {}, seq: 0,
+    statuts: {}, parNote: {}, seq: 0, ...(attendre && mode === 'rythme' ? { attendre: true } : {}),
   };
 }
 
@@ -120,7 +124,16 @@ function cloturer(j: Jeu, manquer: boolean): Jeu {
 function avancerTemps(j: Jeu, now: number): Jeu {
   if (j.mode !== 'rythme' || j.demarreA === undefined) return j;
   const tol = toleranceMs(j.msParNoire);
+  if (j.enPause) return j;
   let s = j;
+  // « m'attendre » : une étape à jouer dont le moment est passé arrête le temps (les étapes sans note pour l'élève passent)
+  if (s.attendre) {
+    while (!s.fini && momentDe(s, s.index) + tol < now) {
+      if (s.etapes[s.index].attendus.some((m) => !s.joues.includes(m))) return { ...s, enPause: true, seq: s.seq + 1 };
+      s = cloturer(s, false);
+    }
+    return s;
+  }
   while (!s.fini && momentDe(s, s.index) + tol < now) {
     s = cloturer(s, true);
   }
@@ -152,6 +165,12 @@ export function jeuReducer(j: Jeu, a: ActionJeu): Jeu {
       const e = s.etapes[s.index];
       if (s.joues.includes(a.midi) && e.attendus.includes(a.midi)) return s; // déjà jouée : rien
       const dansEtape = e.attendus.includes(a.midi);
+      if (s.attendre && s.enPause && dansEtape) {
+        // reprise : le temps repart de cette note, jouée « à son moment »
+        const demarreA = a.now - s.decompteMs - e.temps * s.msParNoire;
+        const r = bonneNote({ ...s, enPause: false, demarreA }, a.midi, a.now);
+        return { ...r, alHeure: s.alHeure }; // jouée après une attente : juste, mais pas « à l'heure »
+      }
       if (s.mode === 'attente') {
         if (dansEtape) return bonneNote(s, a.midi, a.now);
       } else {
@@ -166,7 +185,7 @@ export function jeuReducer(j: Jeu, a: ActionJeu): Jeu {
       }
       const attendu = e.attendus.find((m) => !s.joues.includes(m));
       return {
-        ...s, erreurs: s.erreurs + 1, parNote: attendu !== undefined ? compter(s, attendu, false) : s.parNote, fautes: fauter(s),
+        ...s, ...(s.attendre ? { enPause: true } : {}), erreurs: s.erreurs + 1, parNote: attendu !== undefined ? compter(s, attendu, false) : s.parNote, fautes: fauter(s),
         dernier: { midi: a.midi, juste: false, attendu }, seq: s.seq + 1,
       };
     }

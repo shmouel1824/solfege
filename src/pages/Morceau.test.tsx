@@ -67,6 +67,26 @@ it('morceau inconnu : lien de retour', () => {
   expect(screen.getByRole('link', { name: /retour aux morceaux/i })).toBeInTheDocument();
 });
 
+describe('m’attendre si je me trompe', () => {
+  it('interrupteur retenu ; en rythme, une fausse note met le jeu en attente jusqu’à la bonne note', async () => {
+    const { container } = at('/morceaux/au-clair-de-la-lune');
+    fireEvent.click(screen.getByRole('button', { name: /🎹 jouer/i }));
+    fireEvent.change(screen.getByLabelText('Suivi'), { target: { value: 'rythme' } });
+    const inter = screen.getByRole('switch', { name: /m’attendre si je me trompe/i });
+    expect(inter).toHaveAttribute('aria-checked', 'false');
+    fireEvent.click(inter);
+    expect(inter).toHaveAttribute('aria-checked', 'true');
+    expect(JSON.parse(localStorage.getItem('solfege.morceaux.attendreMoi')!)).toBe(true);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /commencer/i })); });
+    const touche = (midi: number) => container.querySelector(`.jeu-piano [data-midi="${midi}"]`)!;
+    await act(async () => { fireEvent.pointerDown(touche(65), { pointerId: 1 }); fireEvent.pointerUp(touche(65), { pointerId: 1 }); });
+    expect(screen.getByRole('status')).toHaveTextContent(/l’application vous attend/i);
+    await act(async () => { fireEvent.pointerDown(touche(60), { pointerId: 2 }); fireEvent.pointerUp(touche(60), { pointerId: 2 }); });
+    expect(screen.queryByText(/l’application vous attend/i)).toBeNull();
+    expect(screen.getByText('Justes').querySelector('strong')!.textContent).toBe('1');
+  });
+});
+
 describe('piano virtuel et défilement', () => {
   it('masquer le piano virtuel sans quitter le jeu : on peut toujours commencer et jouer (clavier MIDI)', async () => {
     const { container } = at('/morceaux/au-clair-de-la-lune');

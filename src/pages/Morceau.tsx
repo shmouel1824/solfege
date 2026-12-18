@@ -25,6 +25,7 @@ const CLE_TEMPO = 'solfege.morceaux.tempo';
 const CLE_JEU = 'solfege.morceaux.jeu';
 const CLE_PIANO = 'solfege.morceaux.pianoVisible';
 const CLE_DEFIL = 'solfege.morceaux.vitesseDefilement';
+const CLE_ATTENDRE = 'solfege.morceaux.attendreMoi';
 
 interface ReglagesJeu { mode: ModeJeu; mains: Mains; octave: number; extrait: number }
 const JEU_DEFAUT: ReglagesJeu = { mode: 'attente', mains: 'deux', octave: 0, extrait: 0 };
@@ -148,6 +149,10 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
   const [pianoVisible, setPianoVisible] = useState<boolean>(() => lire(CLE_PIANO, true, (v): v is boolean => typeof v === 'boolean'));
   const [defile, setDefile] = useState(false);
   const [barreDefil, setBarreDefil] = useState(false);
+  // « M'attendre si je me trompe » : une faute (ou un retard) arrête le défilement, et le métronome en rythme, jusqu'à la bonne note
+  const [attendreMoi, setAttendreMoi] = useState<boolean>(() => lire(CLE_ATTENDRE, false, (v): v is boolean => typeof v === 'boolean'));
+  const attendreRef = useRef(attendreMoi);
+  attendreRef.current = attendreMoi;
   const [vitesseDefil, setVitesseDefil] = useState<number>(() => lire(CLE_DEFIL, 100, (v): v is number => typeof v === 'number' && v >= 25 && v <= 150));
   const defileRef = useRef(false);
   defileRef.current = defile;
@@ -212,13 +217,30 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
     let pose = window.scrollY;
     let avant = performance.now();
     let raf = 0;
+    let gel: number | null = null;
+    let vuSeq = -1;
     const pas = (now: number) => {
       const dt = Math.min(0.25, (now - avant) / 1000);
       avant = now;
       ({ ys, yFin } = positions());
       // l'utilisateur a fait défiler à la main : on repart de là où il s'est arrêté
-      if (Math.abs(window.scrollY - pose) > 8) t = tempsALaPosition(window.scrollY + repere(), debutsLignes, ys, partition.total, yFin);
-      t += dt * (m.tempo * vitesseDefil / 100) / 60;
+      const j = jeuRef.current;
+      if (j && !j.fini && j.mode === 'rythme' && j.demarreA !== undefined) {
+        // partie en rythme : la partition suit l'horloge du jeu (et s'arrête avec lui quand il vous attend)
+        t = Math.max(debutsLignes[0] ?? 0, (now - j.demarreA - j.decompteMs) / j.msParNoire);
+        if (j.enPause) t = Math.min(t, j.etapes[j.index]?.temps ?? t);
+      } else {
+        if (Math.abs(window.scrollY - pose) > 8) t = tempsALaPosition(window.scrollY + repere(), debutsLignes, ys, partition.total, yFin);
+        let avance = true;
+        if (j && !j.fini && attendreRef.current) {
+          // « m'attendre » en « Attendre ma note » : arrêt sur une fausse note jusqu'à la bonne, et jamais d'avance sur la note à jouer
+          if (j.seq !== vuSeq) { vuSeq = j.seq; if (j.dernier && !j.dernier.juste) gel = j.index; }
+          if (gel !== null && j.index !== gel) gel = null;
+          avance = gel === null;
+        }
+        if (avance) t += dt * (m.tempo * vitesseDefil / 100) / 60;
+        if (j && !j.fini && attendreRef.current) t = Math.min(t, j.etapes[j.index]?.temps ?? t);
+      }
       const cible = Math.max(0, positionAuTemps(t, debutsLignes, ys, partition.total, yFin) - repere());
       window.scrollTo({ top: cible, behavior: 'instant' as ScrollBehavior });
       pose = window.scrollY;
@@ -316,23 +338,49 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
     plan(partition.total * msParNoire + 200, () => setEnLecture(false));
   };
 
+  /** En rythme : la main de l'application, de l'étape `depuis` à la fin, au tempo du jeu. */
+  const planifierAuto = (j: Jeu, depuis: number, now = performance.now()) => {
+    j.etapes.forEach((e, i) => {
+      if (i < depuis || !e.auto.length) return;
+      const dur = ((j.etapes[i + 1]?.temps ?? e.temps + 1) - e.temps) * j.msParNoire;
+      plan(momentDe(j, i) - now, () => sonner(e.auto, dur, 0.55));
+    });
+  };
+  const annulerSons = () => {
+    minuteries.current.forEach((x) => window.clearTimeout(x));
+    minuteries.current = [];
+    sonnantes.current.forEach((midi) => releaseNote(midi));
+    sonnantes.current.clear();
+  };
+  // « m'attendre » en rythme : la pause coupe la main de l'application ; la reprise la replanifie à partir de la note jouée
+  const pausePrec = useRef(false);
+  useEffect(() => {
+    const p = !!jeu?.enPause;
+    if (p === pausePrec.current) return;
+    pausePrec.current = p;
+    if (!jeu) return;
+    if (p) annulerSons();
+    else {
+      // l'autre main de la note qui fait repartir sonne tout de suite, puis tout reprend au tempo
+      const now = performance.now();
+      const depuis = jeu.etapes.findIndex((_, i) => momentDe(jeu, i) >= now - 60);
+      if (depuis >= 0) planifierAuto(jeu, depuis, now);
+    }
+  }, [jeu?.enPause]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const commencer = async () => {
     toutArreter();
     setBilan(null);
     await unlockAudio().catch(() => {});
     await loadPiano().catch(() => {});
-    let j = creerJeu(partition, mains, reglages.mode, msParNoire);
+    let j = creerJeu(partition, mains, reglages.mode, msParNoire, attendreMoi);
     if (reglages.mode === 'rythme') {
       const now = performance.now();
       j = jeuReducer(j, { type: 'demarrer', now });
       // décompte : un clic par noire pendant une mesure, puis la main de l'application au tempo
       const clics = Math.round(j.decompteMs / msParNoire);
       for (let k = 0; k < clics; k++) plan(k * msParNoire, () => sonner([k === 0 ? 96 : 91], 120, 0.45));
-      j.etapes.forEach((e, i) => {
-        if (!e.auto.length) return;
-        const dur = ((j.etapes[i + 1]?.temps ?? e.temps + 1) - e.temps) * msParNoire;
-        plan(momentDe(j, i) - now, () => sonner(e.auto, dur, 0.55));
-      });
+      planifierAuto(j, 0, now);
     } else {
       // les moments du début sans note pour l'élève passent au tempo
       j.etapes.slice(0, j.index).forEach((e, i) => {
@@ -536,7 +584,8 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
             <span>Justes <strong className="ok">{jeu.justes}</strong></span>
             <span>Erreurs <strong className="err">{jeu.erreurs + jeu.manquees}</strong></span>
             <span>Étape <strong>{Math.min(jeu.index + 1, jeu.etapes.length)} / {jeu.etapes.length}</strong></span>
-            {jeu.mode === 'rythme' && <span className="muted">Le métronome compte une mesure, puis jouez chaque note à son moment.</span>}
+            {jeu.mode === 'rythme' && !jeu.enPause && <span className="muted">Le métronome compte une mesure, puis jouez chaque note à son moment.</span>}
+            {jeu.enPause && <span className="attente-note" role="status">✋ L’application vous attend : jouez la note en orange, tout repartira au tempo.</span>}
           </p>
           )}
           <div className="jeu-outils">
@@ -549,6 +598,13 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
               </button>
             )}
             <button className="btn" aria-pressed={defile} onClick={() => setDefile((d) => !d)}>{defile ? '⏸ Pause' : '📜 Faire défiler'}</button>
+            {jeuOuvert && (
+              <button className={`btn${attendreMoi ? ' btn-on' : ''}`} role="switch" aria-checked={attendreMoi} disabled={enJeu}
+                title="Une fausse note (ou un retard) arrête le défilement, et le métronome en rythme, jusqu’à ce que vous jouiez la bonne note"
+                onClick={() => { const v = !attendreMoi; setAttendreMoi(v); ecrire(CLE_ATTENDRE, v); }}>
+                ✋ M’attendre si je me trompe : {attendreMoi ? 'oui' : 'non'}
+              </button>
+            )}
             <label className="tempo defil-vitesse">
               <span>Vitesse : {vitesseDefil} % <small className="muted">(♩ = {Math.round(m.tempo * vitesseDefil / 100)})</small></span>
               <input type="range" aria-label="Vitesse du défilement" min={25} max={150} step={5} value={vitesseDefil}
