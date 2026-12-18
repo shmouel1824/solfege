@@ -446,6 +446,17 @@ export const SECTIONS: AideSection[] = [
           les notes jouées ensemble (deux mains, accord) doivent toutes être jouées ; une note liée ne se rejoue pas. La page suit la ligne en cours.
           <strong> ⏹ Arrêter la partie</strong> abandonne sans rien enregistrer.
         </p>
+        <p>
+          <strong>🙈 Masquer le piano virtuel</strong> (dans la barre du bas) cache le piano à l’écran sans quitter le jeu : idéal quand vous jouez sur votre vrai clavier branché.
+          La barre garde <strong>Commencer ▶</strong>, le défilement et les compteurs ; <strong>🎹 Afficher le piano virtuel</strong> le fait revenir. <strong>✕ Quitter le jeu</strong>, en haut, ferme tout.
+        </p>
+        <h2>Faire défiler la partition</h2>
+        <p>
+          <strong>📜 Faire défiler</strong> fait monter la partition toute seule, au rythme du morceau : la ligne à jouer reste entière sous le haut de l’écran, la précédente juste au-dessus.
+          Le curseur <strong>Vitesse</strong> (de 25 à 150 % du tempo du morceau, la noire est indiquée) se règle même pendant le défilement ; <strong>⏸ Pause</strong> l’arrête.
+          Le défilement part de l’endroit où vous êtes : remontez au début avant de lancer. Si vous faites défiler à la main, il repart de là. Hors du jeu, le bouton
+          <strong> 📜 Faire défiler la partition</strong> ouvre la même barre, pour lire en jouant librement.
+        </p>
         <h2>Le résultat</h2>
         <p>
           À la fin : les étoiles (95, 80 et 60 % de précision, comme la lecture de notes), la précision (justes divisées par justes + erreurs + manquées),

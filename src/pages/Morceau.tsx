@@ -8,6 +8,7 @@ import { morceauParId } from '../morceaux/reserve';
 import { miseEnPage, LARGEUR_LIGNE } from '../morceaux/mise-en-page';
 import { creerJeu, jeuReducer, momentDe, resultat, type Jeu, type Mains, type ModeJeu, type Resultat } from '../morceaux/jeu';
 import { cleResultat, enregistrerResultat } from '../morceaux/progression';
+import { debutsDesLignes, positionAuTemps, tempsALaPosition } from '../morceaux/defilement';
 import type { Morceau as MorceauT, Version } from '../morceaux/types';
 import { lierVideo, persoParId, retirer } from '../morceaux/maReserve';
 import { LIBELLES, REGLES_FACILE, REGLES_TRES_FACILE, simplifier, type Regles } from '../morceaux/simplifier';
@@ -20,6 +21,8 @@ import '../morceaux/morceaux.css';
 const CLE_VERSION = 'solfege.morceaux.version';
 const CLE_TEMPO = 'solfege.morceaux.tempo';
 const CLE_JEU = 'solfege.morceaux.jeu';
+const CLE_PIANO = 'solfege.morceaux.pianoVisible';
+const CLE_DEFIL = 'solfege.morceaux.vitesseDefilement';
 
 interface ReglagesJeu { mode: ModeJeu; mains: Mains; octave: number; extrait: number }
 const JEU_DEFAUT: ReglagesJeu = { mode: 'attente', mains: 'deux', octave: 0, extrait: 0 };
@@ -139,6 +142,13 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
   const [actives, setActives] = useState<Set<string>>(new Set());
   const [video, setVideo] = useState(false);
   const [jeuOuvert, setJeuOuvert] = useState(false);
+  // le piano virtuel peut se cacher (on joue alors sur un vrai clavier MIDI) sans quitter le jeu
+  const [pianoVisible, setPianoVisible] = useState<boolean>(() => lire(CLE_PIANO, true, (v): v is boolean => typeof v === 'boolean'));
+  const [defile, setDefile] = useState(false);
+  const [barreDefil, setBarreDefil] = useState(false);
+  const [vitesseDefil, setVitesseDefil] = useState<number>(() => lire(CLE_DEFIL, 100, (v): v is number => typeof v === 'number' && v >= 25 && v <= 150));
+  const defileRef = useRef(false);
+  defileRef.current = defile;
   const [jeu, setJeu] = useState<Jeu | null>(null);
   const [bilan, setBilan] = useState<(Resultat & { record: boolean; jeu: Jeu }) | null>(null);
   const [marques, setMarques] = useState<Map<number, KeyMark>>(new Map());
@@ -171,7 +181,51 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
     midis.forEach((midi) => { playNote(midi, velocite); sonnantes.current.add(midi); });
     plan(Math.max(80, dureeMs - 30), () => midis.forEach((midi) => { releaseNote(midi); sonnantes.current.delete(midi); }));
   };
-  const suivreLigne = (ligne: number) => lignesRef.current[ligne]?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+  const suivreLigne = (ligne: number) => { if (!defileRef.current) lignesRef.current[ligne]?.scrollIntoView?.({ behavior: 'smooth', block: 'center' }); };
+
+  // --- Défilement automatique : la partition monte au rythme de la musique, à la vitesse choisie ---
+  const debutsLignes = useMemo(() => debutsDesLignes(partition.moments, partition.lignes.length), [partition]);
+  useEffect(() => {
+    if (!defile || typeof window.requestAnimationFrame !== 'function') return;
+    const positions = () => {
+      const ys = lignesRef.current.slice(0, partition.lignes.length).map((el) => (el ? el.getBoundingClientRect().top + window.scrollY : 0));
+      const der = lignesRef.current[partition.lignes.length - 1];
+      const yFin = der ? der.getBoundingClientRect().bottom + window.scrollY : ys[ys.length - 1] ?? 0;
+      return { ys, yFin };
+    };
+    // Repère : la ligne jouée reste entière sous les bandeaux du haut, la précédente juste au-dessus.
+    const repere = () => {
+      let haut = 0;
+      for (const sel of ['.app-header', '.morceau-barre']) {
+        const el = document.querySelector(sel);
+        if (el && getComputedStyle(el).position === 'sticky') { const r = el.getBoundingClientRect(); if (r.top < 140) haut = Math.max(haut, r.bottom); }
+      }
+      const barre = document.querySelector('.jeu-piano')?.getBoundingClientRect();
+      const bas = barre ? Math.min(window.innerHeight, barre.top) : window.innerHeight;
+      const hauteurLigne = ys.length > 1 ? (ys[ys.length - 1] - ys[0]) / (ys.length - 1) : 0;
+      return haut + 12 + Math.min(hauteurLigne, Math.max(0, (bas - haut) * 0.5));
+    };
+    let { ys, yFin } = positions();
+    let t = tempsALaPosition(window.scrollY + repere(), debutsLignes, ys, partition.total, yFin);
+    let pose = window.scrollY;
+    let avant = performance.now();
+    let raf = 0;
+    const pas = (now: number) => {
+      const dt = Math.min(0.25, (now - avant) / 1000);
+      avant = now;
+      ({ ys, yFin } = positions());
+      // l'utilisateur a fait défiler à la main : on repart de là où il s'est arrêté
+      if (Math.abs(window.scrollY - pose) > 8) t = tempsALaPosition(window.scrollY + repere(), debutsLignes, ys, partition.total, yFin);
+      t += dt * (m.tempo * vitesseDefil / 100) / 60;
+      const cible = Math.max(0, positionAuTemps(t, debutsLignes, ys, partition.total, yFin) - repere());
+      window.scrollTo({ top: cible, behavior: 'instant' as ScrollBehavior });
+      pose = window.scrollY;
+      if (t >= partition.total) { setDefile(false); return; }
+      raf = window.requestAnimationFrame(pas);
+    };
+    raf = window.requestAnimationFrame(pas);
+    return () => window.cancelAnimationFrame(raf);
+  }, [defile, vitesseDefil, partition, debutsLignes, m.tempo]);
 
   // --- Jeu : fin de partie, suivi de la ligne, main jouée par l'application en mode attente ---
   const indexPrec = useRef(-1);
@@ -370,8 +424,9 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
         </div>
         <div className="morceau-video">
           <button className={`btn${jeuOuvert ? '' : ' btn-primary'}`} onClick={() => { if (jeuOuvert) toutArreter(); setJeuOuvert((o) => !o); }} aria-expanded={jeuOuvert}>
-            {jeuOuvert ? '✕ Fermer le piano' : '🎹 Jouer'}
+            {jeuOuvert ? '✕ Quitter le jeu' : '🎹 Jouer'}
           </button>
+          {!jeuOuvert && !barreDefil && <button className="btn" onClick={() => { setBarreDefil(true); setDefile(true); }}>📜 Faire défiler la partition</button>}
           {(m.youtube || recherche) && <a className="btn" href={lienYoutube} target="_blank" rel="noopener noreferrer">▶ {m.youtube ? 'Voir sur YouTube' : 'Chercher sur YouTube'}</a>}
           {m.youtube && <button className="btn" onClick={() => setVideo((v) => !v)}>{video ? 'Masquer la vidéo' : 'Afficher la vidéo ici'}</button>}
         </div>
@@ -413,9 +468,6 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
                   </select>
                 </label>
               )}
-              {enJeu
-                ? <button className="btn" onClick={toutArreter}>⏹ Arrêter la partie</button>
-                : <button className="btn btn-primary" onClick={commencer}>Commencer ▶</button>}
             </>
           )}
         </div>
@@ -468,8 +520,8 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
         ))}
       </section>
 
-      {jeuOuvert && (
-        <div className="jeu-piano card">
+      {(jeuOuvert || barreDefil) && (
+        <div className={`jeu-piano card${jeuOuvert && pianoVisible ? '' : ' jeu-piano--compact'}`} aria-label="Barre de jeu">
           {enJeu && (
           <p className="jeu-compteurs" aria-live="polite">
             <span>Justes <strong className="ok">{jeu.justes}</strong></span>
@@ -477,12 +529,31 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
             <span>Étape <strong>{Math.min(jeu.index + 1, jeu.etapes.length)} / {jeu.etapes.length}</strong></span>
             {jeu.mode === 'rythme' && <span className="muted">Le métronome compte une mesure, puis jouez chaque note à son moment.</span>}
           </p>
-        )}
-          <Piano low={etendue[0]} high={etendue[1]} marks={marques} onNoteOn={noteOn} onNoteOff={noteOff} />
-          <p className="midi-status muted small">
-            ⌨️ Clavier d’ordinateur : Q = Do{baseOctave} (← → pour changer d’octave).{' '}
-            {midiStatus === 'ok' ? '🎹 Clavier MIDI prêt : branchez-le à tout moment.' : midiStatus === 'unsupported' ? 'Ce navigateur ne gère pas le MIDI.' : ''}
-          </p>
+          )}
+          <div className="jeu-outils">
+            {jeuOuvert && (enJeu
+              ? <button className="btn" onClick={toutArreter}>⏹ Arrêter la partie</button>
+              : <button className="btn btn-primary" onClick={commencer}>Commencer ▶</button>)}
+            {jeuOuvert && (
+              <button className="btn" aria-pressed={!pianoVisible} onClick={() => { const v = !pianoVisible; setPianoVisible(v); ecrire(CLE_PIANO, v); }}>
+                {pianoVisible ? '🙈 Masquer le piano virtuel' : '🎹 Afficher le piano virtuel'}
+              </button>
+            )}
+            <button className="btn" aria-pressed={defile} onClick={() => setDefile((d) => !d)}>{defile ? '⏸ Pause' : '📜 Faire défiler'}</button>
+            <label className="tempo defil-vitesse">
+              <span>Vitesse : {vitesseDefil} % <small className="muted">(♩ = {Math.round(m.tempo * vitesseDefil / 100)})</small></span>
+              <input type="range" aria-label="Vitesse du défilement" min={25} max={150} step={5} value={vitesseDefil}
+                onChange={(e) => { const v = Number(e.target.value); setVitesseDefil(v); ecrire(CLE_DEFIL, v); }} />
+            </label>
+            {!jeuOuvert && <button className="btn" aria-label="Fermer la barre de défilement" onClick={() => { setDefile(false); setBarreDefil(false); }}>✕</button>}
+          </div>
+          {jeuOuvert && pianoVisible && <Piano low={etendue[0]} high={etendue[1]} marks={marques} onNoteOn={noteOn} onNoteOff={noteOff} />}
+          {jeuOuvert && (
+            <p className="midi-status muted small">
+              {pianoVisible && <>⌨️ Clavier d’ordinateur : Q = Do{baseOctave} (← → pour changer d’octave).{' '}</>}
+              {midiStatus === 'ok' ? '🎹 Clavier MIDI prêt : branchez-le à tout moment.' : midiStatus === 'unsupported' ? 'Ce navigateur ne gère pas le MIDI.' : ''}
+            </p>
+          )}
         </div>
       )}
 

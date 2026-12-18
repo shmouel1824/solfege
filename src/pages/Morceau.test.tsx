@@ -67,6 +67,34 @@ it('morceau inconnu : lien de retour', () => {
   expect(screen.getByRole('link', { name: /retour aux morceaux/i })).toBeInTheDocument();
 });
 
+describe('piano virtuel et défilement', () => {
+  it('masquer le piano virtuel sans quitter le jeu : on peut toujours commencer et jouer (clavier MIDI)', async () => {
+    const { container } = at('/morceaux/au-clair-de-la-lune');
+    fireEvent.click(screen.getByRole('button', { name: /🎹 jouer/i }));
+    expect(container.querySelector('.jeu-piano [data-midi="60"]')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /masquer le piano virtuel/i }));
+    expect(container.querySelector('.jeu-piano [data-midi="60"]')).toBeNull();
+    expect(screen.getByRole('button', { name: /quitter le jeu/i })).toBeInTheDocument();
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /commencer/i })); });
+    expect(container.querySelectorAll('.partition .note--target').length).toBe(1);
+    expect(JSON.parse(localStorage.getItem('solfege.morceaux.pianoVisible')!)).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: /afficher le piano virtuel/i }));
+    expect(container.querySelector('.jeu-piano [data-midi="60"]')).not.toBeNull();
+  });
+  it('faire défiler la partition : pause, réglage de vitesse retenu', () => {
+    at('/morceaux/menuet-en-sol');
+    fireEvent.click(screen.getByRole('button', { name: /faire défiler la partition/i }));
+    expect(screen.getByRole('button', { name: /⏸ pause/i })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Vitesse du défilement'), { target: { value: '70' } });
+    expect(screen.getByText(/vitesse : 70 %/i)).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem('solfege.morceaux.vitesseDefilement')!)).toBe(70);
+    fireEvent.click(screen.getByRole('button', { name: /⏸ pause/i }));
+    expect(screen.getByRole('button', { name: /^📜 faire défiler$/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /fermer la barre de défilement/i }));
+    expect(screen.queryByLabelText('Vitesse du défilement')).toBeNull();
+  });
+});
+
 describe('jouer le morceau', () => {
   const ouvrir = () => { fireEvent.click(screen.getByRole('button', { name: /🎹 jouer/i })); };
   it('attendre ma note : la note à jouer est en orange ; juste → verte ; mauvaise → erreur comptée', async () => {

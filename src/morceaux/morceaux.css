@@ -81,3 +81,7 @@
 .lier-video label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; }
 .lier-video input { min-width: 320px; padding: 6px 8px; }
 .lier-video .erreur { flex-basis: 100%; color: #b3261e; margin: 0; font-size: .9rem; }
+.jeu-outils { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 8px; }
+.jeu-outils .defil-vitesse { display: flex; flex-direction: column; gap: 2px; min-width: 200px; }
+.jeu-piano--compact { padding-bottom: 8px; }
+.jeu-piano--compact .jeu-outils { margin: 0; }
