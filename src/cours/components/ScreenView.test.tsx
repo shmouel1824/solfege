@@ -71,7 +71,7 @@ it('QCM : mauvaise réponse', () => {
 it('écoute : lecture puis arrêt au démontage', () => {
   const { unmount } = render(<ScreenView ecran={{ id: 'e', ecoute: { rythme: ['noire', 'noire', 'blanche'] } }} onReady={() => {}} />);
   fireEvent.click(screen.getByRole('button', { name: /Écouter/ }));
-  expect(rhythm.playSequence).toHaveBeenCalledWith([{ midi: 69, beats: 1 }, { midi: 69, beats: 1 }, { midi: 69, beats: 2 }], expect.any(Function));
+  expect(rhythm.playSequence).toHaveBeenCalledWith([{ midi: 69, beats: 1 }, { midi: 69, beats: 1 }, { midi: 69, beats: 2 }], expect.any(Function), undefined);
   unmount();
   expect(rhythm.stop).toHaveBeenCalled();
 });
@@ -134,4 +134,10 @@ it('écoute : une liaison d’expression (hauteurs différentes) ne saute pas de
   fireEvent.click(screen.getByRole('button', { name: /Écouter/ }));
   act(() => onStep(1));
   expect(container.querySelectorAll('.staff .note')[1].getAttribute('class')).toContain('note--highlight');
+});
+
+it('écoute d’accords : les notes « Do3+Mi3+Sol3 » sonnent ensemble, avec durée, force et tempo', async () => {
+  const { ecouteItems } = await import('./EcouteButton');
+  expect(ecouteItems({ notes: ['Do3+Mi3+Sol3', 'Ré3'], durees: ['blanche', 'noire'], velocites: [0.2, 0.9] }))
+    .toEqual([{ midi: 60, accord: [64, 67], beats: 2, velocite: 0.2 }, { midi: 62, beats: 1, velocite: 0.9 }]);
 });

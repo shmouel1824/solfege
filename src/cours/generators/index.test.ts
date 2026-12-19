@@ -8,8 +8,9 @@ const NIVEAU_1_FACTICE = [fake('1.1', 'ligne-cle'), fake('1.2', 'nommer-note'), 
 
 it('registre complet', () => {
   expect(Object.keys(GENERATORS).sort()).toEqual([
-    'comparer-durees', 'demi-ton', 'enharmonie', 'figure-duree', 'figure-nom', 'jouer-alteration', 'jouer-note',
-    'jouer-octave', 'ligne-cle', 'mesure-temps', 'nommer-note', 'point-liaison', 'ton',
+    'accord-nature', 'armure', 'comparer-durees', 'degre-accord', 'demi-ton', 'enharmonie', 'figure-duree', 'figure-nom',
+    'intervalle-nom', 'jouer-accord', 'jouer-alteration', 'jouer-gamme', 'jouer-intervalle', 'jouer-note',
+    'jouer-octave', 'ligne-cle', 'mesure-composee', 'mesure-temps', 'nommer-note', 'nuance-tempo', 'point-liaison', 'relative', 'ton',
   ]);
 });
 it('série de 10 questions, sans deux énoncés identiques de suite', () => {

@@ -15,7 +15,7 @@ export function QuestionView({ question, onAnswer }: { question: Question; onAns
       <p className="qcm-question">{question.enonce}</p>
       {staff && (
         <div className="screen-staff card">
-          <Staff layout={question.portee!.layout} notes={staff.notes} width={520} chiffrage={question.portee!.chiffrage} barlines={staff.barlines} ties={staff.ties} />
+          <Staff layout={question.portee!.layout} notes={staff.notes} width={520} chiffrage={question.portee!.chiffrage} armure={question.portee!.armure} barlines={staff.barlines} ties={staff.ties} />
         </div>
       )}
       {r.type === 'choix' ? (

@@ -83,13 +83,27 @@ export interface StaffProps {
   chiffrage?: Chiffrage;
   barlines?: number[];
   ties?: [string, string][];
+  /** Armure : nombre de dièses (positif) ou de bémols (négatif), de -7 à 7. */
+  armure?: number;
+}
+
+/** Pas (en clé de sol) des dièses puis des bémols de l'armure, dans l'ordre : Fa Do Sol Ré La Mi Si / Si Mi La Ré Sol Do Fa. */
+const ARMURE_DIESES = [8, 5, 9, 6, 3, 7, 4];
+const ARMURE_BEMOLS = [4, 7, 3, 6, 2, 5, 1];
+export const ARMURE_PAS_X = 11;
+
+/** Pas d'une altération d'armure dans une clé (la clé de fa est deux pas plus bas que la clé de sol). */
+export function pasArmure(clef: Clef, i: number, diese: boolean): number {
+  const s = (diese ? ARMURE_DIESES : ARMURE_BEMOLS)[i];
+  return clef === 'fa' ? s - 2 : clef === 'ut3' ? s - 1 : clef === 'ut4' ? s + 1 : s;
 }
 
 function noteClef(n: StaffNote, layout: StaffLayout): Clef {
   return layout === 'grand' && n.clef ? n.clef : clefForPitch(n.pitch, layout);
 }
 
-export function Staff({ layout, notes, width, extent, chiffrage, barlines, ties }: StaffProps) {
+export function Staff({ layout, notes, width, extent, chiffrage, barlines, ties, armure = 0 }: StaffProps) {
+  const nbArmure = Math.min(7, Math.abs(armure));
   const { top: padTop } = pads(layout, extent);
   const staves: { clef: Clef; top: number }[] =
     layout === 'grand'
@@ -109,14 +123,19 @@ export function Staff({ layout, notes, width, extent, chiffrage, barlines, ties 
             <line key={i} className="staff-line" x1={layout === 'grand' ? 4 : 0} x2={width} y1={top + i * SPACE_PX} y2={top + i * SPACE_PX} />
           ))}
           <text className="smufl" x={14} y={stepToY(CLEF_ANCHOR[clef].step, top)} fontSize={FONT_SIZE}>{CLEF_ANCHOR[clef].glyph}</text>
+          {Array.from({ length: nbArmure }, (_, i) => (
+            <text key={`arm-${i}`} className="smufl armure" x={46 + i * ARMURE_PAS_X} y={stepToY(pasArmure(clef, i, armure > 0), top)} fontSize={FONT_SIZE}>
+              {GLYPH[armure > 0 ? 1 : -1]}
+            </text>
+          ))}
         </g>
       ))}
       {chiffrage && staves.map(({ clef, top }) => {
         const [num, den] = chiffrage.split('/');
         return (
           <g key={`ts-${clef}`} className="time-signature">
-            <text className="smufl" x={58} y={stepToY(6, top)} fontSize={FONT_SIZE}>{timeDigit(num)}</text>
-            <text className="smufl" x={58} y={stepToY(2, top)} fontSize={FONT_SIZE}>{timeDigit(den)}</text>
+            <text className="smufl" x={58 + nbArmure * ARMURE_PAS_X} y={stepToY(6, top)} fontSize={FONT_SIZE}>{timeDigit(num)}</text>
+            <text className="smufl" x={58 + nbArmure * ARMURE_PAS_X} y={stepToY(2, top)} fontSize={FONT_SIZE}>{timeDigit(den)}</text>
           </g>
         );
       })}

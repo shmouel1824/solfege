@@ -25,3 +25,16 @@ it('une barre finale reste sur la portée', () => {
   expect(Math.max(...r.barlines)).toBeLessThanOrEqual(640 - 2);
   expect(r.barlines[1]).toBeGreaterThan(r.notes[5].x + 14);
 });
+
+it('accords : une note « ensemble » partage la colonne de la précédente ; l’armure décale le départ', () => {
+  const { notes, barlines } = porteeToStaff({ layout: 'sol', barres: [2], notes: [{ note: 'Do3' }, { note: 'Mi3', ensemble: true }, { note: 'Sol3', ensemble: true }, { note: 'Fa3' }] }, 640);
+  expect(notes[1].x).toBe(notes[0].x);
+  expect(notes[2].x).toBe(notes[0].x);
+  expect(notes[3].x).toBeGreaterThan(notes[0].x);
+  expect(barlines[0]).toBeGreaterThan(notes[0].x);
+  expect(barlines[0]).toBeLessThan(notes[3].x);
+  const sans = porteeToStaff({ layout: 'sol', notes: [{ note: 'Do3' }, { note: 'Ré3' }] }, 640).notes[0].x;
+  const avec = porteeToStaff({ layout: 'sol', armure: 2, notes: [{ note: 'Do3' }, { note: 'Ré3' }] }, 640).notes[0].x;
+  expect(avec - sans).toBe(22);
+  expect(porteeToStaff({ layout: 'sol', armure: -7, notes: [] }, 640).notes).toEqual([]);
+});

@@ -1,14 +1,17 @@
 import { loadPiano, playNote, releaseNote, unlockAudio } from './piano';
 
-export interface PlayEvent { index: number; midi: number | null; startMs: number; durMs: number }
-type Item = { midi: number | null; beats: number };
+export interface PlayEvent { index: number; midi: number | null; startMs: number; durMs: number; accord?: number[]; velocite?: number }
+/** `accord` : autres notes jouées en même temps que `midi` ; `velocite` : force de 0 à 1 (0,75 par défaut). */
+type Item = { midi: number | null; beats: number; accord?: number[]; velocite?: number };
 
 /** Instants de début et durées (ms) d'une suite de notes ou de silences, au tempo donné (noire = 1 temps). */
 export function planSequence(items: Item[], tempo = 72): PlayEvent[] {
   const beatMs = 60000 / tempo;
   let t = 0;
   return items.map((it, index) => {
-    const e = { index, midi: it.midi, startMs: t, durMs: it.beats * beatMs };
+    const e: PlayEvent = { index, midi: it.midi, startMs: t, durMs: it.beats * beatMs };
+    if (it.accord) e.accord = it.accord;
+    if (it.velocite !== undefined) e.velocite = it.velocite;
     t += e.durMs;
     return e;
   });
@@ -29,11 +32,12 @@ export function playSequence(items: Item[], onStep: (index: number) => void, tem
     timers.push(setTimeout(() => {
       onStep(e.index);
       if (e.midi !== null) {
-        playNote(e.midi, 0.75);
-        sounding.add(e.midi);
-        const m = e.midi;
-        // relâchée à 90 % : deux notes identiques successives restent distinctes
-        timers.push(setTimeout(() => { releaseNote(m); sounding.delete(m); }, e.durMs * 0.9));
+        for (const m of [e.midi, ...(e.accord ?? [])]) {
+          playNote(m, e.velocite ?? 0.75);
+          sounding.add(m);
+          // relâchée à 90 % : deux notes identiques successives restent distinctes
+          timers.push(setTimeout(() => { releaseNote(m); sounding.delete(m); }, e.durMs * 0.9));
+        }
       }
     }, e.startMs));
   }

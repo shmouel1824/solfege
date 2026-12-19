@@ -23,3 +23,12 @@ it('réserve la place des lignes supplémentaires de la plage demandée', () => 
   // Do7 en clé de sol : pas 26, soit 18 pas au-dessus de la 5e ligne
   expect(big - small).toBeGreaterThanOrEqual((26 - 8 - 13) * 6);
 });
+
+it('dessine l’armure : Fa♯ puis Do♯ (le Fa♯ en haut, sur la 5e ligne) ; deux bémols ; une armure par portée en grand système', () => {
+  const dieses = render(<Staff layout="sol" width={600} notes={[]} armure={2} />).container.querySelectorAll('text.armure');
+  expect(dieses).toHaveLength(2);
+  expect(Number(dieses[0].getAttribute('y'))).toBeLessThan(Number(dieses[1].getAttribute('y')));
+  expect(Number(dieses[1].getAttribute('x'))).toBeGreaterThan(Number(dieses[0].getAttribute('x')));
+  expect(render(<Staff layout="sol" width={600} notes={[]} armure={-2} />).container.querySelectorAll('text.armure')).toHaveLength(2);
+  expect(render(<Staff layout="grand" width={600} notes={[]} armure={1} />).container.querySelectorAll('text.armure')).toHaveLength(2);
+});

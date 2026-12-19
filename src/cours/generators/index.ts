@@ -3,9 +3,10 @@ import type { GeneratorId } from '../types';
 import { NOTE_GENERATORS } from './notes';
 import { INTERVAL_GENERATORS } from './intervalles';
 import { RHYTHM_GENERATORS } from './rythme';
+import { GAMME_GENERATORS } from './gammes';
 import type { Generator, Rng } from './util';
 
-export const GENERATORS: Record<GeneratorId, Generator> = { ...NOTE_GENERATORS, ...INTERVAL_GENERATORS, ...RHYTHM_GENERATORS };
+export const GENERATORS: Record<GeneratorId, Generator> = { ...NOTE_GENERATORS, ...INTERVAL_GENERATORS, ...RHYTHM_GENERATORS, ...GAMME_GENERATORS };
 
 /** Série de questions (10 par défaut), tirage pondéré, sans deux énoncés identiques de suite. */
 export function makeSerie(spec: SerieSpec, rng: Rng): Question[] {

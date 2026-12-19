@@ -326,6 +326,8 @@ export const SECTIONS: AideSection[] = [
           <tbody>
             <tr><td>1 · Les bases</td><td>1.1 La portée et les clés · 1.2 Nommer les notes · 1.3 Les octaves · 1.4 Figures de notes et de silences</td></tr>
             <tr><td>2 · Altérations et rythme</td><td>2.1 Dièse, bémol, bécarre · 2.2 Tons et demi-tons · 2.3 Les mesures simples · 2.4 Point et liaison</td></tr>
+            <tr><td>3 · Intervalles et gammes</td><td>3.1 Les intervalles · 3.2 La gamme majeure · 3.3 Armure et tonalité · 3.4 La gamme mineure</td></tr>
+            <tr><td>4 · Accords et expression</td><td>4.1 Les accords parfaits · 4.2 Les accords I, IV et V · 4.3 Nuances et tempo · 4.4 Les mesures composées</td></tr>
           </tbody>
         </table>
         <p>Suivez l’ordre conseillé ou choisissez librement une leçon : aucune n’est bloquée.</p>

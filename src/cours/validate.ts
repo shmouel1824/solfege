@@ -23,7 +23,10 @@ function checkEcran(e: Ecran, errors: string[]) {
   for (const p of [e.piano, e.defi?.piano]) if (p) { checkNote(p.de, where, errors); checkNote(p.a, where, errors); p.illuminer?.forEach((n) => checkNote(n, where, errors)); }
   e.defi?.attendu.forEach((n) => checkNote(n, where, errors));
   if (e.defi && e.defi.attendu.length === 0) errors.push(`${where} : défi sans réponse attendue.`);
-  e.ecoute?.notes?.forEach((n) => checkNote(n, where, errors));
+  e.ecoute?.notes?.forEach((n) => n.split('+').forEach((x) => checkNote(x.trim(), where, errors)));
+  e.ecoute?.durees?.forEach((d) => { try { parseDuree(d); } catch { errors.push(`${where} : durée invalide (${d}).`); } });
+  if (e.ecoute?.durees && e.ecoute.durees.length !== (e.ecoute.notes ?? []).length) errors.push(`${where} : autant de durées que de notes.`);
+  if (e.ecoute?.velocites?.some((v) => v < 0 || v > 1)) errors.push(`${where} : force hors de 0 à 1.`);
   e.ecoute?.rythme?.forEach((d) => { try { parseDuree(d); } catch { errors.push(`${where} : durée invalide (${d}).`); } });
   e.portee?.notes.forEach((n) => {
     checkNote(n.note, where, errors);

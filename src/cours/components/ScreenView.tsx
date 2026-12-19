@@ -48,11 +48,18 @@ export function ScreenView({ ecran, onReady }: { ecran: Ecran; onReady: (ready: 
   const sounding = useMemo(() => {
     const ns = ecran.portee?.notes ?? [];
     const tied = new Set((ecran.portee?.liaisons ?? []).filter(([a, b]) => ns[a]?.note === ns[b]?.note).map(([, b]) => b));
-    return (ecran.portee?.notes ?? []).map((_, i) => i).filter((i) => !tied.has(i));
+    return (ecran.portee?.notes ?? []).map((_, i) => i).filter((i) => !tied.has(i) && !ns[i].ensemble);
   }, [ecran]);
   const litIndex = step === null ? null : sounding[step] ?? null;
+  // une note jouée « ensemble » s'allume avec celle qu'elle accompagne
+  const allumee = (i: number) => {
+    if (litIndex === null) return false;
+    let j = i;
+    while (j > 0 && ecran.portee?.notes[j].ensemble) j--;
+    return j === litIndex;
+  };
   const staffNotes = staff?.notes
-    .map((n, i) => (i < shown ? (litIndex === i ? { ...n, highlight: true } : n) : { ...n, state: 'hidden' as const }));
+    .map((n, i) => (i < shown ? (allumee(i) ? { ...n, highlight: true } : n) : { ...n, state: 'hidden' as const }));
 
   const demo = ecran.piano;
   const demoMarks = useMemo(() => new Map<number, KeyMark>((demo?.illuminer ?? []).map((n) => [midiOf(n), 'hint'])), [demo]);
@@ -70,7 +77,7 @@ export function ScreenView({ ecran, onReady }: { ecran: Ecran; onReady: (ready: 
       {ecran.texte && <p className="screen-text"><RichText text={ecran.texte} /></p>}
       {staff && staffNotes && (
         <div className="screen-staff card">
-          <Staff layout={ecran.portee!.layout} notes={staffNotes} width={STAFF_W} chiffrage={ecran.portee!.chiffrage} barlines={staff.barlines} ties={staff.ties} />
+          <Staff layout={ecran.portee!.layout} notes={staffNotes} width={STAFF_W} chiffrage={ecran.portee!.chiffrage} armure={ecran.portee!.armure} barlines={staff.barlines} ties={staff.ties} />
         </div>
       )}
       {ecran.ecoute && <EcouteButton spec={ecran.ecoute} onStep={setStep} />}
