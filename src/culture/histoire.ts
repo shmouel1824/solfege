@@ -31,7 +31,7 @@ export const HISTOIRE: CarteHistoire[] = [
       { titre: 'Seikilos — la plus ancienne chanson complète connue (Iᵉʳ s.)', recherche: 'Seikilos epitaph song' },
       { titre: 'Le son du shofar', recherche: 'shofar tekiah' },
     ],
-    compositeurs: [],
+    compositeurs: ['josquin', 'rameau'],
     quiz: [
       { question: 'En quoi étaient faites les plus anciennes flûtes connues ?', choix: ['En bambou', 'En os d’oiseau et en ivoire', 'En bronze'], bonne: 1, explication: 'Retrouvées dans des grottes du Jura souabe, en Allemagne.' },
       { question: 'Quel rapport de longueurs de corde donne l’octave ?', choix: ['1/2', '2/3', '3/4'], bonne: 0, explication: 'Une corde deux fois plus courte sonne une octave plus haut.' },
@@ -125,7 +125,7 @@ export const HISTOIRE: CarteHistoire[] = [
       { titre: 'Haydn — Symphonie « La Surprise », 2ᵉ mouvement', recherche: 'Haydn Surprise Symphony 2nd movement' },
       { titre: 'Mozart — Sonate en do K. 545', recherche: 'Mozart Sonata K 545' },
     ],
-    compositeurs: ['mozart', 'beethoven'],
+    compositeurs: ['mozart', 'beethoven', 'haydn'],
     quiz: [
       { question: 'Que signifie le nom « pianoforte » ?', choix: ['Doux-fort', 'Petit-grand', 'Lent-rapide'], bonne: 0, explication: 'Il joue doux ou fort selon la force du toucher.' },
       { question: 'Qui est surnommé le « père de la symphonie » ?', choix: ['Mozart', 'Haydn', 'Bach'], bonne: 1, explication: 'Haydn en a écrit plus de cent.' },
@@ -149,7 +149,7 @@ export const HISTOIRE: CarteHistoire[] = [
       { titre: 'Grieg — Peer Gynt, « Au matin »', recherche: 'Grieg Morning Mood' },
       { titre: 'Smetana — La Moldau', recherche: 'Smetana Moldau' },
     ],
-    compositeurs: ['schubert', 'mendelssohn', 'clara-schumann', 'chopin', 'liszt', 'verdi', 'tchaikovski', 'dvorak'],
+    compositeurs: ['schubert', 'mendelssohn', 'clara-schumann', 'chopin', 'liszt', 'verdi', 'tchaikovski', 'dvorak', 'rachmaninov', 'brahms'],
     quiz: [
       { question: 'Qu’est-ce qu’une « école nationale » au XIXᵉ siècle ?', choix: ['Un conservatoire d’État', 'Des compositeurs qui puisent dans la musique populaire de leur pays', 'Une école militaire'], bonne: 1, explication: 'Russie, Bohême, Norvège, Espagne…' },
       { question: 'Quel violoniste romantique était adulé comme une star ?', choix: ['Paganini', 'Vivaldi', 'Corelli'], bonne: 0, explication: 'Niccolò Paganini, virtuose légendaire.' },
@@ -197,7 +197,7 @@ export const HISTOIRE: CarteHistoire[] = [
       { titre: 'Miles Davis — So What (Kind of Blue)', recherche: 'Miles Davis So What' },
       { titre: 'Charlie Parker — Ko-Ko', recherche: 'Charlie Parker Ko-Ko 1945' },
     ],
-    compositeurs: ['gershwin', 'ellington', 'armstrong', 'nina-simone'],
+    compositeurs: ['gershwin', 'ellington', 'armstrong', 'nina-simone', 'scott-joplin', 'miles-davis'],
     quiz: [
       { question: 'Dans quelle ville le jazz est-il né, principalement ?', choix: ['Chicago', 'La Nouvelle-Orléans', 'New York'], bonne: 1, explication: 'Il s’est ensuite répandu vers Chicago et New York.' },
       { question: 'Qu’est-ce qu’une « blue note » ?', choix: ['Une note légèrement baissée qui donne la couleur du blues', 'Une note jouée à la trompette', 'Une fausse note'], bonne: 0, explication: 'Souvent la tierce, la quinte ou la septième.' },
@@ -220,7 +220,7 @@ export const HISTOIRE: CarteHistoire[] = [
       { titre: 'Au clair de la lune, 1860 (phonautographe)', recherche: 'Scott de Martinville Au clair de la lune 1860' },
       { titre: 'Charles Trenet — La Mer', recherche: 'Charles Trenet La Mer' },
     ],
-    compositeurs: ['piaf', 'brel', 'oum-kalthoum', 'naomi-shemer'],
+    compositeurs: ['piaf', 'brel', 'oum-kalthoum', 'naomi-shemer', 'brassens'],
     morceaux: [{ id: 'au-clair-de-la-lune', note: 'Au clair de la lune — la chanson du plus ancien enregistrement connu' }],
     quiz: [
       { question: 'Quelle chanson est le plus ancien enregistrement de voix humaine connu ?', choix: ['La Marseillaise', 'Au clair de la lune', 'Frère Jacques'], bonne: 1, explication: 'Enregistrée en 1860 par Scott de Martinville, relue en 2008.' },
@@ -268,7 +268,7 @@ export const HISTOIRE: CarteHistoire[] = [
       { titre: 'John Williams — Les Dents de la mer', recherche: 'John Williams Jaws theme' },
       { titre: 'Nino Rota — Le Parrain', recherche: 'Nino Rota Godfather theme' },
     ],
-    compositeurs: ['morricone'],
+    compositeurs: ['morricone', 'john-williams'],
     quiz: [
       { question: 'Comment les films muets étaient-ils accompagnés ?', choix: ['Par un musicien ou un orchestre en direct dans la salle', 'Par un disque', 'Ils restaient silencieux'], bonne: 0, explication: 'Souvent un pianiste qui improvisait.' },
       { question: 'Qu’est-ce qu’un leitmotiv ?', choix: ['Un thème associé à un personnage ou une idée', 'Un instrument électronique', 'Le générique de fin'], bonne: 0, explication: 'Un procédé hérité de l’opéra de Wagner.' },

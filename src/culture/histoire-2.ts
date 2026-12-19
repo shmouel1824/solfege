@@ -73,7 +73,7 @@ export const HISTOIRE_2: CarteHistoire[] = [
       { titre: 'Mozart — La Flûte enchantée, air de la Reine de la nuit', recherche: 'Queen of the Night aria Mozart' },
       { titre: 'Verdi — Nabucco, « Va, pensiero »', recherche: 'Verdi Nabucco Va pensiero' },
     ],
-    compositeurs: ['monteverdi', 'haendel', 'mozart', 'verdi'],
+    compositeurs: ['monteverdi', 'haendel', 'mozart', 'verdi', 'puccini'],
     quiz: [
       { question: 'Quel opéra est considéré comme le premier chef-d’œuvre du genre ?', choix: ['La Flûte enchantée', 'L’Orfeo de Monteverdi', 'Carmen'], bonne: 1, explication: 'Créé à Mantoue en 1607.' },
       { question: 'Dans quelle ville ouvre le premier théâtre d’opéra public, en 1637 ?', choix: ['Venise', 'Paris', 'Vienne'], bonne: 0, explication: 'Le Teatro San Cassiano : il suffisait d’acheter un billet.' },
@@ -123,7 +123,7 @@ export const HISTOIRE_2: CarteHistoire[] = [
       { titre: 'Grieg — Dans l’antre du roi de la montagne', recherche: 'Grieg In the Hall of the Mountain King' },
       { titre: 'Sibelius — Finlandia', recherche: 'Sibelius Finlandia' },
     ],
-    compositeurs: ['chopin', 'liszt', 'tchaikovski', 'dvorak'],
+    compositeurs: ['chopin', 'liszt', 'tchaikovski', 'dvorak', 'grieg', 'bartok'],
     quiz: [
       { question: 'Combien de compositeurs forment le « Groupe » russe célèbre ?', choix: ['Trois', 'Cinq', 'Six'], bonne: 1, explication: 'Balakirev, Borodine, Cui, Moussorgski et Rimski-Korsakov.' },
       { question: 'Quelle œuvre de Sibelius est devenue un symbole de la Finlande ?', choix: ['Finlandia', 'Peer Gynt', 'Ma Patrie'], bonne: 0, explication: 'Écrite en 1899, quand la Finlande était sous domination russe.' },

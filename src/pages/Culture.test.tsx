@@ -20,9 +20,9 @@ it('accueil : le compositeur du jour, la frise et la liste filtrable', () => {
   const jour = compositeurDuJour(COMPOSITEURS);
   expect(screen.getByRole('region', { name: /compositeur du jour/i })).toHaveTextContent(jour.nom);
   expect(screen.getByRole('link', { name: /aux origines/i })).toBeInTheDocument();
-  expect(document.querySelectorAll('.compositeur-carte').length).toBe(30);
+  expect(document.querySelectorAll('.compositeur-carte').length).toBe(44);
   fireEvent.click(screen.getByRole('button', { name: 'Jazz & blues' }));
-  expect(document.querySelectorAll('.compositeur-carte').length).toBe(4);
+  expect(document.querySelectorAll('.compositeur-carte').length).toBe(6);
 });
 
 it('fiche : sections, statut des anecdotes, lien vers la réserve, quiz, lu', () => {

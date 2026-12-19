@@ -103,7 +103,11 @@ export const COMPOSITEURS_1: Compositeur[] = [
       { titre: 'Suite pour violoncelle n° 1 — Prélude', recherche: 'Bach Cello Suite 1 Prelude' },
       { titre: 'Concerto brandebourgeois n° 3', recherche: 'Bach Brandenburg Concerto 3' },
     ],
-    morceaux: [{ id: 'menuet-en-sol', note: 'Le Menuet en sol (de Petzold, longtemps attribué à Bach)' }],
+    morceaux: [
+      { id: 'menuet-en-sol', note: 'Le Menuet en sol (de Petzold, longtemps attribué à Bach)' },
+      { id: 'menuet-en-sol-mineur', note: 'Le Menuet en sol mineur, son compagnon (lui aussi de Petzold)' },
+      { id: 'prelude-en-do-bach', note: 'Le Prélude en do du Clavier bien tempéré' },
+    ],
     quiz: [
       { question: 'Pourquoi Bach fit-il environ 400 km à pied en 1705 ?', choix: ['Pour fuir la guerre', 'Pour écouter l’organiste Buxtehude à Lübeck', 'Pour rencontrer Haendel'], bonne: 1, explication: 'Il voulait entendre Buxtehude ; il resta près de quatre mois au lieu de quatre semaines.' },
       { question: 'Qui a vraiment écrit le célèbre « Menuet en sol » ?', choix: ['Jean-Sébastien Bach', 'Anna Magdalena Bach', 'Christian Petzold'], bonne: 2, explication: 'Il figure dans le Petit livre d’Anna Magdalena, mais il est de Christian Petzold.' },
@@ -157,7 +161,10 @@ export const COMPOSITEURS_1: Compositeur[] = [
       { titre: 'La Flûte enchantée — air de la Reine de la nuit', recherche: 'Mozart Reine de la nuit air' },
       { titre: 'Sonate pour piano n° 16 en do (K. 545)', recherche: 'Mozart Sonata K 545' },
     ],
-    morceaux: [{ id: 'ah-vous-dirai-je-maman', note: 'Ah ! vous dirai-je, maman — Mozart en a écrit 12 variations (K. 265)' }],
+    morceaux: [
+      { id: 'ah-vous-dirai-je-maman', note: 'Ah ! vous dirai-je, maman — Mozart en a écrit 12 variations (K. 265)' },
+      { id: 'sonate-facile-mozart', note: 'Le début de la Sonate « facile » K. 545' },
+    ],
     quiz: [
       { question: 'Quelle œuvre Mozart a-t-il écrite de mémoire à 14 ans après l’avoir entendue ?', choix: ['Le Messie de Haendel', 'Le Miserere d’Allegri', 'Les Quatre Saisons'], bonne: 1, explication: 'Le Miserere d’Allegri, entendu à la chapelle Sixtine en 1770.' },
       { question: 'Salieri a-t-il empoisonné Mozart ?', choix: ['Oui, il l’a avoué', 'Non, c’est une légende sans preuve', 'On ne sait pas qui est Salieri'], bonne: 1, explication: 'La rumeur a été rendue célèbre par Pouchkine puis par le film Amadeus.' },
@@ -287,6 +294,7 @@ export const COMPOSITEURS_1: Compositeur[] = [
       { titre: 'Polonaise « Héroïque » op. 53', recherche: 'Chopin Polonaise op 53' },
       { titre: 'Prélude op. 28 n° 4', recherche: 'Chopin Prelude op 28 no 4' },
     ],
+    morceaux: [{ id: 'prelude-7-chopin', note: 'Le Prélude en la majeur, op. 28 n° 7, en entier' }],
     quiz: [
       { question: 'Où repose le cœur de Chopin ?', choix: ['À Paris, au Père-Lachaise', 'À Varsovie, dans l’église Sainte-Croix', 'À Majorque'], bonne: 1, explication: 'Sa sœur l’a rapporté en Pologne selon son souhait.' },
       { question: 'Pour quel instrument Chopin a-t-il écrit presque toute son œuvre ?', choix: ['Le violon', 'Le piano', 'L’orgue'], bonne: 1, explication: 'Toutes ses œuvres, ou presque, font une place au piano.' },
