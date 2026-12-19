@@ -19,6 +19,10 @@
   --ok: #2b8a5c;
   --err: #c23a4b;
   --hint: #c98f1c;
+  /* Couleurs des notes sur la portée et le piano (modifiables dans Réglages) */
+  --note-active: #d62828;
+  --note-ok: #2b8a5c;
+  --note-err: #e8820c;
   --key-white: #fdfbfe;
   --key-black: #1e1622;
   --key-border: #cbbfd0;
@@ -35,7 +39,7 @@
     --bg: #151018; --surface: #201926; --surface-2: #2c2333; --border: #382d40; --text: #f3ecf6; --muted: #ab9fb3;
     --bg-deco: radial-gradient(1200px 500px at 85% -120px, rgba(201, 143, 208, .10), transparent 70%), radial-gradient(900px 400px at -10% 0, rgba(232, 190, 90, .05), transparent 70%);
     --accent: #d39bd8; --accent-2: #e8bfeb; --accent-grad: linear-gradient(135deg, #c584cb 0%, #9a5aa1 100%); --accent-soft: #3b2843; --on-accent: #1d1222; --hero-grad: linear-gradient(135deg, #5e2c64 0%, #34183b 100%); --on-hero: #f6eef8;
-    --gold: #e2b955; --gold-soft: #3a2f18; --ok: #57c28c; --err: #f07783; --hint: #ecbd55;
+    --gold: #e2b955; --gold-soft: #3a2f18; --ok: #57c28c; --err: #f07783; --hint: #ecbd55; --note-active: #ff5c5c; --note-ok: #57c28c; --note-err: #ffad42;
     --key-white: #ece5ef; --key-black: #0d0a10; --key-border: #5a4e61; --staff-ink: #ece3ef;
     --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.4); --shadow-strong: 0 -6px 26px rgba(0,0,0,.45);
     color-scheme: dark;
@@ -45,7 +49,7 @@
   --bg: #151018; --surface: #201926; --surface-2: #2c2333; --border: #382d40; --text: #f3ecf6; --muted: #ab9fb3;
   --bg-deco: radial-gradient(1200px 500px at 85% -120px, rgba(201, 143, 208, .10), transparent 70%), radial-gradient(900px 400px at -10% 0, rgba(232, 190, 90, .05), transparent 70%);
   --accent: #d39bd8; --accent-2: #e8bfeb; --accent-grad: linear-gradient(135deg, #c584cb 0%, #9a5aa1 100%); --accent-soft: #3b2843; --on-accent: #1d1222; --hero-grad: linear-gradient(135deg, #5e2c64 0%, #34183b 100%); --on-hero: #f6eef8;
-  --gold: #e2b955; --gold-soft: #3a2f18; --ok: #57c28c; --err: #f07783; --hint: #ecbd55;
+  --gold: #e2b955; --gold-soft: #3a2f18; --ok: #57c28c; --err: #f07783; --hint: #ecbd55; --note-active: #ff5c5c; --note-ok: #57c28c; --note-err: #ffad42;
   --key-white: #ece5ef; --key-black: #0d0a10; --key-border: #5a4e61; --staff-ink: #ece3ef;
   --shadow: 0 1px 2px rgba(0,0,0,.35), 0 10px 28px rgba(0,0,0,.4); --shadow-strong: 0 -6px 26px rgba(0,0,0,.45);
   color-scheme: dark;

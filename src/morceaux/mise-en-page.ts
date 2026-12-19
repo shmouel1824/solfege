@@ -54,6 +54,14 @@ export interface Options {
   /** Extrait : seulement les N premières notes de la main droite (et la main gauche jusque-là). */
   maxNotes?: number;
   parLigne?: number;
+  /** Largeur d'une ligne (unités de la portée) ; plus étroite, la partition s'affiche plus grande. */
+  largeur?: number;
+}
+
+/** Mesures par ligne et largeur de ligne pour une taille de partition donnée (1 = normale). */
+export function tailleLignes(m: Morceau, zoom: number): { parLigne: number; largeur: number } {
+  if (!zoom || zoom === 1) return { parLigne: mesuresParLigne(m), largeur: LARGEUR_LIGNE };
+  return { parLigne: Math.max(1, Math.round(mesuresParLigne(m) / zoom)), largeur: Math.round(LARGEUR_LIGNE / zoom) };
 }
 
 export function miseEnPage(m: Morceau, version: Version, opts: Options = {}): Partition {
@@ -90,7 +98,7 @@ export function miseEnPage(m: Morceau, version: Version, opts: Options = {}): Pa
       debuts.push(d);
       poids.push(Math.max(3, d.length) + 1);
     }
-    const unite = (LARGEUR_LIGNE - gauche - 6) / poids.reduce((a, b) => a + b, 0);
+    const unite = ((opts.largeur ?? LARGEUR_LIGNE) - gauche - 6) / poids.reduce((a, b) => a + b, 0);
     const barlines: number[] = [];
     let x0 = gauche;
     for (let k = 0; k < fin - debut; k++) {

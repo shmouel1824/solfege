@@ -25,6 +25,7 @@ import { QueJouer } from './pages/QueJouer';
 import { Culture, CultureCompositeur, CultureHistoire } from './pages/Culture';
 import { ChantierAccueil, ChantierNiveau, ChantiersListe } from './pages/Chantiers';
 import { Glossaire, GlossaireTerme } from './pages/Glossaire';
+import { Reglages } from './pages/Reglages';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="/aide" element={<AideIndex />} />
           <Route path="/aide/:section" element={<AidePage />} />
           <Route path="/a-propos" element={<About />} />
+          <Route path="/reglages" element={<Reglages theme={theme} onThemeChange={setTheme} />} />
         </Routes>
         </ErrorBoundary>
       </Layout>

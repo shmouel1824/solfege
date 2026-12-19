@@ -283,3 +283,24 @@ it('mélodie à la main gauche : la partition s’ouvre sur les deux portées', 
   at('/morceaux/gai-laboureur');
   expect(screen.getByRole('radio', { name: /sol \+ fa/i })).toBeChecked();
 });
+
+describe('réglages d’apparence', () => {
+  it('nom des notes : une étiquette par note (ou par accord) quand l’option est cochée', () => {
+    const { container, unmount } = at('/morceaux/au-clair-de-la-lune');
+    expect(container.querySelectorAll('.note-nom')).toHaveLength(0);
+    unmount();
+    localStorage.setItem('solfege.apparence', JSON.stringify({ noms: true }));
+    const r = at('/morceaux/au-clair-de-la-lune');
+    const noms = [...r.container.querySelectorAll('.note-nom')].map((t) => t.textContent);
+    expect(noms.slice(0, 5)).toEqual(['Do', 'Do', 'Do', 'Ré', 'Mi']);
+  });
+  it('taille de la partition : plus grande, elle prend plus de lignes', () => {
+    const lignes = () => document.querySelectorAll('.partition-ligne').length;
+    const { unmount } = at('/morceaux/au-clair-de-la-lune');
+    const normales = lignes();
+    unmount();
+    localStorage.setItem('solfege.apparence', JSON.stringify({ zoom: 1.6 }));
+    at('/morceaux/au-clair-de-la-lune');
+    expect(lignes()).toBeGreaterThan(normales);
+  });
+});

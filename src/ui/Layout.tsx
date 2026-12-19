@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react';
 import { NavLink, Link } from 'react-router-dom';
+import { appliquerApparence, lireApparence } from '../storage/apparence';
 
 type Theme = 'clair' | 'sombre' | 'auto';
 
@@ -21,6 +22,7 @@ const LABEL: Record<Theme, string> = { auto: 'Thème : auto', clair: 'Thème : c
 
 export function Layout({ children, theme, onThemeChange, warning }: LayoutProps) {
   useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => { appliquerApparence(lireApparence()); }, []);
   return (
     <>
       <header className="app-header">
@@ -37,6 +39,7 @@ export function Layout({ children, theme, onThemeChange, warning }: LayoutProps)
           <NavLink to="/stats">Statistiques</NavLink>
           <NavLink to="/aide">Mode d’emploi</NavLink>
           <NavLink to="/a-propos">À propos</NavLink>
+          <NavLink to="/reglages" aria-label="Réglages">⚙ Réglages</NavLink>
         </nav>
         <button className="theme-toggle" onClick={() => onThemeChange(NEXT[theme])}>{LABEL[theme]}</button>
       </header>

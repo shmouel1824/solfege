@@ -72,3 +72,14 @@ describe('adapter le morceau', () => {
     expect(miseEnPage(morceauParId('frere-jacques')!, 'sol', { maxNotes: 500 }).moments).toHaveLength(tout.moments.length);
   });
 });
+
+it('taille de la partition : plus grande, moins de mesures par ligne et des lignes plus étroites', async () => {
+  const { tailleLignes, LARGEUR_LIGNE: L } = await import('./mise-en-page');
+  const { morceauParId } = await import('./reserve');
+  const m = morceauParId('au-clair-de-la-lune')!;
+  expect(tailleLignes(m, 1)).toEqual({ parLigne: 4, largeur: L });
+  expect(tailleLignes(m, 1.6)).toEqual({ parLigne: 3, largeur: Math.round(L / 1.6) });
+  expect(tailleLignes(m, 0.8)).toEqual({ parLigne: 5, largeur: Math.round(L / 0.8) });
+  const p = miseEnPage(m, 'sol', tailleLignes(m, 1.6));
+  for (const l of p.lignes) for (const n of l.notes) expect(n.x).toBeLessThan(Math.round(L / 1.6));
+});

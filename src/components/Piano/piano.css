@@ -9,12 +9,12 @@
 .key--black:hover { fill: color-mix(in srgb, var(--key-black) 80%, var(--accent)); }
 .key--pressed { fill: color-mix(in srgb, var(--key-white) 70%, var(--accent)) !important; }
 .key--black.key--pressed { fill: color-mix(in srgb, var(--key-black) 55%, var(--accent)) !important; }
-.key--ok { fill: var(--ok) !important; }
-.key--err { fill: var(--err) !important; }
-.key--hint { fill: var(--hint) !important; }
+.key--ok { fill: var(--note-ok) !important; }
+.key--err { fill: var(--note-err) !important; }
+.key--hint { fill: var(--note-active) !important; }
 .key-label { font-size: 13px; fill: var(--muted); font-family: var(--font); font-weight: 600; }
 .key-label--c { font-size: 11px; opacity: .7; }
-.key--ok ~ .key-label, .key--err ~ .key-label { fill: #fff; }
+.key--ok ~ .key-label, .key--err ~ .key-label, .key--hint ~ .key-label { fill: #fff; }
 .key--white.heat--1 { fill: color-mix(in srgb, var(--key-white) 80%, var(--err)); }
 .key--black.heat--1 { fill: color-mix(in srgb, var(--key-black) 80%, var(--err)); }
 .key--white.heat--2 { fill: color-mix(in srgb, var(--key-white) 62%, var(--err)); }

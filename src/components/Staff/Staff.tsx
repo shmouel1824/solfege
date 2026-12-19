@@ -13,6 +13,8 @@ export interface StaffNote {
   duree?: Duree;
   /** Texte affiché sous la portée. */
   label?: string;
+  /** Nom de la note, écrit sous la portée de la note (option « nom des notes » des Réglages). */
+  nom?: string;
   /** Mise en avant (couleur d'accent) sans être la cible. */
   highlight?: boolean;
   /** Grand système : force la portée (sinon : clé de sol à partir de Do3). */
@@ -152,12 +154,20 @@ export function Staff({ layout, notes, width, extent, chiffrage, barlines, ties,
         const x2 = nb.x + HEAD_W / 2 - 2;
         return <path key={`tie-${a}-${b}`} className="tie" d={`M ${x1} ${y} Q ${(x1 + x2) / 2} ${y + 12} ${x2} ${y}`} />;
       })}
+      {[...new Set(notes.filter((n) => n.state === 'target').map((n) => n.x))].map((x) => (
+        <rect key={`bande-${x}`} className="bande-active" x={x - 8} y={Math.max(2, staves[0].top - 3 * SPACE_PX)} width={HEAD_W + 16}
+          height={Math.min(height - 2, staves[staves.length - 1].top + STAFF_H + 3 * SPACE_PX) - Math.max(2, staves[0].top - 3 * SPACE_PX)} rx={8} />
+      ))}
       {notes.filter((n) => n.state !== 'hidden').map((n) => {
         const clef = noteClef(n, layout);
         const top = topOf(clef);
         const cls = `note note--${n.state}${n.highlight ? ' note--highlight' : ''}`;
-        const label = n.label && (
-          <text className="note-label" x={HEAD_W / 2} y={staves[staves.length - 1].top + STAFF_H + 9 * STEP_PX} textAnchor="middle">{n.label}</text>
+        const yNom = n.nom ? Math.max(top + STAFF_H + 5 * STEP_PX, stepToY(staffStep(n.pitch, clef), top) + 5 * STEP_PX) : 0;
+        const label = (n.label || n.nom) && (
+          <>
+            {n.label && <text className="note-label" x={HEAD_W / 2} y={staves[staves.length - 1].top + STAFF_H + 9 * STEP_PX} textAnchor="middle">{n.label}</text>}
+            {n.nom && <text className="note-nom" x={HEAD_W / 2} y={yNom} textAnchor="middle">{n.nom}</text>}
+          </>
         );
         if (n.duree?.silence) {
           const ry = stepToY(REST_STEP[n.duree.figure], top);

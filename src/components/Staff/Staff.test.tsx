@@ -32,3 +32,15 @@ it('dessine l’armure : Fa♯ puis Do♯ (le Fa♯ en haut, sur la 5e ligne) ; 
   expect(render(<Staff layout="sol" width={600} notes={[]} armure={-2} />).container.querySelectorAll('text.armure')).toHaveLength(2);
   expect(render(<Staff layout="grand" width={600} notes={[]} armure={1} />).container.querySelectorAll('text.armure')).toHaveLength(2);
 });
+
+it('note active : une bande verticale derrière elle (une seule par accord) ; nom des notes sous la portée', () => {
+  const { container } = render(<Staff layout="sol" width={600} notes={[
+    { id: 'a', pitch: { letter: 0, alter: 0, octave: 3 }, x: 100, state: 'ok', nom: 'Do' },
+    { id: 'b', pitch: { letter: 2, alter: 0, octave: 3 }, x: 200, state: 'target', nom: 'Mi' },
+    { id: 'c', pitch: { letter: 4, alter: 0, octave: 3 }, x: 200, state: 'target' },
+  ]} />);
+  const bandes = container.querySelectorAll('rect.bande-active');
+  expect(bandes).toHaveLength(1);
+  expect(Number(bandes[0].getAttribute('x'))).toBeLessThan(200);
+  expect([...container.querySelectorAll('.note-nom')].map((t) => t.textContent)).toEqual(['Do', 'Mi']);
+});

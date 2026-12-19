@@ -5,7 +5,8 @@ import { Piano, type KeyMark } from '../components/Piano/Piano';
 import { loadPiano, playNote, releaseNote, unlockAudio } from '../audio/piano';
 import { useNoteInput } from '../input/useNoteInput';
 import { morceauParId } from '../morceaux/reserve';
-import { miseEnPage, LARGEUR_LIGNE } from '../morceaux/mise-en-page';
+import { miseEnPage, tailleLignes } from '../morceaux/mise-en-page';
+import { ecouterApparence, lireApparence } from '../storage/apparence';
 import { creerJeu, jeuReducer, momentDe, resultat, type Jeu, type Mains, type ModeJeu, type Resultat } from '../morceaux/jeu';
 import { cleResultat, enregistrerResultat } from '../morceaux/progression';
 import { debutsDesLignes, positionAuTemps, tempsALaPosition } from '../morceaux/defilement';
@@ -15,7 +16,7 @@ import { lierVideo, persoParId, retirer } from '../morceaux/maReserve';
 import { LIBELLES, REGLES_FACILE, REGLES_TRES_FACILE, simplifier, type Regles } from '../morceaux/simplifier';
 import { loadSettings } from '../storage/settingsStore';
 import { useNavigate } from 'react-router-dom';
-import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName } from '../theory/pitch';
+import { MIDI_MAX, MIDI_MIN, midiToPitch, pitchName, pitchToMidi } from '../theory/pitch';
 import { NIVEAUX_MORCEAUX } from './Morceaux';
 import '../morceaux/morceaux.css';
 import { Conseils } from '../ui/Astuces';
@@ -166,10 +167,31 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
   jeuRef.current = jeu;
 
   const mains: Mains = version === 'sol' ? 'deux' : reglages.mains;
+  const [apparence, setApparence] = useState(lireApparence);
+  useEffect(() => ecouterApparence(() => setApparence(lireApparence())), []);
+  const taille = tailleLignes(m, apparence.zoom);
   const partition = useMemo(
-    () => miseEnPage(m, version, { octave: reglages.octave, maxNotes: reglages.extrait || undefined }),
-    [m, version, reglages.octave, reglages.extrait],
+    () => miseEnPage(m, version, { octave: reglages.octave, maxNotes: reglages.extrait || undefined, ...taille }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [m, version, reglages.octave, reglages.extrait, taille.parLigne, taille.largeur],
   );
+  // Nom des notes (option des Réglages) : une note par accord, la plus aiguë en clé de sol, la plus grave en clé de fa.
+  const nommees = useMemo(() => {
+    const ids = new Set<string>();
+    if (!apparence.noms) return ids;
+    for (const l of partition.lignes) {
+      const groupes = new Map<string, StaffNote>();
+      for (const n of l.notes) {
+        if (n.duree?.silence) continue;
+        const k = `${n.x}-${n.clef ?? 'sol'}`;
+        const g = groupes.get(k);
+        const haut = (n.clef ?? 'sol') !== 'fa';
+        if (!g || (haut ? pitchToMidi(n.pitch) > pitchToMidi(g.pitch) : pitchToMidi(n.pitch) < pitchToMidi(g.pitch))) groupes.set(k, n);
+      }
+      for (const n of groupes.values()) ids.add(n.id);
+    }
+    return ids;
+  }, [partition, apparence.noms]);
   const msParNoire = 60000 / (m.tempo * tempoPct / 100);
 
   const toutArreter = useCallback(() => {
@@ -404,7 +426,8 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
     ? `https://www.youtube.com/watch?v=${m.youtube.id}`
     : `https://www.youtube.com/results?search_query=${encodeURIComponent(recherche)}`;
 
-  const etatNote = (n: StaffNote): StaffNote => {
+  const etatNote = (n0: StaffNote): StaffNote => {
+    const n = nommees.has(n0.id) ? { ...n0, nom: pitchName(n0.pitch, { octave: false }) } : n0;
     if (actives.has(n.id)) return { ...n, state: 'target' };
     const affiche = jeu ?? bilan?.jeu;
     if (affiche) {
@@ -566,7 +589,7 @@ export function MorceauVue({ m: original, actions, retour = true, entete = true,
             <span className="numero-mesure">{l.premiereMesure}</span>
             <Staff
               layout={l.layout}
-              width={LARGEUR_LIGNE}
+              width={taille.largeur}
               notes={l.notes.map(etatNote)}
               barlines={l.barlines}
               ties={l.ties}

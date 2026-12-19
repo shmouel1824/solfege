@@ -8,14 +8,20 @@
 .staff .staff-line, .staff .ledger-line { stroke: var(--staff-ink); stroke-width: 1.2; }
 .staff .staff-brace { stroke: var(--staff-ink); stroke-width: 3; }
 .staff .note .smufl { transition: fill .15s ease; }
-.staff .note--target .smufl { fill: var(--accent); }
-.staff .note--ok .smufl { fill: var(--ok); }
-.staff .note--err .smufl { fill: var(--err); }
-.staff .note--target .ledger-line { stroke: var(--accent); }
+.staff .note--target .smufl { fill: var(--note-active); }
+.staff .note--ok .smufl { fill: var(--note-ok); }
+.staff .note--err .smufl { fill: var(--note-err); }
+.staff .note--target .ledger-line { stroke: var(--note-active); }
 .staff .stem { stroke: var(--staff-ink); stroke-width: 1.3; }
 .staff .barline { stroke: var(--staff-ink); stroke-width: 1.4; }
 .staff .tie { fill: none; stroke: var(--staff-ink); stroke-width: 1.6; }
 .staff .note-label { font-family: var(--font); font-size: 13px; font-weight: 600; fill: var(--muted); }
 .staff .note--highlight .smufl, .staff .note--highlight .note-label { fill: var(--accent); }
 .staff .note--highlight .stem, .staff .note--highlight .ledger-line { stroke: var(--accent); }
-.staff .note--target .stem { stroke: var(--accent); }
+.staff .note--target .stem { stroke: var(--note-active); }
+/* Bande verticale derrière la note active (désactivable dans Réglages) */
+.staff .bande-active { fill: var(--note-active); opacity: .16; }
+:root[data-bande="non"] .staff .bande-active { display: none; }
+/* Nom des notes sous la portée (option des Réglages) */
+.staff .note-nom { font-family: var(--font); font-size: 12px; font-weight: 600; fill: var(--muted); }
+.staff .note--target .note-nom { fill: var(--note-active); }

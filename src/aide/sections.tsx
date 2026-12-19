@@ -43,6 +43,7 @@ export const SECTIONS: AideSection[] = [
           <li><strong>Statistiques</strong> : vos records, vos séances, la carte des notes ratées et la sauvegarde. Voir <Link to="/aide/statistiques">Statistiques et sauvegarde</Link>.</li>
           <li><strong>Mode d’emploi</strong> : ce guide.</li>
           <li><strong>À propos</strong> : la notation, les claviers acceptés et les crédits.</li>
+          <li><strong>⚙ Réglages</strong> : la couleur de la note active (rouge par défaut) et sa bande verticale, les couleurs des notes justes et fausses, la taille de la partition des morceaux, le nom des notes sous la portée et le thème clair ou sombre.</li>
         </ul>
         <h2>Démarrer en trois minutes</h2>
         <ol>
