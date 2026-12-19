@@ -19,7 +19,10 @@ beforeEach(() => { localStorage.clear(); vi.clearAllMocks(); });
 
 it('liste : chaque morceau de la réserve, avec son lien', () => {
   at('/morceaux');
-  for (const m of RESERVE) expect(screen.getByRole('link', { name: new RegExp(m.titre.replace(/[()]/g, '.')) })).toHaveAttribute('href', `/morceaux/${m.id}`);
+  for (const m of RESERVE) {
+    const liens = screen.getAllByRole('link', { name: new RegExp(m.titre.replace(/[()]/g, '.')) });
+    expect(liens.map((a) => a.getAttribute('href'))).toContain(`/morceaux/${m.id}`);
+  }
 });
 
 it('version : clé de sol par défaut, « sol + fa » ajoute la main gauche et est retenue', () => {
@@ -172,10 +175,10 @@ describe('liste : filtres', () => {
     fireEvent.change(screen.getByLabelText('Note la plus aiguë'), { target: { value: '69' } });
     expect(screen.queryByRole('link', { name: /au clair de la lune/i })).toBeNull(); // descend à Sol2
     expect(screen.getByRole('link', { name: /ah ! vous dirai-je/i })).toBeInTheDocument(); // Do3–La3
-    expect(screen.queryByRole('link', { name: /menuet en sol/i })).toBeNull();
+    expect(screen.queryByRole('link', { name: /menuet en sol(?! mineur)/i })).toBeNull();
     expect(JSON.parse(localStorage.getItem('solfege.morceaux.filtre')!)).toEqual({ de: 60, a: 69 });
     fireEvent.click(screen.getByRole('button', { name: /effacer les filtres/i }));
-    expect(screen.getByRole('link', { name: /menuet en sol/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /menuet en sol(?! mineur)/i })).toBeInTheDocument();
   });
   it('longueur maximale', () => {
     at('/morceaux');

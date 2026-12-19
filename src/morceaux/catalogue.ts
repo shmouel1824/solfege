@@ -56,15 +56,15 @@ export const CATALOGUE: EntreeCatalogue[] = [
   L({ id: 'satie-gymnopedie', titre: 'Gymnopédie n° 1', compositeur: 'Erik Satie', genre: 'classique', niveau: 3, etendue: 2, mains: 'deux', reserve: 'gymnopedie-1', recherche: 'Satie Gymnopedie No 1' }),
 
   // --- Enfantin et traditionnel (libres) ---
-  L({ id: 'j-ai-du-bon-tabac', titre: 'J’ai du bon tabac', compositeur: 'Traditionnel', genre: 'enfantin', niveau: 1, etendue: 0.75, mains: 'une', recherche: 'J ai du bon tabac' }),
+  L({ id: 'j-ai-du-bon-tabac', titre: 'J’ai du bon tabac', compositeur: 'Traditionnel', genre: 'enfantin', niveau: 1, etendue: 0.75, mains: 'une', reserve: 'j-ai-du-bon-tabac', recherche: 'J ai du bon tabac' }),
   L({ id: 'il-etait-une-bergere', titre: 'Il était une bergère', compositeur: 'Traditionnel', genre: 'enfantin', niveau: 1, etendue: 0.75, mains: 'une', recherche: 'Il etait une bergere' }),
-  L({ id: 'sur-le-pont-d-avignon', titre: 'Sur le pont d’Avignon', compositeur: 'Traditionnel', genre: 'enfantin', niveau: 2, etendue: 0.75, mains: 'une', recherche: 'Sur le pont d Avignon' }),
+  L({ id: 'sur-le-pont-d-avignon', titre: 'Sur le pont d’Avignon', compositeur: 'Traditionnel', genre: 'enfantin', niveau: 1, etendue: 0.75, mains: 'une', reserve: 'sur-le-pont-d-avignon', recherche: 'Sur le pont d Avignon' }),
   L({ id: 'alouette', titre: 'Alouette', compositeur: 'Traditionnel', genre: 'enfantin', niveau: 2, etendue: 0.75, mains: 'une', recherche: 'Alouette' }),
   L({ id: 'a-la-claire-fontaine', titre: 'À la claire fontaine', compositeur: 'Traditionnel', genre: 'traditionnel', niveau: 2, etendue: 1, mains: 'une', recherche: 'A la claire fontaine' }),
   L({ id: 'douce-nuit', titre: 'Douce nuit', compositeur: 'Franz Gruber', genre: 'traditionnel', niveau: 2, etendue: 1, mains: 'une', recherche: 'Gruber Silent Night Stille Nacht' }),
   L({ id: 'amazing-grace', titre: 'Amazing Grace', compositeur: 'Traditionnel', genre: 'traditionnel', niveau: 2, etendue: 1, mains: 'une', recherche: 'Amazing Grace' }),
   L({ id: 'scarborough-fair', titre: 'Scarborough Fair', compositeur: 'Traditionnel anglais', genre: 'traditionnel', niveau: 2, etendue: 1, mains: 'une', recherche: 'Scarborough Fair' }),
-  L({ id: 'greensleeves', titre: 'Greensleeves', compositeur: 'Traditionnel anglais', genre: 'traditionnel', niveau: 3, etendue: 1.25, mains: 'une', recherche: 'Greensleeves' }),
+  L({ id: 'greensleeves', titre: 'Greensleeves', compositeur: 'Traditionnel anglais', genre: 'traditionnel', niveau: 3, etendue: 1.25, mains: 'une', reserve: 'greensleeves', recherche: 'Greensleeves' }),
   L({ id: 'plaisir-d-amour', titre: 'Plaisir d’amour', compositeur: 'Jean-Paul-Égide Martini', genre: 'traditionnel', niveau: 3, etendue: 1.25, mains: 'deux', recherche: 'Martini Plaisir d amour' }),
 
   // --- Chants israéliens libres ---
@@ -73,13 +73,13 @@ export const CATALOGUE: EntreeCatalogue[] = [
   L({ id: 'hava-nagila', titre: 'Hava Nagila', compositeur: 'Traditionnel (Abraham Zvi Idelsohn)', genre: 'israelien', niveau: 3, etendue: 1, mains: 'deux', recherche: 'Hava Nagila' }),
 
   // --- Classique facile à moyen ---
-  L({ id: 'schumann-melodie', titre: 'Mélodie (Album pour la jeunesse, n° 1)', compositeur: 'Robert Schumann', genre: 'classique', niveau: 2, etendue: 1, mains: 'deux', recherche: 'Schumann Album for the Young Melody Op 68 No 1' }),
-  L({ id: 'brahms-berceuse', titre: 'Berceuse', compositeur: 'Johannes Brahms', genre: 'classique', niveau: 2, etendue: 1, mains: 'une', recherche: 'Brahms Lullaby Wiegenlied' }),
+  L({ id: 'schumann-melodie', titre: 'Mélodie (Album pour la jeunesse, n° 1)', compositeur: 'Robert Schumann', genre: 'classique', niveau: 4, etendue: 1, mains: 'deux', reserve: 'melodie-schumann', recherche: 'Schumann Album for the Young Melody Op 68 No 1' }),
+  L({ id: 'brahms-berceuse', titre: 'Berceuse', compositeur: 'Johannes Brahms', genre: 'classique', niveau: 2, etendue: 1, mains: 'une', reserve: 'berceuse-brahms', recherche: 'Brahms Lullaby Wiegenlied' }),
   L({ id: 'dvorak-largo', titre: 'Symphonie du Nouveau Monde (thème du Largo)', compositeur: 'Antonín Dvořák', genre: 'classique', niveau: 2, etendue: 1, mains: 'une', recherche: 'Dvorak New World Symphony Largo' }),
-  L({ id: 'petzold-menuet-sol-mineur', titre: 'Menuet en sol mineur', compositeur: 'Petzold (attr. Bach)', genre: 'classique', niveau: 3, etendue: 1.25, mains: 'deux', recherche: 'Bach Minuet in G minor BWV Anh 115' }),
+  L({ id: 'petzold-menuet-sol-mineur', titre: 'Menuet en sol mineur', compositeur: 'Petzold (attr. Bach)', genre: 'classique', niveau: 3, etendue: 1.25, mains: 'deux', reserve: 'menuet-en-sol-mineur', recherche: 'Bach Minuet in G minor BWV Anh 115' }),
   L({ id: 'bach-musette', titre: 'Musette en ré', compositeur: 'Bach (attr.)', genre: 'classique', niveau: 3, etendue: 1.5, mains: 'deux', recherche: 'Bach Musette in D BWV Anh 126' }),
   L({ id: 'beethoven-sonatine-sol', titre: 'Sonatine en sol', compositeur: 'Beethoven (attr.)', genre: 'classique', niveau: 3, etendue: 1.5, mains: 'deux', recherche: 'Beethoven Sonatina in G Anh 5' }),
-  L({ id: 'burgmuller-candeur', titre: 'La candeur (op. 100 n° 1)', compositeur: 'Friedrich Burgmüller', genre: 'classique', niveau: 3, etendue: 1.25, mains: 'deux', recherche: 'Burgmuller Candeur Op 100' }),
+  L({ id: 'burgmuller-candeur', titre: 'La candeur (op. 100 n° 1)', compositeur: 'Friedrich Burgmüller', genre: 'classique', niveau: 3, etendue: 1.25, mains: 'deux', reserve: 'la-candeur', recherche: 'Burgmuller Candeur Op 100' }),
   L({ id: 'tchaikovski-chanson-ancienne', titre: 'Chanson ancienne française', compositeur: 'Piotr Ilitch Tchaïkovski', genre: 'classique', niveau: 3, etendue: 1.25, mains: 'deux', recherche: 'Tchaikovsky Old French Song Op 39' }),
   L({ id: 'haendel-sarabande', titre: 'Sarabande en ré mineur', compositeur: 'Georg Friedrich Haendel', genre: 'classique', niveau: 3, etendue: 1.5, mains: 'deux', recherche: 'Handel Sarabande HWV 437' }),
   L({ id: 'pachelbel-canon', titre: 'Canon (thème)', compositeur: 'Johann Pachelbel', genre: 'classique', niveau: 3, etendue: 1.5, mains: 'deux', recherche: 'Pachelbel Canon in D' }),
@@ -88,7 +88,9 @@ export const CATALOGUE: EntreeCatalogue[] = [
   L({ id: 'offenbach-cancan', titre: 'Galop infernal (« French cancan »)', compositeur: 'Jacques Offenbach', genre: 'classique', niveau: 3, etendue: 1.5, mains: 'deux', recherche: 'Offenbach Can Can Galop Infernal' }),
   L({ id: 'bizet-habanera', titre: 'Habanera (Carmen)', compositeur: 'Georges Bizet', genre: 'classique', niveau: 3, etendue: 1.25, mains: 'deux', recherche: 'Bizet Habanera Carmen' }),
   L({ id: 'vivaldi-printemps', titre: 'Le Printemps (thème)', compositeur: 'Antonio Vivaldi', genre: 'classique', niveau: 3, etendue: 1.25, mains: 'deux', recherche: 'Vivaldi Spring Four Seasons' }),
-  L({ id: 'mozart-sonate-facile', titre: 'Sonate facile K. 545 (1er mouvement)', compositeur: 'Wolfgang Amadeus Mozart', genre: 'classique', niveau: 4, etendue: 2, mains: 'deux', recherche: 'Mozart Sonata K 545' }),
+  L({ id: 'mozart-sonate-facile', titre: 'Sonate facile K. 545 (1er mouvement)', compositeur: 'Wolfgang Amadeus Mozart', genre: 'classique', niveau: 4, etendue: 2, mains: 'deux', reserve: 'sonate-facile-mozart', recherche: 'Mozart Sonata K 545' }),
+  L({ id: 'chopin-prelude-7', titre: 'Prélude op. 28 n° 7', compositeur: 'Frédéric Chopin', genre: 'classique', niveau: 5, etendue: 1.5, mains: 'deux', reserve: 'prelude-7-chopin', recherche: 'Chopin Prelude Op 28 No 7' }),
+  L({ id: 'sakura', titre: 'Sakura (Cerisiers en fleurs)', compositeur: 'Traditionnel japonais', genre: 'traditionnel', niveau: 2, etendue: 1, mains: 'une', reserve: 'sakura', recherche: 'Sakura Sakura' }),
   L({ id: 'chopin-prelude-4', titre: 'Prélude op. 28 n° 4', compositeur: 'Frédéric Chopin', genre: 'classique', niveau: 4, etendue: 1.5, mains: 'deux', recherche: 'Chopin Prelude Op 28 No 4' }),
   L({ id: 'beethoven-clair-de-lune', titre: 'Sonate « Clair de lune » (1er mouvement)', compositeur: 'Beethoven', genre: 'classique', niveau: 4, etendue: 2, mains: 'deux', recherche: 'Beethoven Moonlight Sonata 1st movement' }),
   L({ id: 'mozart-marche-turque', titre: 'Marche turque', compositeur: 'Wolfgang Amadeus Mozart', genre: 'classique', niveau: 5, etendue: 2.5, mains: 'deux', recherche: 'Mozart Rondo alla Turca' }),

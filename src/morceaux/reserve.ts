@@ -50,6 +50,54 @@ export const RESERVE: Morceau[] = [
     rechercheYoutube: 'Ah vous dirai-je maman piano',
   },
   {
+    id: 'sur-le-pont-d-avignon',
+    titre: 'Sur le pont d’Avignon',
+    compositeur: 'Traditionnel',
+    epoque: 'XVe siècle (air populaire)',
+    niveau: 1,
+    chiffrage: '4/4',
+    tempo: 100,
+    presentation: 'La ronde la plus célèbre de France : des notes répétées, une petite montée, et l’on revient danser en rond. Idéal pour placer les cinq doigts de la main droite.',
+    source: 'Ch.-M. Widor, Vieilles chansons pour les petits enfants, Plon, 1883 (Projet Gutenberg n° 42711, fichier MIDI de l’édition) — mélodie du refrain vérifiée note à note.',
+    adaptation: 'Refrain seul ; transposé de sol majeur en do majeur et écrit en valeurs doublées (4/4 au lieu de 2/4), pour ne lire que des noires et des blanches.',
+    mainDroite:
+      'Do3:n Do3 Do3:b | Ré3:n Ré3 Ré3:b | Mi3:n Fa3 Sol3 Do3 | Si2:n Do3 Ré3 Sol2 | '
+      + 'Do3:n Do3 Do3:b | Ré3:n Ré3 Ré3:b | Mi3:n Fa3 Sol3 Do3 | Ré3:n Si2 Do3:b',
+    mainGauche:
+      'Do2:r | Sol1:r | Do2:b Mi2 | Sol1:b Si1 | '
+      + 'Do2:r | Sol1:r | Do2:b Mi2 | Sol1:b Do2',
+    accompagnement: 'Accompagnement simplifié (Claude) : une ou deux basses par mesure, d’après les harmonies de Widor.',
+    rechercheYoutube: 'Sur le pont d’Avignon piano',
+  },
+  {
+    id: 'j-ai-du-bon-tabac',
+    titre: 'J’ai du bon tabac',
+    compositeur: 'Traditionnel',
+    epoque: 'XVIIIe siècle',
+    niveau: 1,
+    chiffrage: '4/4',
+    tempo: 104,
+    presentation: 'Une chanson espiègle en trois parties : le thème, un passage qui monte plus haut, puis le thème revient. On y joue des notes conjointes, presque toutes voisines.',
+    source: 'Ch.-M. Widor, Vieilles chansons pour les petits enfants, Plon, 1883 (Projet Gutenberg n° 42711, fichier MIDI de l’édition) — mélodie vérifiée note à note.',
+    adaptation: 'Transposé de sol majeur en do majeur et écrit en valeurs doublées (4/4 au lieu de 2/4), pour ne lire que des noires, des blanches et des rondes.',
+    mainDroite:
+      'Do3:n Ré3 Mi3 Do3 | Ré3:b Ré3:n Mi3 | Fa3:b Fa3 | Mi3:b Mi3 | '
+      + 'Do3:n Ré3 Mi3 Do3 | Ré3:b Ré3:n Mi3 | Fa3:b Sol3 | Do3:r | '
+      + 'Sol3:b Sol3:n Fa3 | Mi3:b Ré3:n Mi3 | Fa3:b Sol3 | Ré3:b Sol2 | '
+      + 'Sol3:b Sol3:n Fa3 | Mi3:b Ré3:n Mi3 | Fa3:b Sol3 | Ré3:b Sol2 | '
+      + 'Do3:n Ré3 Mi3 Do3 | Ré3:b Ré3:n Mi3 | Fa3:b Fa3 | Mi3:b Mi3 | '
+      + 'Do3:n Ré3 Mi3 Do3 | Ré3:b Ré3:n Mi3 | Fa3:b Sol3 | Do3:r',
+    mainGauche:
+      'Do2:b Mi2 | Si1:b Fa2 | Sol1:b Si1 | Do2:b Mi2 | '
+      + 'La1:b Do2 | Fa1:b Do2 | Sol1:b Si1 | Do2:r | '
+      + 'Mi2:b Sol2 | Do2:b Sol2 | Ré2:b Sol2 | Si1:b Sol2 | '
+      + 'Mi2:b Sol2 | Do2:b Sol2 | Si1:b Sol2 | Sol1:b Sol2 | '
+      + 'Do2:b Mi2 | Si1:b Fa2 | Sol1:b Si1 | Do2:b Mi2 | '
+      + 'La1:b Do2 | Fa1:b Do2 | Sol1:b Si1 | Do2:r',
+    accompagnement: 'Accompagnement simplifié (Claude) : deux basses par mesure, d’après les harmonies de Widor.',
+    rechercheYoutube: 'J’ai du bon tabac piano',
+  },
+  {
     id: 'frere-jacques',
     titre: 'Frère Jacques',
     compositeur: 'Traditionnel',
@@ -135,6 +183,57 @@ export const RESERVE: Morceau[] = [
       + 'Sol2:n Si1 | Do2:n Mi2 | Ré2:n Ré2 | Sol1:n Sol2',
     accompagnement: 'Accompagnement simplifié (Claude) : les notes de basse de Schumann, en noires ; les triolets qui remplissent l’harmonie sont omis.',
     rechercheYoutube: 'Schumann Von fremden Ländern und Menschen Kinderszenen',
+  },
+  {
+    id: 'berceuse-brahms',
+    titre: 'Berceuse (Wiegenlied)',
+    compositeur: 'Johannes Brahms',
+    epoque: '1868 — Lieder op. 49 n° 4',
+    niveau: 2,
+    chiffrage: '3/4',
+    tempo: 72,
+    levee: 1,
+    presentation: 'La berceuse la plus douce du répertoire : une mélodie qui se balance à trois temps, avec ses notes pointées et un grand saut d’octave au milieu. À jouer très lié, sans se presser.',
+    source: 'Mutopia Project (n° 481), domaine public — mélodie vérifiée note à note, transposée en do comme dans la source.',
+    adaptation: 'Mélodie seule (sans les paroles) ; la petite broderie de l’avant-dernière mesure est écrite en doubles croches.',
+    mainDroite:
+      'Mi3:c Mi3:c | Sol3:n. Mi3:c Mi3:n | Sol3:b Mi3:c Sol3:c | Do4:n Si3:n. La3:c | '
+      + 'La3:n Sol3:n Ré3:c Mi3:c | Fa3:n Ré3:n Ré3:c Mi3:c | Fa3:n -:n Ré3:c Fa3:c | Si3:c La3:c Sol3:n Si3:n | '
+      + 'Do4:n -:n Do3:c Do3:c | Do4:b La3:c Fa3:c | Sol3:b Mi3:c Do3:c | Fa3:n Sol3:n La3:n | '
+      + 'Mi3:c Sol3:n. Do3:c Do3:c | Do4:b La3:c Fa3:c | Sol3:b Mi3:c Do3:c | Fa3:c Sol3:dc Fa3:dc Mi3:n Ré3:n | '
+      + 'Do3:b -:n',
+    mainGauche:
+      '-:n | Do2:n Mi2:b | Do2:n Mi2:b | Do2:n Mi2:b | '
+      + 'Ré2:n Sol1:b | Ré2:n Sol1:b | Ré2:n Sol1:b | Sol1:b. | '
+      + 'Do2:b Si♭1:n | Fa1:b. | Do2:b. | Ré2:n Sol1:b | '
+      + 'Do2:b Si♭1:n | Fa1:b. | Do2:b. | Ré2:n Mi2:n Sol1:n | '
+      + 'Do2:b -:n',
+    accompagnement: 'Accompagnement simplifié (Claude) : la basse des accords indiqués dans la source.',
+    rechercheYoutube: 'Brahms Lullaby Wiegenlied piano',
+  },
+  {
+    id: 'sakura',
+    titre: 'Sakura (Cerisiers en fleurs)',
+    compositeur: 'Traditionnel japonais',
+    epoque: 'époque d’Edo',
+    niveau: 2,
+    chiffrage: '4/4',
+    tempo: 66,
+    presentation: 'Le chant des cerisiers en fleurs, emblème du printemps au Japon. Sa gamme à cinq notes (la, si, do, mi, fa) lui donne une couleur mystérieuse, très différente de nos gammes majeures.',
+    source: 'Deux transcriptions publiques au format ABC (folktunefinder.com, n° 97554 et 152703), concordantes note à note ; structure en 14 mesures confirmée par l’article Wikipédia « Sakura Sakura ».',
+    adaptation: 'Rythme de la seconde transcription (notes tenues plutôt que suivies de silences).',
+    mainDroite:
+      'La3:n La3 Si3:b | La3:n La3 Si3:b | La3:n Si3 Do4 Si3 | La3:n Si3:c La3:c Fa3:b | '
+      + 'Mi3:n Do3 Mi3 Fa3 | Mi3:n Mi3:c Do3:c Si2:b | La3:n Si3 Do4 Si3 | La3:n Si3:c La3:c Fa3:b | '
+      + 'Mi3:n Do3 Mi3 Fa3 | Mi3:n Mi3:c Do3:c Si2:b | La3:n La3 Si3:b | La3:n La3 Si3:b | '
+      + 'Mi3:n Fa3 Si3:c La3:c Fa3:n | Mi3:b -:b',
+    mainGauche:
+      'La1+Mi2:r | La1+Mi2:r | La1+Mi2:r | La1+Mi2:r | '
+      + 'Mi1+Si1:r | Mi1+Si1:r | La1+Mi2:r | La1+Mi2:r | '
+      + 'Mi1+Si1:r | Mi1+Si1:r | La1+Mi2:r | La1+Mi2:r | '
+      + 'La1+Mi2:r | Mi1+Si1:b -:b',
+    accompagnement: 'Accompagnement simplifié (Claude) : des quintes tenues, comme la résonance d’un koto.',
+    rechercheYoutube: 'Sakura Sakura piano',
   },
   {
     id: 'menuet-en-sol',
@@ -316,6 +415,85 @@ export const RESERVE: Morceau[] = [
     rechercheYoutube: 'Satie Gymnopédie No. 1 piano',
   },
   {
+    id: 'greensleeves',
+    titre: 'Greensleeves',
+    compositeur: 'Traditionnel anglais',
+    epoque: 'XVIe siècle',
+    niveau: 3,
+    chiffrage: '6/8',
+    tempo: 84,
+    levee: 0.5,
+    presentation: 'La plus belle des mélodies anglaises de la Renaissance, en mi mineur : une mesure à 6/8 qui se balance, des rythmes pointés et une sensible (ré♯) qui ramène toujours vers mi.',
+    source: 'Mutopia Project (n° 1247), harmonisation à quatre voix du domaine public — mélodie (soprano) et basse vérifiées note à note.',
+    adaptation: 'Mélodie et basse seules : les deux voix intérieures de l’harmonisation sont omises.',
+    mainDroite:
+      'Mi3:c | Sol3:n La3:c Si3:c. Do4:dc Si3:c | La3:n Fa♯3:c Ré3:c. Mi3:dc Fa♯3:c | Sol3:n Mi3:c Mi3:c. Ré♯3:dc Mi3:c | '
+      + 'Fa♯3:n. Si2:n Mi3:c | Sol3:n La3:c Si3:c. Do4:dc Si3:c | La3:n Fa♯3:c Ré3:c. Mi3:dc Fa♯3:c | Sol3:c. Fa♯3:dc Mi3:c Ré♯3:c. Do♯3:dc Ré♯3:c | '
+      + 'Mi3:n. Mi3:n -:c | Ré4:n. Ré4:c. Do♯4:dc Si3:c | La3:n Fa♯3:c Ré3:c. Mi3:dc Fa♯3:c | Sol3:n Mi3:c Mi3:c. Ré♯3:dc Mi3:c | '
+      + 'Fa♯3:n Ré♯3:c Si2:n -:c | Ré4:n. Ré4:c. Do4:dc Si3:c | La3:n Fa♯3:c Ré3:c. Mi3:dc Fa♯3:c | Sol3:c. Fa♯3:dc Mi3:c Ré♯3:c. Do♯3:dc Ré♯3:c | '
+      + 'Mi3:n. Mi3:n -:c',
+    mainGauche:
+      'Mi2:c | Mi2:n Fa♯2:c Sol2:n Sol2:c | Ré2:n Ré2:c Ré2:n Ré♯2:c | Mi2:n Mi2:c Do2:n Do2:c | '
+      + 'Si1:n. Si1:n Mi2:c | Mi2:n Fa♯2:c Sol2:n Sol2:c | Ré2:c Ré2:c Ré2:c Ré2:n Fa♯2:c | Mi2:n La1:c Si1:n Si1:c | '
+      + 'Mi2:n. Mi2:n -:c | Si2:n. Sol2:n Sol2:c | Ré2:n Ré2:c Ré2:n Ré♯2:c | Mi2:n Mi2:c Do2:n Do2:c | '
+      + 'Si1:n Si1:c Si1:n -:c | Si2:n. Sol2:n Sol2:c | Ré2:c Ré2:c Ré2:c Ré2:n Ré♯2:c | Mi2:n La1:c Si1:n Si1:c | '
+      + 'Mi2:n. Mi2:n -:c',
+    accompagnement: 'Main gauche : la basse de l’harmonisation publiée par Mutopia.',
+    rechercheYoutube: 'Greensleeves piano',
+  },
+  {
+    id: 'menuet-en-sol-mineur',
+    titre: 'Menuet en sol mineur',
+    compositeur: 'Christian Petzold (attribué autrefois à Bach)',
+    epoque: 'vers 1725 — Petit livre d’Anna Magdalena Bach, BWV Anh. 115',
+    niveau: 3,
+    chiffrage: '3/4',
+    tempo: 100,
+    presentation: 'Le frère du célèbre Menuet en sol, mais en mineur : plus sombre et plus chantant. Deux voix qui se répondent, et une seconde partie qui monte plus haut avant de revenir à sol.',
+    source: 'Mutopia Project (n° 76), d’après l’édition de la Bach-Gesellschaft (domaine public) — les deux mains vérifiées mesure par mesure.',
+    adaptation: 'Les deux parties sont jouées une fois (sans les reprises) ; les ornements (trilles, mordants) ne sont pas notés.',
+    mainDroite:
+      'Si♭4:n La4:n Sol4:n | La4:n Ré4:n Ré4:n | Sol4:n Sol3:c La3:c Si♭3:c Do4:c | Ré4:b. | '
+      + 'Mi♭4:n Fa4:c Mi♭4:c Ré4:c Do4:c | Ré4:n Mi♭4:c Ré4:c Do4:c Si♭3:c | Do4:n Ré4:c Do4:c Si♭3:c Do4:c | La3:b. | '
+      + 'Si♭4:n La4:n Sol4:n | La4:n Ré4:n Ré4:n | Sol4:n Sol3:c La3:c Si♭3:c Do4:c | Ré4:b. | '
+      + 'Fa4:n Sol4:c Fa4:c Mi♭4:c Ré4:c | Mi♭4:n Fa4:c Mi♭4:c Ré4:c Do4:c | Ré4:n Sol4:n Do4:n | Ré3+Fa3+Si♭3:b. | '
+      + 'Ré4:n Si♭3:c Do4:c Ré4:c Mi4:c | Fa4:n Sol4:n La4:n | Si♭4:n Sol4:c La4:c Si♭4:c Sol4:c | La4:n Sol4:c La4:c Fa4:n | '
+      + 'Fa3:c Sol3:c La3:c Si♭3:c Do4:c Ré4:c | Mi♭4:n Ré4:n Do4:n | Fa4:n Si♭3:n La3:n | Si♭3:b. | '
+      + 'Sol3:n Ré4:c Do4:c Ré4:n | Sol3:n Mi♭4:c Ré4:c Mi♭4:n | Sol3:c Ré4:c Fa♯3:c Do4:c Sol3:c Si♭3:c | La3:b -:n | '
+      + 'Ré3:c Mi3:c Fa♯3:c Sol3:c La3:c Si♭3:c | Do4:n Si♭3:n La3:n | Si♭3:c Do4:dc Ré4:dc Sol3:n Fa♯3:n | Si♭2+Ré3+Sol3:b.',
+    mainGauche:
+      'Sol2:b. | Fa2:b. | Mi♭2:b. | Ré2:n Ré3:c Do3:c Si♭2:c La2:c | '
+      + 'Sol2+Si♭2:b La2:n | Si♭2:b Sol2:n | La2:n Fa♯2:n Sol2:n | Ré2:n Ré3:c Do3:c Si♭2:c La2:c | '
+      + 'Sol2:b. | Fa2:b. | Mi♭2:b. | Ré2:n Ré3:c Do3:c Si2:c La2:c | '
+      + 'Si2+Ré3:b Sol2:n | Do3:n La2:n Fa2:n | Si♭2:n Mi♭2:n Fa2+La2:n | Si♭2:n Si♭1:b | '
+      + 'Si♭2:b. | La2:n Sol2:n Fa2:n | Sol2:n Mi2:n Do2:n | Fa2:b -:n | '
+      + 'La2:n Sol2:n Fa2:n | Sol2:n Fa2:n Mi♭2:n | Ré2:n Mi♭2:n Fa2:n | Si♭1:n Ré3:n Do3:n | '
+      + 'Si2+Ré3:b. | Do3:b. | Si♭2:n La2:n Sol2:n | Ré3:n La2:c Sol2:c Fa♯2:c Mi2:c | '
+      + 'Ré2:b -:n | Mi♭2:n Ré2:n Do2:n | Si♭1:n Do2:n Ré2:n | Sol2:n Sol1:b',
+    accompagnement: 'Main gauche de l’original.',
+    rechercheYoutube: 'Minuet in G minor BWV Anh 115 piano',
+  },
+  {
+    id: 'la-candeur',
+    titre: 'La Candeur',
+    compositeur: 'Friedrich Burgmüller',
+    epoque: '1851 — 25 Études faciles et progressives, op. 100 n° 1',
+    niveau: 3,
+    chiffrage: '4/4',
+    tempo: 100,
+    presentation: 'La toute première des 25 études de Burgmüller : un ruisseau de croches à la main droite, sur des accords tenus à la main gauche. Tout l’art est de jouer égal et lié.',
+    source: 'Mutopia Project (n° 202), d’après la Collection Litolff (domaine public) — les deux mains vérifiées mesure par mesure.',
+    adaptation: 'La première partie (8 mesures), sans la reprise.',
+    mainDroite:
+      'Sol4:c Mi4:c Ré4:c Do4:c Sol4:c Mi4:c Ré4:c Do4:c | Do5:c La4:c Sol4:c Fa4:c Do5:c La4:c Sol4:c Fa4:c | Sol4:c Mi4:c Ré4:c Do4:c Si3:c Do4:c Mi4:c Fa4:c | Sol4:c Mi4:c Ré4:c Do4:c Si3:c Do4:c Ré4:c Mi4:c | '
+      + 'Sol4:c Fa4:c Mi4:c Ré4:c Sol4:c Fa4:c Mi4:c Ré4:c | Fa4:c Mi4:c Ré4:c Do4:c Fa4:c Mi4:c Ré4:c Do4:c | Si3:c La3:c Do4:c Si3:c Ré4:c Do4:c Si3:c La3:c | Sol3:c Si3:c Do4:c Ré4:c Sol3:n -:n',
+    mainGauche:
+      'Do2+Mi2+Sol2:r | Do2+Fa2+La2:r | Do2+Mi2+Sol2:r | Do2+Mi2+Sol2:r | '
+      + 'Si1+Fa2+Sol2:r | Do2+Mi2+Sol2:r | Ré2+Fa♯2+Do3:r | Sol2+Si2:b. -:n',
+    accompagnement: 'Main gauche de Burgmüller.',
+    rechercheYoutube: 'Burgmuller La Candeur op 100 no 1 piano',
+  },
+  {
     id: 'lettre-a-elise',
     titre: 'Lettre à Élise (thème)',
     compositeur: 'Ludwig van Beethoven',
@@ -387,6 +565,83 @@ export const RESERVE: Morceau[] = [
       + 'La2+Do3+Mi3:n La2+Do3+Mi3 | Sol2+Do3+Mi3:n Sol2+Do3+Mi3 | Sol2+Si2+Fa3:n Sol2+Si2+Fa3 | Sol2+Si2+Fa3:n Sol2+Si2+Fa3 | Do3+Mi3:c -:c -:n',
     accompagnement: 'Main gauche de Burgmüller.',
     rechercheYoutube: 'Burgmuller Arabesque op 100 no 2 piano',
+  },
+  {
+    id: 'sonate-facile-mozart',
+    titre: 'Sonate « facile » (début)',
+    compositeur: 'Wolfgang Amadeus Mozart',
+    epoque: '1788 — Sonate en do majeur K. 545, 1er mouvement',
+    niveau: 4,
+    chiffrage: '4/4',
+    tempo: 112,
+    presentation: 'Le début de la sonate que Mozart disait écrite « pour les débutants » : un thème chantant sur une basse d’Alberti, puis des gammes en doubles croches qui descendent comme une cascade.',
+    source: 'Mutopia Project (n° 998), d’après une édition ancienne du domaine public (IMSLP) — les deux mains vérifiées mesure par mesure.',
+    adaptation: 'Les 12 premières mesures (exposition du premier thème et pont) ; le trille de la mesure 4 n’est pas noté.',
+    mainDroite:
+      'Do4:b Mi4:n Sol4:n | Si3:n. Do4:dc Ré4:dc Do4:n -:n | La4:b Sol4:n Do5:n | Sol4:n Fa4:c Mi4:dc Fa4:dc Mi4:n -:n | '
+      + 'La3:c Si3:dc Do4:dc Ré4:dc Mi4:dc Fa4:dc Sol4:dc La4:dc Sol4:dc Fa4:dc Mi4:dc Ré4:dc Do4:dc Si3:dc La3:dc | Sol3:c La3:dc Si3:dc Do4:dc Ré4:dc Mi4:dc Fa4:dc Sol4:dc Fa4:dc Mi4:dc Ré4:dc Do4:dc Si3:dc La3:dc Sol3:dc | Fa3:c Sol3:dc La3:dc Si3:dc Do4:dc Ré4:dc Mi4:dc Fa4:dc Mi4:dc Ré4:dc Do4:dc Si3:dc La3:dc Sol3:dc Fa3:dc | Mi3:c Fa3:dc Sol3:dc La3:dc Si3:dc Do4:dc Ré4:dc Mi4:dc Ré4:dc Do4:dc Si3:dc La3:dc Sol3:dc Fa3:dc Mi3:dc | '
+      + 'Ré3:c Mi3:dc Fa3:dc Sol3:dc La3:dc Si3:dc Do♯4:dc Ré4:dc La3:dc Si3:dc Do♯4:dc Ré4:dc Mi4:dc Fa4:dc Sol4:dc | La4:dc Si4:dc Do5:dc Si4:dc La4:dc Sol4:dc Fa4:dc Mi4:dc Fa4:dc Sol4:dc La4:dc Sol4:dc Fa4:dc Mi4:dc Ré4:dc Do4:dc | Si3:c Sol4:c Mi4:c Do4:c Ré4:c Sol4:c Mi4:c Do4:c | Ré4:n Si3+Ré4+Sol4:n Sol3:n -:n',
+    mainGauche:
+      'Do3:c Sol3:c Mi3:c Sol3:c Do3:c Sol3:c Mi3:c Sol3:c | Ré3:c Sol3:c Fa3:c Sol3:c Do3:c Sol3:c Mi3:c Sol3:c | Do3:c La3:c Fa3:c La3:c Do3:c Sol3:c Mi3:c Sol3:c | Si2:c Sol3:c Ré3:c Sol3:c Do3:c Sol3:c Mi3:c Sol3:c | '
+      + 'Fa3:n -:n -:n Fa2+Do3:n | Mi2+Do3:n -:n -:n Mi2+Do3:n | Ré2+Do3:n -:n -:n Ré2+Si2:n | Do2+Do3:n -:n -:n Do2+Mi2:n | '
+      + 'Fa2+La2:r | Fa2:n. Sol2:c La2:n. Fa♯2:c | Sol1:dc Si1:dc Ré2:dc Sol2:dc Sol1:dc Do2:dc Mi2:dc Sol2:dc Sol1:dc Si1:dc Ré2:dc Sol2:dc Sol1:dc Do2:dc Mi2:dc Sol2:dc | Sol1:n Sol2:n Sol1:n -:n',
+    accompagnement: 'Main gauche de Mozart.',
+    rechercheYoutube: 'Mozart Sonata K 545 first movement piano',
+  },
+  {
+    id: 'melodie-schumann',
+    titre: 'Mélodie (pièce complète)',
+    compositeur: 'Robert Schumann',
+    epoque: '1848 — Album pour la jeunesse, op. 68 n° 1',
+    niveau: 4,
+    chiffrage: '4/4',
+    tempo: 80,
+    presentation: 'La pièce qui ouvre l’Album pour la jeunesse, écrit par Schumann pour ses filles : une longue mélodie chantée à la main droite, sur des croches régulières à la main gauche. Une pièce entière, du premier au dernier accord.',
+    source: 'Mutopia Project (n° 647), d’après l’édition Peters (domaine public) — les deux mains vérifiées mesure par mesure.',
+    adaptation: 'Pièce complète ; la reprise des quatre premières mesures est écrite en entier ; aux mesures 12 et 20, la petite voix intérieure de la main droite est omise.',
+    mainDroite:
+      'Mi4:n Ré4:n Do4:n Si3:n | La3:c Do4:c Si3:c Ré4:c Do4:n Sol3:n | Sol4:n Fa4:n Mi4:n Do4:n | Si3:n Fa♯3+La3:n Sol3:n -:n | '
+      + 'Mi4:n Ré4:n Do4:n Si3:n | La3:c Do4:c Si3:c Ré4:c Do4:n Sol3:n | Sol4:n Fa4:n Mi4:n Do4:n | Si3:n Fa♯3+La3:n Sol3:n -:n | '
+      + 'Ré4:n Do4:n Si3:n -:n | Fa4:n Mi4:n Ré4:n -:n | La4:n Sol4:n Fa4:n Mi4:n | Ré4:c Fa4:c Mi4:c Sol4:c Fa4:n. Ré4:c | '
+      + 'Do4+Mi4:n Ré4:n Do4:n Si3:n | La3:c Do4:c Si3:c Ré4:c Do4:n Sol3:n | La4:n Sol4:n Si3+Fa4:n Do4+Mi4:n | Ré4:c Fa4:c Si3:c Ré4:c Do4:n -:n | '
+      + 'Ré4:n Do4:n Si3:n -:n | Fa4:n Mi4:n Ré4:n -:n | La4:n Sol4:n Fa4:n Mi4:n | Ré4:c Fa4:c Mi4:c Sol4:c Fa4:n. Ré4:c | '
+      + 'Do4+Mi4:n Ré4:n Do4:n Si3:n | La3:c Do4:c Si3:c Ré4:c Do4:n Sol3:n | La4:n Sol4:n Si3+Fa4:n Do4+Mi4:n | Ré4:c Fa4:c Si3:c Ré4:c Do4:n -:n',
+    mainGauche:
+      'Do3:c Sol3:c Fa3:c Sol3:c Mi3:c Sol3:c Do3:c Mi3:c | Fa3:c Ré3:c Sol3:c Fa3:c Mi3:c Fa3:c Mi3:c Ré3:c | Mi3:c Sol3:c Ré3:c Sol3:c Do3:c Sol3:c Mi3:c Sol3:c | Ré3:c Sol3:c Do3:c Ré3:c Si2:c Ré3:c Sol2:n | '
+      + 'Do3:c Sol3:c Fa3:c Sol3:c Mi3:c Sol3:c Do3:c Mi3:c | Fa3:c Ré3:c Sol3:c Fa3:c Mi3:c Fa3:c Mi3:c Ré3:c | Mi3:c Sol3:c Ré3:c Sol3:c Do3:c Sol3:c Mi3:c Sol3:c | Ré3:c Sol3:c Do3:c Ré3:c Si2:c Ré3:c Sol2:n | '
+      + 'Fa3:c Sol3:c Mi3:c Sol3:c Ré3:c Sol3:c Fa♯3:c Sol3:c | Ré3:c Sol3:c Do3:c Sol3:c Si2:c Sol3:c Fa♯3:c Sol3:c | Fa3:c Sol3:c Mi3:c Sol3:c Ré3:c Sol3:c Do3:c Sol3:c | Si2:c Sol3:c Do3:c Do♯3:c Ré3:n Sol3:n | '
+      + 'Do3:c Sol3:c Fa3:c Sol3:c Mi3:c Sol3:c Do3:c Mi3:c | Fa3:c Ré3:c Sol3:c Fa3:c Mi3:c Fa3:c Mi3:c Do3:c | Fa3:c Do4:c Mi3:c Do4:c Ré3:c Sol3:c Do3:c Sol3:c | Fa3:c La3:c Sol3:c Fa3:c Mi3:c Sol3:c Do3:c Mi3:c | '
+      + 'Fa3:c Sol3:c Mi3:c Sol3:c Ré3:c Sol3:c Fa♯3:c Sol3:c | Ré3:c Sol3:c Do3:c Sol3:c Si2:c Sol3:c Fa♯3:c Sol3:c | Fa3:c Sol3:c Mi3:c Sol3:c Ré3:c Sol3:c Do3:c Sol3:c | Si2:c Sol3:c Do3:c Do♯3:c Ré3:n Sol3:n | '
+      + 'Do3:c Sol3:c Fa3:c Sol3:c Mi3:c Sol3:c Do3:c Mi3:c | Fa3:c Ré3:c Sol3:c Fa3:c Mi3:c Fa3:c Mi3:c Do3:c | Fa3:c Do4:c Mi3:c Do4:c Ré3:c Sol3:c Do3:c Sol3:c | Fa3:c La3:c Sol3:c Fa3:c Mi3:c Sol3:c Do3:n',
+    accompagnement: 'Main gauche de Schumann.',
+    rechercheYoutube: 'Schumann Melody op 68 no 1 piano',
+  },
+  {
+    id: 'prelude-7-chopin',
+    titre: 'Prélude en la majeur (pièce complète)',
+    compositeur: 'Frédéric Chopin',
+    epoque: '1839 — 24 Préludes, op. 28 n° 7',
+    niveau: 5,
+    chiffrage: '3/4',
+    tempo: 66,
+    levee: 1,
+    presentation: 'Seize mesures, moins d’une minute, et pourtant l’un des morceaux les plus aimés de Chopin : une petite mazurka rêveuse, faite de huit fois le même rythme. Les accords de la main droite doivent chanter par leur note du haut.',
+    source: 'Mutopia Project (n° 470), d’après l’édition Peters (domaine public) — les deux mains vérifiées mesure par mesure.',
+    adaptation: 'Pièce complète ; les voix superposées de la main droite sont réunies en accords ; le grand accord arpégé de la mesure 12 est réduit à ses trois notes du haut.',
+    mainDroite:
+      'Mi3:n | Do♯4:c. Ré4:dc Ré3+Sol♯3+Si3:n Ré3+Sol♯3+Si3:n | Ré3+Sol♯3+Si3:b Ré4+Fa♯4:n | Si♯3+Ré♯4:c. Do♯4+Mi4:dc Do♯4+La4:n Do♯4+La4:n | '
+      + 'Do♯4+La4:b Mi3+Do♯4:n | Do♯3+La♯3:c. Ré3+Si3:dc Fa♯3+Ré4:n Fa♯3+Ré4:n | Fa♯3+Ré4:b Ré3+Sol♯3:n | Ré3+Sol♯3:c. Do♯3+La3:dc Do♯3+Do♯4:n Do♯3+Do♯4:n | '
+      + 'Do♯3+Do♯4:b Mi3:n | Sol♯3+Do♯4:c. Ré4:dc Ré3+Sol♯3+Si3:n Ré3+Sol♯3+Si3:n | Ré3+Sol♯3+Si3:b Ré4+Fa♯4:n | Si♯3+Ré♯4:c. Do♯4+Mi4:dc La4+Do♯5:n La4+Do♯5:n | '
+      + 'Mi4+La♯4+Do♯5:b La♯3+Do♯4:n | La♯3+Do♯4:c. Si3+Ré4:dc Si3+Fa♯4:n La3+Fa♯4:n | Sol♯3+Fa♯4:b Ré3+Sol♯3:n | Ré3+Si3:c. Do♯3+La3:dc La3+Do♯4+La4:n Do♯4+La4:n | '
+      + 'Do♯4+La4:b -:n',
+    mainGauche:
+      '-:n | Mi1:n Mi2+Mi3:n Mi2+Mi3:n | Mi2+Mi3:b -:n | La1:n La2+Mi3:n La2+Mi3:n | '
+      + 'La2+Mi3:b -:n | Mi1:n Mi2+Si2:n Mi2+Si2:n | Mi2+Si2:b -:n | La0:n Mi2+La2+Mi3:n Mi2+La2+Mi3:n | '
+      + 'Mi2+La2+Mi3:b -:n | Mi1:n Mi2+Mi3:n Mi2+Mi3:n | Mi2+Mi3:b -:n | La1:n La2+Mi3+La3:n La2+Mi3+La3:n | '
+      + 'Fa♯2+Do♯3+Mi3+Fa♯3:b -:n | Si0:n Fa♯2+Ré3:n Fa♯2+Si2+Ré3:n | Mi2+Si2+Ré3:b -:n | La0:n Mi2+La2+Mi3:n La2+Mi3:n | '
+      + 'La2+Mi3:b -:n',
+    accompagnement: 'Main gauche de Chopin.',
+    rechercheYoutube: 'Chopin Prelude op 28 no 7 piano',
   },
 ];
 

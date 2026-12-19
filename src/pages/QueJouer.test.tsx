@@ -42,9 +42,9 @@ it('genres : filtre, et réglages retenus', () => {
 });
 
 it('un morceau gardé dans « Ma réserve » sous le même titre devient jouable', () => {
-  garder(genererMelodie(REGLAGES_GENERATEUR, 5), 'J’ai du bon tabac');
+  garder(genererMelodie(REGLAGES_GENERATEUR, 5), 'Il était une bergère');
   localStorage.setItem('solfege.reglages', JSON.stringify({ low: 60, high: 67 }));
   at();
-  const carte = screen.getByRole('heading', { name: /j’ai du bon tabac/i }).closest('article')!;
+  const carte = screen.getByRole('heading', { name: /il était une bergère/i }).closest('article')!;
   expect(within(carte).getByRole('link', { name: /jouer maintenant/i }).getAttribute('href')).toMatch(/^\/morceaux\/perso-/);
 });

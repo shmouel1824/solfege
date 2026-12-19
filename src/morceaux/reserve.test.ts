@@ -130,3 +130,38 @@ describe('nouveaux morceaux : identiques aux sources Mutopia', () => {
     expect(premieresNotes('arabesque-burgmuller', 'mainDroite').slice(0, 29)).toEqual(src.split(' ').map(midiSrc));
   });
 });
+
+describe('morceaux de décembre 2026 : identiques à leurs sources', () => {
+  const egal = (id: string, main: 'mainDroite' | 'mainGauche', src: string, decalage = 0) => {
+    const attendu = src.split(' ').map((n) => midiSrc(n) + decalage);
+    expect(premieresNotes(id, main).slice(0, attendu.length)).toEqual(attendu);
+  };
+  // Widor (1883), fichiers MIDI du Projet Gutenberg n° 42711, en sol majeur : la réserve est transposée en do (−7 demi-tons)
+  it('Sur le pont d’Avignon : refrain de Widor', () =>
+    egal('sur-le-pont-d-avignon', 'mainDroite', 'G4 G4 G4 A4 A4 A4 B4 C5 D5 G4 F#4 G4 A4 D4 G4 G4 G4 A4 A4 A4 B4 C5 D5 G4 A4 F#4 G4', -7));
+  it('J’ai du bon tabac : mélodie de Widor, en entier', () => {
+    const a = 'G4 A4 B4 G4 A4 A4 B4 C5 C5 B4 B4 G4 A4 B4 G4 A4 A4 B4 C5 D5 G4';
+    egal('j-ai-du-bon-tabac', 'mainDroite', `${a} D5 D5 C5 B4 A4 B4 C5 D5 A4 D4 D5 D5 C5 B4 A4 B4 C5 D5 A4 D4 ${a}`, -7);
+    expect(premieresNotes('j-ai-du-bon-tabac', 'mainDroite')).toHaveLength(62);
+  });
+  it('Brahms, Berceuse : mélodie (Mutopia n° 481, en sol ; la réserve suit sa transposition en do)', () =>
+    egal('berceuse-brahms', 'mainDroite', 'B4 B4 D5 B4 B4 D5 B4 D5 G5 F#5 E5 E5 D5 A4 B4 C5 A4 A4 B4 C5 A4 C5 F#5 E5 D5 F#5 G5 G4 G4 G5 E5 C5 D5 B4 G4 C5 D5 E5 B4 D5 G4 G4 G5 E5 C5 D5 B4 G4 C5 D5 C5 B4 A4 G4', -7));
+  it('Sakura : les deux transcriptions ABC', () =>
+    egal('sakura', 'mainDroite', 'A4 A4 B4 A4 A4 B4 A4 B4 C5 B4 A4 B4 A4 F4 E4 C4 E4 F4 E4 E4 C4 B3 A4 B4 C5 B4 A4 B4 A4 F4 E4 C4 E4 F4 E4 E4 C4 B3 A4 A4 B4 A4 A4 B4 E4 F4 B4 A4 F4 E4'));
+  it('Greensleeves : soprano et basse (Mutopia n° 1247)', () => {
+    egal('greensleeves', 'mainDroite', 'E4 G4 A4 B4 C5 B4 A4 F#4 D4 E4 F#4 G4 E4 E4 D#4 E4 F#4 B3 E4 G4 A4 B4 C5 B4 A4 F#4 D4 E4 F#4 G4 F#4 E4');
+    egal('greensleeves', 'mainGauche', 'E3 E3 F#3 G3 G3 D3 D3 D3 D#3 E3 E3 C3 C3 B2 B2');
+  });
+  it('Petzold, Menuet en sol mineur : main droite (Mutopia n° 76)', () =>
+    egal('menuet-en-sol-mineur', 'mainDroite', 'Bb5 A5 G5 A5 D5 D5 G5 G4 A4 Bb4 C5 D5 Eb5 F5 Eb5 D5 C5 D5 Eb5 D5 C5 Bb4 C5 D5 C5 Bb4 C5 A4 Bb5 A5'));
+  it('Burgmüller, La Candeur : main droite (Mutopia n° 202)', () =>
+    egal('la-candeur', 'mainDroite', 'G5 E5 D5 C5 G5 E5 D5 C5 C6 A5 G5 F5 C6 A5 G5 F5'));
+  it('Mozart, K. 545 : main droite, mesures 1-5 (Mutopia n° 998)', () =>
+    egal('sonate-facile-mozart', 'mainDroite', 'C5 E5 G5 B4 C5 D5 C5 A5 G5 C6 G5 F5 E5 F5 E5 A4 B4 C5'));
+  it('Schumann, Mélodie : main droite, et reprise des 4 premières mesures (Mutopia n° 647)', () => {
+    const debut = 'E5 D5 C5 B4 A4 C5 B4 D5 C5 G4 G5 F5 E5 C5 B4 A4 G4';
+    egal('melodie-schumann', 'mainDroite', `${debut} ${debut} D5 C5 B4`);
+  });
+  it('Chopin, Prélude n° 7 : notes du haut (Mutopia n° 470)', () =>
+    egal('prelude-7-chopin', 'mainDroite', 'E4 C#5 D5 B4 B4 B4 F#5 D#5 E5 A5 A5 A5 C#5 A#4 B4 D5 D5 D5 G#4 G#4'));
+});
