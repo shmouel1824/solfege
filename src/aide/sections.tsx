@@ -611,7 +611,7 @@ export const SECTIONS: AideSection[] = [
     id: 'glossaire',
     icone: '📖',
     titre: 'Le glossaire',
-    resume: 'Plus de 350 termes de musique, la recherche, les filtres, le mot du jour, les exemples à écouter et les cartes de révision.',
+    resume: 'Près de 400 termes de musique, la recherche, les filtres, le mot du jour, les exemples à écouter et les cartes de révision.',
     contenu: (
       <>
         <p>Le <strong>Glossaire</strong> réunit les termes de la musique, des plus courants (noire, crescendo) aux plus rares (hémiole, tierce picarde). Ce n’est pas un dictionnaire : chaque fiche donne une idée claire en quelques secondes, avec un exemple.</p>

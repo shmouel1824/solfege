@@ -1,6 +1,7 @@
 import { TERMES_ECRITURE } from './termes-ecriture';
 import { TERMES_FORMES } from './termes-formes';
 import { TERMES_THEORIE } from './termes-theorie';
+import { TERMES_AJOUTS } from './termes-ajouts';
 import type { Niveau, Terme, Theme } from './types';
 
 export const THEMES: Record<Theme, string> = {
@@ -13,7 +14,7 @@ export const NIVEAUX: Record<Niveau, string> = { courant: 'Courant', intermediai
 /** Clé de tri et de recherche : minuscules, sans accents ni apostrophes. */
 export const normaliser = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim();
 
-export const TERMES: Terme[] = [...TERMES_ECRITURE, ...TERMES_THEORIE, ...TERMES_FORMES]
+export const TERMES: Terme[] = [...TERMES_ECRITURE, ...TERMES_THEORIE, ...TERMES_FORMES, ...TERMES_AJOUTS]
   .sort((a, b) => normaliser(a.terme).localeCompare(normaliser(b.terme), 'fr'));
 const PAR_ID = new Map(TERMES.map((t) => [t.id, t]));
 export const termeParId = (id: string) => PAR_ID.get(id);
