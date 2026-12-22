@@ -30,6 +30,11 @@ export function Home() {
           <h2>Lecture de notes</h2>
           <p>Lisez la note et jouez-la au piano : statique, défilant ou flash, chronométré.</p>
         </Link>
+        <Link to="/oreille" className="card feature-card">
+          <div className="icon" aria-hidden>👂</div>
+          <h2>Oreille musicale</h2>
+          <p>Reconnaissez les notes à leur son : une note, plusieurs, des intervalles, des accords, des petites dictées.</p>
+        </Link>
         <Link to="/stats" className="card feature-card">
           <div className="icon" aria-hidden>📈</div>
           <h2>Statistiques</h2>

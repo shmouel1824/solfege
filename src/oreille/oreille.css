@@ -1,0 +1,119 @@
+/* ——— Oreille musicale ——— */
+.oreille { display: grid; gap: 22px; }
+.oreille .eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: .76rem; font-weight: 700; color: var(--gold); margin: 0 0 4px; }
+.oreille h2 { margin: 0 0 6px; }
+.oreille h3 { font-size: 1rem; margin: 14px 0 8px; }
+.oreille .o-petit { font-size: .9rem; }
+.oreille .o-centre { text-align: center; justify-content: center; }
+.oreille .o-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 12px; }
+.oreille .btn.o-grand { padding: 14px 32px; font-size: 1.1rem; margin-top: 16px; }
+
+.oreille .segmented { display: inline-flex; flex-wrap: wrap; background: var(--surface-2); border-radius: 999px; padding: 4px; gap: 2px; }
+.oreille .segmented button { border: 0; background: transparent; padding: 8px 15px; border-radius: 999px; font: inherit; font-weight: 600; font-size: .92rem; color: var(--muted); cursor: pointer; }
+.oreille .segmented button.o-on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+
+/* En-tête */
+.oreille-hero { position: relative; overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 30px 34px; border-radius: calc(var(--radius) + 4px); background: var(--hero-grad); color: var(--on-hero); box-shadow: var(--shadow); }
+.oreille-hero h1 { font-family: var(--font-display); font-size: clamp(2rem, 4.4vw, 3rem); margin: 0 0 8px; color: var(--on-hero); }
+.oreille-hero p { margin: 0; max-width: 62ch; opacity: .92; font-size: 1.05rem; }
+.oreille-hero .eyebrow { color: #f1d38c; }
+.ondes { position: relative; width: 130px; height: 130px; flex: none; }
+.ondes span { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45); animation: onde 3.2s ease-out infinite; }
+.ondes span:nth-child(2) { animation-delay: 1.07s; }
+.ondes span:nth-child(3) { animation-delay: 2.14s; }
+.ondes::after { content: '♪'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 3rem; color: #fff; }
+@keyframes onde { from { transform: scale(.35); opacity: 1; } to { transform: scale(1.1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ondes span, .haut-parleur .cercle { animation: none !important; } }
+@media (max-width: 640px) { .ondes { display: none; } .oreille-hero { padding: 24px; } }
+
+/* Parcours guidé */
+.o-parcours { border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border)); background: linear-gradient(180deg, color-mix(in srgb, var(--accent-soft) 55%, var(--surface)), var(--surface)); }
+.parcours-tete { display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.parcours-tete h2 { font-family: var(--font-display); font-size: 1.6rem; }
+.parcours-etapes { display: flex; gap: 6px; padding-top: 8px; }
+.parcours-etapes span { width: 14px; height: 14px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--border); }
+.parcours-etapes span.o-faite { background: var(--accent); border-color: var(--accent); }
+.parcours-etapes span.o-en-cours { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-soft); }
+.o-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.o-chip { padding: 4px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-weight: 600; color: var(--accent); }
+.parcours-jauge { position: relative; height: 12px; border-radius: 999px; background: var(--surface-2); overflow: visible; margin: 14px 0 6px; }
+.parcours-jauge > div { height: 100%; border-radius: 999px; background: var(--accent-grad); transition: width .4s ease; }
+.parcours-jauge .o-seuil { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: var(--gold); }
+
+/* Exercice libre */
+.o-exercices { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 12px 0 8px; }
+.o-exercice { display: grid; gap: 4px; text-align: left; padding: 14px; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; transition: border-color .15s, transform .15s, box-shadow .15s; }
+.o-exercice:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.o-exercice.o-on { border-color: var(--accent); background: var(--accent-soft); }
+.o-exercice-icone { font-size: 1.6rem; }
+.o-exercice span:last-child { color: var(--muted); font-size: .88rem; }
+.o-reglage { margin-top: 6px; }
+.o-groupes { display: flex; flex-wrap: wrap; gap: 8px; }
+.o-pastille { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 13px; border-radius: 999px; font: inherit; font-size: .9rem; cursor: pointer; }
+.o-pastille.o-on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.o-pastille.o-on .muted { color: inherit; opacity: .8; }
+.clavier-choix { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; }
+.clavier-choix .btn { padding: 8px 12px; }
+.clavier-choix-piano { flex: 1; min-width: 0; overflow-x: auto; }
+.o-reglages-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 6px 24px; margin-top: 8px; }
+.o-reglage input[type='range'] { width: 100%; accent-color: var(--accent); }
+.o-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; cursor: pointer; }
+.o-check input { accent-color: var(--accent); width: 18px; height: 18px; }
+.o-soucis { margin: 14px 0 0; padding: 10px 14px 10px 32px; border-radius: 12px; background: var(--gold-soft); color: var(--text); }
+
+/* Progrès */
+.o-barres { display: flex; gap: 10px; align-items: flex-end; overflow-x: auto; padding-bottom: 4px; }
+.o-barre { display: grid; justify-items: center; gap: 2px; min-width: 38px; font-size: .85rem; }
+.o-barre-fond { width: 26px; height: 110px; border-radius: 8px; background: var(--surface-2); display: flex; align-items: flex-end; overflow: hidden; }
+.o-barre-niveau { width: 100%; border-radius: 8px; background: var(--accent-2); }
+.o-barre-niveau.o-bien { background: var(--note-ok); }
+.o-barre-niveau.o-faible { background: var(--note-err); }
+.o-barre span { color: var(--muted); }
+.o-confusions, .o-par-exercice, .o-seances { margin: 0; padding-left: 20px; }
+
+/* Séance */
+.exercice-barre { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.exercice-titre { font-weight: 700; font-family: var(--font-display); font-size: 1.2rem; }
+.exercice-score { color: var(--muted); font-variant-numeric: tabular-nums; }
+.o-progression { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.o-progression > div { height: 100%; background: var(--accent-grad); transition: width .35s ease; }
+.ecoute-zone { text-align: center; padding: 28px 22px; }
+.ecoute-zone h1 { font-family: var(--font-display); }
+.haut-parleur { position: relative; width: 110px; height: 110px; margin: 0 auto 6px; display: grid; place-items: center; }
+.haut-parleur .icone { position: relative; z-index: 1; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 2.2rem; background: var(--accent-grad); box-shadow: 0 6px 20px rgba(110, 43, 108, .3); }
+.haut-parleur .cercle { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--accent-2); opacity: 0; }
+.ecoute-zone.o-joue .haut-parleur .cercle { animation: onde 1.6s ease-out infinite; }
+.ecoute-zone.o-joue .haut-parleur .cercle:nth-child(2) { animation-delay: .8s; }
+.o-consigne { font-size: 1.35rem; font-weight: 700; margin: 8px 0 4px; min-height: 2em; }
+.o-choix-reponses { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+.o-choix-reponses .o-reponse { min-width: 120px; justify-content: center; font-size: 1.05rem; padding: 12px 20px; border: 2px solid var(--border); background: var(--surface); }
+.o-choix-reponses .o-reponse:hover { border-color: var(--accent); color: var(--accent); }
+.o-choix-reponses.o-noms .o-reponse { min-width: 76px; }
+.o-choix-reponses .o-reponse.o-choisi { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.o-donnees { margin: 12px 0 0; font-weight: 600; }
+.o-correction { margin-top: 16px; padding: 16px; border-radius: 14px; animation: apparait .25s ease; }
+.o-correction.o-juste { background: color-mix(in srgb, var(--note-ok) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--note-ok) 40%, var(--border)); }
+.o-correction.o-faux { background: color-mix(in srgb, var(--note-err) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--note-err) 40%, var(--border)); }
+.o-correction .o-solution { font-size: 1.15rem; font-weight: 700; margin: 0 0 4px; }
+.o-correction .o-aide { margin: 6px 0 0; }
+.solution-portee { display: flex; justify-content: center; overflow-x: auto; margin: 8px 0; }
+@keyframes apparait { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.oreille-piano { overflow-x: auto; }
+
+/* Résultat */
+.o-resultat { text-align: center; }
+.o-resultat h1 { font-family: var(--font-display); margin: 4px 0; }
+.score-grand { font-size: 1.4rem; margin: 6px 0 14px; }
+.score-grand strong { font-size: 3.2rem; font-family: var(--font-display); color: var(--accent); }
+.score-grand span { color: var(--muted); }
+.etape-debloquee { display: inline-block; padding: 10px 18px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--gold); font-size: 1.05rem; margin-bottom: 10px; }
+.o-ratees { list-style: none; padding: 0; margin: 0 auto; max-width: 560px; display: grid; gap: 8px; text-align: left; }
+.o-ratees li { display: flex; gap: 10px; align-items: center; }
+.o-ratees .btn { padding: 6px 10px; flex: none; }
+.o-resultat .o-actions { justify-content: center; }
+@media (max-width: 640px) {
+  .o-exercices { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .o-exercice { padding: 10px; }
+  .o-exercice span:last-child { display: none; }
+  .o-exercice-icone { font-size: 1.3rem; }
+}

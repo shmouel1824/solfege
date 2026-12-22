@@ -1,3 +1,4 @@
+import { ETAPES, lireProgres } from '../oreille/progres';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listSessions, noteStats, exportData, importData } from '../storage/db';
@@ -117,6 +118,8 @@ export function Stats() {
         </>
       )}
 
+      <OreilleResume />
+
       <section className="card">
         <h2 className="section-title">Sauvegarde</h2>
         <p className="muted small">Exportez votre progression dans un fichier pour ne pas la perdre si le navigateur est vidé.</p>
@@ -128,5 +131,24 @@ export function Stats() {
         {message && <p role="status">{message}</p>}
       </section>
     </div>
+  );
+}
+
+/** Résumé de l'Oreille musicale (ses statistiques détaillées sont sur sa page). */
+function OreilleResume() {
+  const p = lireProgres();
+  const tot = Object.values(p.parExercice).reduce((a, s) => ({ ok: a.ok + (s?.ok ?? 0), total: a.total + (s?.total ?? 0) }), { ok: 0, total: 0 });
+  return (
+    <section className="card">
+      <h2 className="section-title">👂 Oreille musicale</h2>
+      {tot.total === 0 ? (
+        <p className="muted">Pas encore de séance d’écoute.</p>
+      ) : (
+        <p>
+          {tot.total} réponses, <strong>{Math.round((tot.ok / tot.total) * 100)} % justes</strong> · parcours guidé : étape {p.parcours.etape + 1} sur {ETAPES.length} ({ETAPES[p.parcours.etape].titre}) · {p.seances.length} séance{p.seances.length > 1 ? 's' : ''} récente{p.seances.length > 1 ? 's' : ''}.
+        </p>
+      )}
+      <Link className="btn" to="/oreille">Ouvrir l’Oreille musicale</Link>
+    </section>
   );
 }

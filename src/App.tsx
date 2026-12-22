@@ -26,6 +26,8 @@ import { Culture, CultureCompositeur, CultureHistoire } from './pages/Culture';
 import { ChantierAccueil, ChantierNiveau, ChantiersListe } from './pages/Chantiers';
 import { Glossaire, GlossaireTerme } from './pages/Glossaire';
 import { Reglages } from './pages/Reglages';
+import { Oreille } from './pages/Oreille';
+import { OreilleExercice } from './pages/OreilleExercice';
 
 export default function App() {
   const [theme, setThemeState] = useState<Theme>(() => loadTheme());
@@ -47,6 +49,8 @@ export default function App() {
           <Route path="/lecture/exercice" element={<ReadingExercise />} />
           <Route path="/lecture/resultats" element={<ReadingResults />} />
           <Route path="/lecture/nouvelle-note" element={<NewNote />} />
+          <Route path="/oreille" element={<Oreille />} />
+          <Route path="/oreille/exercice" element={<OreilleExercice />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/cours" element={<Courses />} />
           <Route path="/cours/test-niveau-1" element={<PlacementTest />} />

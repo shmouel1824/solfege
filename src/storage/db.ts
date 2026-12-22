@@ -1,3 +1,4 @@
+import { exporterOreille, importerOreille } from '../oreille/progres';
 import { CLE_RESULTATS, lireResultats } from '../morceaux/progression';
 import { importerMaReserve, lireMaReserve } from '../morceaux/maReserve';
 import { exporterCulture, importerCulture } from '../culture/progression';
@@ -98,12 +99,12 @@ export async function exportData(): Promise<string> {
     version: 2, settings,
     sessions: await d.getAll('sessions'), noteStats: await d.getAll('noteStats'),
     lessons: await d.getAll('lessons'), notions: await d.getAll('notions'),
-    morceaux: lireResultats(), maReserve: lireMaReserve(), culture: exporterCulture(), chantiers: exporterChantiers(),
+    morceaux: lireResultats(), maReserve: lireMaReserve(), culture: exporterCulture(), chantiers: exporterChantiers(), oreille: exporterOreille(),
   });
 }
 
 export async function importData(json: string): Promise<void> {
-  let data: { version?: number; settings?: unknown; sessions?: unknown; noteStats?: unknown; lessons?: unknown; notions?: unknown; morceaux?: unknown; maReserve?: unknown; culture?: unknown; chantiers?: unknown };
+  let data: { version?: number; settings?: unknown; sessions?: unknown; noteStats?: unknown; lessons?: unknown; notions?: unknown; morceaux?: unknown; maReserve?: unknown; culture?: unknown; chantiers?: unknown; oreille?: unknown };
   try { data = JSON.parse(json); } catch { throw new Error('Fichier de progression invalide.'); }
   const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
   const validSession = (x: unknown): x is SessionSummary => {
@@ -145,6 +146,7 @@ export async function importData(json: string): Promise<void> {
   if (data.maReserve !== undefined) importerMaReserve(data.maReserve);
   if (data.culture !== undefined) importerCulture(data.culture);
   if (data.chantiers !== undefined) importerChantiers(data.chantiers);
+  if (data.oreille !== undefined) importerOreille(data.oreille);
   if (data.settings && typeof data.settings === 'object') {
     const merged = { ...DEFAULT_SETTINGS, ...(data.settings as Partial<ReadingSettings>) };
     if (validateSettings(merged).length === 0) {

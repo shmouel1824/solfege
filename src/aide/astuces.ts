@@ -56,6 +56,11 @@ export const ASTUCES: Astuce[] = [
   { sujet: 'culture', titre: 'Écouter le compositeur', texte: 'Après une carte sur un compositeur, écoutez une de ses œuvres en entier : l’histoire prend vie dans la musique.' },
   // Oreille
   { sujet: 'oreille', titre: 'Chanter ce qu’on joue', texte: 'Chantez doucement la mélodie en jouant : l’oreille et les doigts s’aident mutuellement, et les fausses notes s’entendent tout de suite.' },
+  { sujet: 'oreille', titre: 'Peu de notes d’abord', texte: 'Commencez avec deux notes bien éloignées (Do et Sol). Quand elles sont faciles, ajoutez-en une seule : l’oreille apprend par petites marches.' },
+  { sujet: 'oreille', titre: 'Chanter la note', texte: 'Avant de répondre, chantez doucement le Do de référence puis montez jusqu’à la note entendue : Do, Ré, Mi… Votre voix trouve souvent la réponse.' },
+  { sujet: 'oreille', titre: 'Dix minutes par jour', texte: 'L’oreille progresse mieux avec dix minutes chaque jour qu’avec une heure par semaine. Une petite séance au réveil suffit.' },
+  { sujet: 'oreille', titre: 'Une chanson par intervalle', texte: 'Associez chaque intervalle au début d’une chanson connue : la quarte de la Marseillaise, la quinte d’« Ah vous dirai-je, maman ». La correction vous les rappelle.' },
+  { sujet: 'oreille', titre: 'Comparer ses erreurs', texte: 'Après une erreur, écoutez « la mienne, puis la bonne » : entendre les deux notes l’une après l’autre apprend plus que la bonne réponse seule.' },
   { sujet: 'oreille', titre: 'Majeur ou mineur ?', texte: 'En écoutant une musique, demandez-vous : plutôt lumineuse (majeur) ou plutôt sombre (mineur) ? Cette petite question entraîne l’oreille chaque jour.' },
 ];
 

@@ -38,6 +38,7 @@ export const SECTIONS: AideSection[] = [
         <ul>
           <li><strong>Accueil</strong> : la page d’entrée, avec des raccourcis vers les rubriques principales.</li>
           <li><strong>Lecture de notes</strong> : l’exercice principal. Une note s’affiche, vous la jouez au piano le plus vite possible. Voir <Link to="/aide/reglages">Préparer un exercice</Link>.</li>
+          <li><strong>Oreille musicale</strong> : reconnaître les notes à leur son, avec un Do de référence et un parcours guidé. Voir <Link to="/aide/oreille">L’Oreille musicale</Link>.</li>
           <li><strong>Cours</strong> : la théorie du solfège en leçons courtes, toujours pratiquées au piano. Voir <Link to="/aide/cours">Les cours de théorie</Link>.</li>
           <li><strong>Morceaux</strong> : de vrais morceaux, avec leur partition et leur écoute. Voir <Link to="/aide/morceaux">Les morceaux</Link>.</li>
           <li><strong>Statistiques</strong> : vos records, vos séances, la carte des notes ratées et la sauvegarde. Voir <Link to="/aide/statistiques">Statistiques et sauvegarde</Link>.</li>
@@ -534,6 +535,56 @@ export const SECTIONS: AideSection[] = [
           écrit les deux versions, choisit le niveau, teste et publie. Le morceau apparaît après un rechargement de la page.
         </p>
         <Astuce>Pour apprendre un morceau : l’écouter au ralenti, le jouer main par main en « Attendre ma note », puis les deux mains, puis en rythme.</Astuce>
+      </>
+    ),
+  },
+  {
+    id: 'oreille',
+    icone: '👂',
+    titre: 'L’Oreille musicale',
+    resume: 'Reconnaître les notes à leur son : le Do de référence, les cinq exercices, les façons de répondre, le parcours guidé, les progrès.',
+    contenu: (
+      <>
+        <p>
+          L’<strong>Oreille musicale</strong> apprend à reconnaître une note en l’entendant. On commence par très peu de notes, bien différentes, et on en ajoute une
+          quand les précédentes sont reconnues sans hésiter.
+        </p>
+        <h2>Le Do de référence</h2>
+        <p>
+          Avant la question, l’application joue un <strong>Do</strong> (le Do du milieu du clavier). Vous reconnaissez alors la note mystère <em>par rapport</em> à ce Do :
+          c’est l’<strong>oreille relative</strong>, celle de presque tous les musiciens. L’oreille absolue (reconnaître une note sans repère) est rare et difficile à acquérir adulte ;
+          l’option « Jamais (défi) » permet tout de même de s’y essayer.
+        </p>
+        <h2>Les cinq exercices</h2>
+        <ul>
+          <li><strong>↕️ Plus haut ou plus bas ?</strong> Deux notes : laquelle est la plus aiguë ? Le tout premier pas.</li>
+          <li><strong>🎯 Quelle note ?</strong> Une note (ou deux, ou trois jouées ensemble) : retrouvez-la.</li>
+          <li><strong>📏 Quel intervalle ?</strong> Deux notes, l’une après l’autre ou ensemble : quelle distance les sépare ? La correction rappelle une chanson pour s’en souvenir (la quarte de la Marseillaise, la quinte de « Ah vous dirai-je »…).</li>
+          <li><strong>🎨 Majeur ou mineur ?</strong> Un accord : lumineux (majeur), sombre (mineur), tendu (diminué) ou flottant (augmenté) ?</li>
+          <li><strong>✍️ Dictée musicale</strong> : une petite mélodie de 2 à 6 notes, à rejouer dans l’ordre.</li>
+        </ul>
+        <h2>Les réglages</h2>
+        <ul>
+          <li><strong>Les notes</strong> : touchez les touches du petit piano pour les ajouter ou les retirer (◀ ▶ pour changer d’octave), ou choisissez un groupe tout prêt (Do et Sol, gamme de Do, touches noires, les 12 notes…).</li>
+          <li><strong>Combien de notes à la fois</strong>, la <strong>longueur de la dictée</strong>, les <strong>intervalles</strong> et leur <strong>sens</strong>, les <strong>accords</strong>.</li>
+          <li><strong>La durée du son</strong> (de 0,4 à 3 secondes) et le nombre de <strong>réécoutes</strong> permises.</li>
+          <li><strong>Le Do de référence</strong> : avant chaque question, seulement au début, ou jamais.</li>
+          <li><strong>Répondre avec</strong> : le <strong>piano</strong> (celui de l’écran, votre clavier connecté ou le clavier de l’ordinateur) ou des <strong>boutons</strong> Do, Ré, Mi… Au piano, l’option « Retrouver aussi la bonne octave » rend l’exercice plus exigeant.</li>
+        </ul>
+        <Astuce>Les réglages sont retenus pour la prochaine fois.</Astuce>
+        <h2>Pendant la séance</h2>
+        <p>
+          La question se joue d’elle-même. <K>Espace</K> (ou 🔊 Réécouter) la fait réentendre, <K>Entrée</K> passe à la suivante. Après chaque réponse, la correction
+          montre les notes sur la portée (vertes si justes, orange sinon), fait <strong>réentendre la bonne réponse</strong> et, en cas d’erreur, <strong>la vôtre puis la bonne</strong> pour comparer.
+          À la fin, le résultat liste les questions manquées, chacune avec un bouton 🔊.
+        </p>
+        <h2>Le parcours guidé</h2>
+        <p>
+          Dix étapes, de « Do et Sol » jusqu’aux 12 notes. Une étape est réussie avec <strong>17 bonnes réponses sur les 20 dernières</strong> ; la note suivante s’ajoute alors.
+          Les points sous le titre montrent les étapes faites, la jauge votre réussite récente (le trait doré marque le seuil).
+        </p>
+        <h2>Mes progrès</h2>
+        <p>La réussite par note, les notes que vous confondez (« Ré pris pour Mi »), la réussite par exercice et les dernières séances. Tout est inclus dans l’export de la progression (page Statistiques).</p>
       </>
     ),
   },
